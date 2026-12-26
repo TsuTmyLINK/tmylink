@@ -25,7 +25,7 @@
 - **27/12 - CN5B LÃNH ĐẠO XEM TRẠNG THÁI HỆ THỐNG** (ADR-0029; máy chủ #224 đã gộp, app #225): công tắc riêng tắt mặc định, đồng ý theo (tài khoản, máy); lãnh đạo xem theo hệ thống rồi từng người.
   Rà độc lập (opus) hai lượt, bắt được và đã sửa: Tổng quan ghi "không gửi đi đâu" khi đang chia sẻ; chạm trần 48 lần/ngày thì bỏ chọn không còn tác dụng trên máy chủ; Android đang mở app không gửi
   kết quả kiểm nền. Hai lần gửi cách nhau ít nhất 30 phút; có mục bỏ chọn thì xoá ngay. Chưa kiểm: điện thoại thật, máy chủ thật trả 429. 👤 Duyệt deploy production (Environment `production-may-chu`);
-  chưa duyệt thì app tự ẩn tính năng. Dọn build: CHƯA (worktree `cn3`, `cn4`, `cn5`, `cn5b`, `cn5b-app`). **Kế: CN6**.
+  chưa duyệt thì app tự ẩn tính năng. Dọn build: đã gỡ worktree `cn5b` (0,6 GB); còn `cn5b-app`, gỡ sau khi #225 gộp. **Kế: CN6**.
 - **26/12 - CN5 ĐÚNG VAI TRÒ + "HỆ THỐNG CỦA TÔI"** (PR #223; ADR-0028): chọn hệ thống mình phụ trách, danh bạ mở vào phần đã chọn, thẻ trạng thái gộp. Lựa chọn
   lưu ở máy, đi theo ghép máy và sao lưu, không lên máy chủ. Quản trị đơn vị hết thấy mục Văn bản trống; vai trò không được nhập sổ hết thấy lối vào "Đưa văn bản lên". Test đối chiếu app với `quyen.json`.
   Chủ dự án duyệt CN3, CN4, CN5 và quyết cho lãnh đạo xem trạng thái (26/12). Rà độc lập (opus) bắt được và đã sửa: câu báo lỗi bị hàng nút che (#221), xoay điện thoại mất tệp vừa chọn (#222), giám sát
