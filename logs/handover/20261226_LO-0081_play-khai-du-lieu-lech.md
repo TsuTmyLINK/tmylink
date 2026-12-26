@@ -15,6 +15,7 @@ máy chủ làm việc nhóm (`org_workspace` trong `network-egress.json`). Hồ
 ## 2. Việc / đề xuất cụ thể
 
 - [ ] Đọc lại trang trợ giúp 10787469 trong phiên sửa, rồi khai "Có" và liệt kê từng loại dữ liệu app gửi lên máy chủ làm việc nhóm, theo mã.
+- [ ] Sửa cả `docs/store/IDENTITY.md` dòng 27, đang ghi "Không thu thập, không chia sẻ dữ liệu".
 - [ ] Rà dòng 63 (xoá dữ liệu) và 64 (tài khoản do đơn vị cấp) cùng lượt.
 - [ ] Trang quyền riêng tư phải khớp tờ khai mới.
 
@@ -24,6 +25,7 @@ máy chủ làm việc nhóm (`org_workspace` trong `network-egress.json`). Hồ
 
 ```text
 LỆCH: google-play.md:62: khai không thu thập dữ liệu, nhưng network-egress.json có org_workspace
+LỆCH: IDENTITY.md:27: khai không thu thập dữ liệu, nhưng network-egress.json có org_workspace
 ```
 
 ## 4. Bài học rút ra
