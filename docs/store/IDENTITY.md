@@ -23,7 +23,7 @@
 | Hỗ trợ | `https://github.com/TsuTmyLINK/tsutmylink/issues`; bảo mật: `security@tsumind.com` (`SECURITY.md`) | `SECURITY.md` | chốt |
 | Giấy phép | `LicenseRef-TsuMIND-Proprietary` (winget/Scoop hiện "Proprietary"), tệp `LICENSE` | `packaging/package.json` `license` | chốt - chủ dự án chọn độc quyền 04/12/2026 (không OSI ⇒ C6 SignPath `không áp dụng`) |
 | Danh mục cửa hàng | Năng suất (Productivity) | - | đề xuất |
-| Xếp hạng nội dung (IARC) | Không bạo lực, không nội dung người lớn, không mua trong app, không chia sẻ vị trí; người dùng KHÔNG tương tác với nhau qua app ⇒ dự kiến 3+/Mọi lứa tuổi | hành vi app | đề xuất - 👤 trả lời bảng IARC |
-| Tờ khai dữ liệu | Không thu thập, không chia sẻ dữ liệu; không tài khoản; mạng chỉ theo `network-egress.json` (bản kê phiên bản E1, đồng bộ LAN E4, giám sát HEAD do người dùng bật - ADR-0007) | `network-egress.json`, `docs/THREAT_MODEL.md` | chốt theo mã P8 |
+| Xếp hạng nội dung (IARC) | Không bạo lực, không nội dung người lớn, không mua trong app, không chia sẻ vị trí; người dùng cùng đơn vị nhắn đôn đốc cho nhau (chế độ Đơn vị) ⇒ câu "người dùng tương tác" trả lời Có; dự kiến 3+/Mọi lứa tuổi | hành vi app | đề xuất - 👤 trả lời bảng IARC |
+| Tờ khai dữ liệu | Có thu thập, không chia sẻ. Chế độ Trên máy: không gửi dữ liệu người dùng. Chế độ Đơn vị (ADR-0022, tuỳ chọn): tên, mã người dùng, tệp, lời nhắn đôn đốc, nội dung công việc, trạng thái hệ thống nếu tự bật, mã thiết bị. Mã hoá khi truyền, yêu cầu xoá được | `docs/store/google-play.md` mục 2a, `docs/DATA_MAP.md`, `network-egress.json` | cập nhật 27/12/2026 (LO-0081); bản chưa có chế độ Đơn vị thì khai theo đúng bản đó |
 | Tính năng AI tạo sinh | Không có | mã app | chốt |
 | Thanh toán | Miễn phí, không mua trong app; không nhận tiền dưới mọi hình thức (ADR-0047 của bộ quy ước) | - | chốt |
