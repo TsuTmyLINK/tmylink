@@ -12,6 +12,7 @@ import '../../ui/layout.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../ui/widgets/page_title.dart';
+import '../directory/my_systems.dart';
 import '../documents/document_labels.dart';
 
 /// Số ngày của biểu đồ hạn xử lý và dải tình trạng hệ thống.
@@ -43,7 +44,7 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-typedef _Data = ({DocumentStatsDto docs, List<SystemHealthDto> health, DateTime now});
+typedef _Data = ({DocumentStatsDto docs, List<SystemHealthDto> health, List<SystemDto> mine, DateTime now});
 
 class _DashboardPageState extends State<DashboardPage> {
   _Data? _data;
@@ -76,7 +77,11 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       final docs = scope.documents.stats(civilDate(now), days: dashboardDays);
       final health = scope.repository.monitorOverview(dayBounds(now));
-      final data = (docs: await docs, health: await health, now: now);
+      final (m, s) = (scope.repository.mySystems(), scope.repository.systems());
+      // `Future.wait` ném đúng lỗi gốc để báo cho người dùng; `.wait` của bản ghi thì bọc lại và mất mã lỗi.
+      await Future.wait([docs, health, m, s]);
+      final (stats, overview, mine, systems) = (await docs, await health, await m, await s);
+      final data = (docs: stats, health: overview, mine: systems.where((s) => mine.contains(s.id)).toList(), now: now);
       if (!mounted || gen != _gen) return;
       setState(() {
         _data = data;
@@ -174,6 +179,10 @@ class _Content extends StatelessWidget {
           due,
         ],
         const SizedBox(height: TsSpace.s4),
+        if (data.mine.isNotEmpty) ...[
+          MySystemsStatusCard(mine: data.mine, health: data.health, now: data.now),
+          const SizedBox(height: TsSpace.s4),
+        ],
         _Panel(
           child: _HealthPanel(health: data.health, now: data.now),
         ),

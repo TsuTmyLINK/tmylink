@@ -1293,14 +1293,26 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 
 ### Phase CN5 - Dữ liệu đúng vai trò, Danh bạ hệ thống theo người dùng
 
-- [ ] Rà mọi màn theo năm vai trò của `docs/api/quyen.json`: thấy đúng phần được xem, không hiện nút không có quyền; đối chiếu app, máy chủ, trang quản trị
-- [ ] Danh bạ hệ thống giống nhau trên mọi thiết bị và hai chế độ (cùng nguồn đã ký, cùng thứ tự, cùng nhóm)
-- [ ] Cài đặt › "Hệ thống của tôi": chọn các hệ thống mình phụ trách, có tìm kiếm và chọn theo nhóm; danh bạ mặc định chỉ hiện phần đã chọn, luôn có nút xem tất cả; chưa chọn thì hiện tất cả
-- [ ] ADR: lựa chọn này có đồng bộ giữa các máy của cùng một tài khoản đơn vị không (dữ liệu tối thiểu, chỉ chủ tài khoản đọc được); chế độ Trên máy thì lưu tại máy
-- [ ] Trạng thái các hệ thống đã chọn: tổng số, đang mở được, chậm, lỗi, lần kiểm gần nhất. Giữ ADR-0007: chỉ `HEAD`, tắt mặc định, kết quả ở máy
-- [ ] 👤 Quyết: có cho người khác (lãnh đạo) xem trạng thái hệ thống của một người không. Chưa quyết thì không làm
+- [x] Rà mọi màn theo năm vai trò của `docs/api/quyen.json`: thấy đúng phần được xem, không hiện nút không có quyền; đối chiếu app, máy chủ, trang quản trị
+- [x] Danh bạ hệ thống giống nhau trên mọi thiết bị và hai chế độ (cùng nguồn đã ký, cùng thứ tự, cùng nhóm)
+- [x] Cài đặt › "Hệ thống của tôi": chọn các hệ thống mình phụ trách, có tìm kiếm và chọn theo nhóm; danh bạ mặc định chỉ hiện phần đã chọn, luôn có nút xem tất cả; chưa chọn thì hiện tất cả
+- [x] ADR-0028: lựa chọn này có đồng bộ giữa các máy của cùng một tài khoản đơn vị không (dữ liệu tối thiểu, chỉ chủ tài khoản đọc được); chế độ Trên máy thì lưu tại máy. Chốt: lưu ở máy, đi theo ghép máy (TsuLink) và sao lưu, không lên máy chủ
+- [x] Trạng thái các hệ thống đã chọn: tổng số, đang mở được, chậm, lỗi, lần kiểm gần nhất. Giữ ADR-0007: chỉ `HEAD`, tắt mặc định, kết quả ở máy
+- [x] 👤 Quyết 26/12/2026: lãnh đạo được xem trạng thái hệ thống của người khác ⇒ ADR-0029, Phase CN5B
+- [x] 👤 Duyệt ảnh CN5 (26/12/2026, ủy quyền trong phiên); rà độc lập rồi gộp
 
 **Nghiệm thu**: test quyền theo vai trò; hai thiết bị cùng tài khoản thấy cùng danh bạ và cùng lựa chọn (nếu ADR chọn đồng bộ). **Mô hình**: Opus.
+
+### Phase CN5B - Lãnh đạo xem trạng thái hệ thống trong phạm vi phụ trách (ADR-0029)
+
+- [ ] Tính lượt ghi theo hạn mức miễn phí; đặc tả lệnh và đường đọc trong `docs/api/dong-bo.md`, quyền trong `quyen.json`
+- [ ] Máy chủ: bảng chỉ giữ dòng mới nhất, tự xoá sau 7 ngày và khi khoá/xoá tài khoản, ngoài `thay_doi`, sao lưu và bản xuất; test ma trận quyền năm vai trò × phạm vi phụ trách
+- [ ] App: công tắc chia sẻ riêng, đồng ý theo từng (tài khoản, máy); gửi gộp khi trạng thái đổi hoặc 6 giờ một lần, xoá khi tắt hoặc bỏ chọn; gặp máy chủ cũ thì không gửi
+- [ ] App: màn của lãnh đạo, gộp theo hệ thống rồi tới từng người; vào ma trận khổ màn × cỡ chữ
+- [ ] `DATA_MAP.md`, `THREAT_MODEL.md`, `network-egress.json`, `/privacy`, `PRIVACY.md`, điều khoản, mẫu thoả thuận, An toàn dữ liệu trên Play
+- [ ] Rà độc lập (bảo mật, dữ liệu cá nhân) trước khi gộp
+
+**Nghiệm thu**: lãnh đạo có phụ trách không thấy người ngoài phạm vi, vai trò khác không thấy ai; liên kết và mục tự thêm không rời máy (test bắt gói gửi). **Mô hình**: Opus.
 
 ### Phase CN6 - Nghiệm thu máy chủ chính thức và phát hành
 
