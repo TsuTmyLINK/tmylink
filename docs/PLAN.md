@@ -1254,7 +1254,7 @@ máy lãnh đạo; nhắc quá hạn đúng 07:30. **Mô hình**: Opus → Sonne
 - [x] Hộp lý do: thiếu ký tự thì báo ngay tại ô, không đóng. Ô bắt buộc trống thì báo tại ô
 - [x] Mọi thao tác có trạng thái đang gửi, khoá nút chống bấm đôi, và kết quả hiện ở chỗ người dùng đang nhìn; tạo xong mở ngay đơn vị mới, danh sách có đơn vị đó
 - [x] Rà cùng lỗi ở mọi chỗ gọi `hoiLyDoNhay`, `goiNhay`, `goiNhayTep`; test cho từng đường
-- [ ] 👤 Duyệt lượt deploy trang quản trị rồi tạo "Đơn vị thử nghiệm" trên production
+- [x] 👤 Duyệt lượt deploy trang quản trị rồi tạo "Đơn vị thử nghiệm" trên production (27/12/2026)
 
 **Nghiệm thu**: chủ dự án tạo được "Đơn vị thử nghiệm" trên production. **Mô hình**: Opus.
 
@@ -1321,7 +1321,25 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 - [ ] Đánh dấu các dòng còn lại cuối `docs/phap-ly/MAU-THOA-THUAN-XU-LY-DU-LIEU.md`
 - [ ] Trước khi phát hành app có chế độ Đơn vị: `/privacy`, điều khoản mục 6, An toàn dữ liệu trên Play (tờ khai xong 27/12, LO-0081), `docs/certification/microsoft-store.md`, `/tai-ve/`, trang chủ, phiếu `WEB`
 - [ ] Chụp lại ảnh và quay lại hai video demo của website theo giao diện mới (`site/scripts/tao-anh.mjs`, `tao-video.mjs`; máy chạy cần `ffmpeg` có libsvtav1, máy `dell` chưa có)
-- [ ] Phát hành bản mang CN2, CN4, CN5 theo quy trình hiện có
+- Mục "Phát hành bản mang CN2, CN4, CN5" bỏ: chuyển sang Phase PH1
+
+### Phase PH1 - Phát hành một lần khi mọi Phase đã xong
+
+> **Chủ dự án chốt 27/12/2026: mọi Phase xây dựng xong mới phát hành, một lần.** Không phát hành bản lẻ; bản này có chế độ Đơn vị. Người dùng đang ở `26.12.2301`, là bản mới nhất đã phát hành, nên
+> app không hiện yêu cầu cập nhật cho tới lúc đó. Bản đang phát hành có lỗ hổng nặng thì báo chủ dự án quyết riêng.
+
+Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
+
+- [ ] 1. Bảo mật trang quản trị: đo lại 15 phút (CN6), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
+- [ ] 2. Danh bạ chính thức: 👤 sinh cặp khoá ký (QT7), phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
+- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
+- [ ] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử), rồi gỡ TsuLink (TT7 mốc B)
+- [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); 👤 O5 duyệt câu chữ
+- [ ] 6. Rà độc lập toàn hệ (TT8), chạy lại nghiệm thu staging (KP0), 👤 điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
+- [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; thí điểm một đơn vị (O8)
+- [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
+
+**Nghiệm thu**: máy đang chạy `26.12.2301` hiện yêu cầu cập nhật, cập nhật xong tự mở lại và còn đủ dữ liệu. **Mô hình**: Opus
 
 ### Phase P12 - Nghiệm thu đa thiết bị + v1.0.0
 
