@@ -144,7 +144,7 @@ cũng để lại dòng kiểm toán 12 tháng, thành nhật ký giờ mở má
   hoặc xoá tài khoản; tài khoản chuyển sang vai trò không được gửi; ngừng đơn vị; quá 7 ngày không cập nhật (không đọc được ngay, dòng xoá ở lượt bảo trì 02:30).
 - **Phía app**: gửi khi trạng thái đổi, và nhiều nhất một lần mỗi 6 giờ khi không đổi. Máy chủ cũ trả `404` cho `GET` ⇒ app không gửi và không hiện màn của lãnh đạo.
 - **Lượt ghi**: mỗi lần gửi ghi 2 dòng SQLite (danh sách, bộ đếm ngày; lần đầu của một máy 3 dòng), dù có bao nhiêu hệ thống. 200 máy × (4 lần định kỳ + 4 lần đổi) = 3 200 dòng/ngày, 3,2% của hạn mức
-  miễn phí 100 000 dòng/ngày; chạm trần đơn vị cũng chỉ khoảng 6 000 dòng (ADR-0026).
+  miễn phí 100 000 dòng/ngày; chạm trần đơn vị, kể cả xoá xen kẽ, cũng chỉ khoảng 9 000 dòng (ADR-0026).
 
 ## 4. Đọc: thay đổi, ảnh chụp, WebSocket
 

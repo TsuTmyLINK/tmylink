@@ -836,15 +836,19 @@ export class DonVi extends DurableObject<Env> {
     // Gửi lại y nguyên trong cùng giờ (mất trả lời): không ghi, không đếm.
     if (this.sql.exec('SELECT 1 FROM trang_thai_he_thong WHERE thiet_bi = ? AND muc = ? AND luc = ?', thietBi, chu, luc).toArray().length > 0) return { ok: true };
     const ngay = Math.floor(bay / NGAY_MS);
-    let may = 0;
-    let donVi = 0;
-    for (const { khoa, gia_tri } of this.sql.exec<{ khoa: string; gia_tri: string }>("SELECT khoa, gia_tri FROM _meta WHERE khoa >= 'dem_ht:' AND khoa < 'dem_ht;'")) {
+    const homNay = (gia_tri: string): number => {
       const [n = 0, so = 0] = gia_tri.split(',').map(Number);
-      if (n !== ngay) continue;
-      donVi += so;
-      if (khoa === `dem_ht:${thietBi}`) may = so;
+      return n === ngay ? so : 0;
+    };
+    const cua = this.sql.exec<{ gia_tri: string }>('SELECT gia_tri FROM _meta WHERE khoa = ?', `dem_ht:${thietBi}`).toArray()[0];
+    const may = cua === undefined ? 0 : homNay(cua.gia_tri);
+    if (!boTranNgay(this.env)) {
+      // Máy đã quá trần thì dừng ngay, không đọc bộ đếm của cả đơn vị.
+      if (may >= TRAN_BAO.ngay) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
+      let donVi = 0;
+      for (const d of this.sql.exec<{ gia_tri: string }>("SELECT gia_tri FROM _meta WHERE khoa >= 'dem_ht:' AND khoa < 'dem_ht;'")) donVi += homNay(d.gia_tri);
+      if (donVi >= TRAN_BAO.don_vi_ngay) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
     }
-    if (!boTranNgay(this.env) && (may >= TRAN_BAO.ngay || donVi >= TRAN_BAO.don_vi_ngay)) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
     this.ctx.storage.transactionSync(() => {
       this.sql.exec(
         'INSERT INTO trang_thai_he_thong (thiet_bi, tai_khoan, luc, muc) VALUES (?, ?, ?, ?) ON CONFLICT (thiet_bi) DO UPDATE SET tai_khoan = excluded.tai_khoan, luc = excluded.luc, muc = excluded.muc',
@@ -891,6 +895,8 @@ export class DonVi extends DurableObject<Env> {
   }
 
   donTrangThaiHt(luc: number): number {
+    // Bộ đếm `<ngày>,<số lần>` của ngày cũ không còn dùng để tính trần.
+    this.sql.exec("DELETE FROM _meta WHERE khoa >= 'dem_ht:' AND khoa < 'dem_ht;' AND CAST(gia_tri AS INTEGER) < ?", Math.floor(luc / NGAY_MS));
     return this.sql.exec('DELETE FROM trang_thai_he_thong WHERE luc <= ?', luc - GIU_TRANG_THAI_MS).rowsWritten;
   }
 

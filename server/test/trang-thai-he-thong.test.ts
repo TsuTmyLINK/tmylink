@@ -205,8 +205,11 @@ describe('xoá đúng lúc', () => {
     await trongKho(dv, (_o, s) => s.exec('UPDATE trang_thai_he_thong SET luc = ? WHERE thiet_bi = ?', gioNay() - 7 * NGAY, dv.tb.cong_chuc_a).toArray());
     expect((await xem(dv.tb.chu_tich))[dv.tk.cong_chuc_a]).toEqual([]);
     expect(await soDong(dv)).toBe(2);
+    // Bộ đếm lượt gửi của ngày cũ cũng bị dọn, của hôm nay thì giữ.
+    await trongKho(dv, (_o, s) => s.exec('UPDATE _meta SET gia_tri = ? WHERE khoa = ?', `${String(Math.floor(Date.now() / NGAY) - 1)},5`, `dem_ht:${dv.tb.cong_chuc_a}`).toArray());
     await runInDurableObject(stubDonVi(env, dv.don_vi), (o: DonVi) => o.baoTri(Date.now()));
     expect(await soDong(dv)).toBe(1);
+    expect(await trongKho(dv, (_o, s) => s.exec("SELECT khoa FROM _meta WHERE khoa LIKE 'dem_ht:%'").toArray().map((r) => r['khoa']))).toEqual([`dem_ht:${dv.tb.van_thu}`]);
   });
 });
 
