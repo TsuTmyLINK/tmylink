@@ -110,6 +110,15 @@ hay lúc Access cấp lại token từ phiên chung của team - nếu là lúc 
 lại; (2) có `amr`/`auth_time` không; (3) hai ứng dụng cùng tên miền (đường dẫn khác) có làm cookie `CF_Authorization` ghi đè nhau gây đăng nhập lặp
 không. Không đạt (1) ⇒ quay lại chọn phương án, ghi kết quả vào mục này.
 
+Đo trên production 27/12/2026, **chưa kết luận**:
+
+- 01:54, mở `/nhay/xac-nhan` bằng trình duyệt sau hơn 15 phút: chủ dự án cho biết có đòi mật khẩu hoặc xác minh.
+- 03:41, lấy phiên cho đường nhạy bằng `cloudflared access login`: Access đưa lại phiên cấp 6414 giây trước, thời hạn 8 giờ, không đòi mật khẩu. Worker từ chối đúng (`403 can-xac-thuc-lai`)
+  nhờ tự kiểm `iat`.
+- 03:42, sau khi đăng xuất Access rồi đăng nhập mới: phiên nhạy có thời hạn 15 phút, phiên thường 8 giờ.
+- Chưa rõ vì sao có phiên 8 giờ mang hai `aud`, và người dùng trang web có bị kẹt vì Access đưa lại phiên cũ hay không. Kẹt thì đăng xuất Access rồi đăng nhập lại. Cần đo lại bằng trình duyệt và
+  xem thời hạn phiên của ứng dụng nhạy ở bảng điều khiển.
+
 ## 3. Phương án đã loại
 
 | Phương án | Lý do loại |
