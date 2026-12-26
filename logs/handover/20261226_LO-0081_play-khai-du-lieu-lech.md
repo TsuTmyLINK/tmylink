@@ -17,7 +17,7 @@ máy chủ làm việc nhóm (`org_workspace` trong `network-egress.json`). Hồ
 - [x] Đọc lại trang trợ giúp 10787469 trong phiên sửa, rồi khai "Có" và liệt kê từng loại dữ liệu app gửi lên máy chủ làm việc nhóm, theo mã.
 - [x] Sửa cả `docs/store/IDENTITY.md` dòng 27, đang ghi "Không thu thập, không chia sẻ dữ liệu".
 - [x] Rà dòng 63 (xoá dữ liệu) và 64 (tài khoản do đơn vị cấp) cùng lượt.
-- [x] Trang quyền riêng tư phải khớp tờ khai mới.
+- [ ] Trang quyền riêng tư phải khớp tờ khai mới. Chuyển sang PLAN Phase CN6, làm cùng bản phát hành có chế độ Đơn vị.
 
 ## 3. Bằng chứng
 
@@ -38,7 +38,7 @@ LỆCH: IDENTITY.md:27: khai không thu thập dữ liệu, nhưng network-egres
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: tờ khai "Yes", bảy loại dữ liệu kèm nguồn mã (`docs/store/google-play.md` mục 2a), sửa dòng xoá dữ liệu, tài khoản, App access, IARC và `IDENTITY.md`. `/privacy/` chưa đổi: bản công khai
+- **Đã làm**: tờ khai "Yes", tám loại dữ liệu kèm nguồn mã (`docs/store/google-play.md` mục 2a), sửa dòng xoá dữ liệu, tài khoản, App access, IARC và `IDENTITY.md`. `/privacy/` chưa đổi: bản công khai
   chưa có chế độ Đơn vị nên trang đang đúng, và đã trỏ sang `/rieng-tu-don-vi/`; sửa cùng lúc phát hành (PLAN CN6).
 - **Ngày**: 27/12/2026
 - **Ghi chú cho phiên gửi**: cổng ghim ở repo này báo khớp; chưa chạy được bản `v13.167.0`.

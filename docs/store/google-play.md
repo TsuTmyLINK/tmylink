@@ -5,7 +5,7 @@
 > trước 26/12/2026.** Ngày gửi: đối chiếu lại từng dòng với manifest gộp của ĐÚNG bản gửi + trang trợ giúp Google (đọc lại trong phiên
 > đó, sửa cột ngày), rồi mới điền. Giá trị định danh lấy từ `docs/store/IDENTITY.md`.
 
-## 1. Hành vi thật của bản sẽ gửi (đối chiếu 06/12/2026, `main` sau PR #34 + DP-0010)
+## 1. Hành vi thật của bản sẽ gửi (đối chiếu 06/12/2026, chế độ Đơn vị bổ sung 27/12/2026)
 
 - **Hai chế độ**: Trên máy (không tài khoản, dữ liệu chỉ ở máy) và Đơn vị (ADR-0022: tài khoản do quản trị đơn vị cấp, dữ liệu lên máy chủ của hệ). Bản phát hành tới
   `26.12.2301` ẩn hoàn toàn chế độ Đơn vị; tờ khai này viết cho bản có cả hai (bản sẽ gửi Play). Gửi bản chưa có chế độ Đơn vị thì khai lại theo đúng bản đó.
@@ -22,6 +22,8 @@
     đi thẳng từ máy tới hệ thống đó, không qua máy chủ TsuMIND.
   - (c) E4 - đồng bộ trực tiếp giữa các thiết bị của chính người dùng trong mạng LAN, mTLS đầu-cuối (TsuLink), khoá chỉ trên các máy đã
     ghép đôi; không máy chủ trung gian.
+  - Máy chủ đơn vị `api-tmylink.tsumind.com` (HTTPS và WebSocket), chỉ khi người dùng đã kích hoạt chế độ Đơn vị: gửi nhận dữ liệu công việc theo phân quyền
+    (`org_workspace`, ADR-0022). Loại dữ liệu: mục 2a.
 - **Quyền trong manifest gộp release** (đối chiếu 06/12 trước khi có flavor; từ P9 dùng `processPlayReleaseMainManifest`, minSdk 26, targetSdk 36): `INTERNET`,
   `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE` (khám phá máy trong LAN, chỉ khi màn đồng bộ mở), `CAMERA` (quét QR ghép đôi,
   giải mã Rust trên máy, không ML Kit, có hộp giải thích trước và lối nhập địa chỉ thủ công khi từ chối), `POST_NOTIFICATIONS` (nhắc việc,
@@ -51,7 +53,7 @@
 | Tạo ứng dụng | Default language | Tiếng Việt - vi-VN (chỉ tiếng Việt, ADR-0021) | ADR-0021 bộ quy ước | - | - |
 | Tạo ứng dụng | App or game / Free or paid | App / Free | IDENTITY "Thanh toán" | - | - |
 | Gói | Package name | `com.tsumind.tmylink` (đổi = app mới, KHÔNG BAO GIỜ đổi sau khi tạo) | `android/app/build.gradle.kts` `applicationId` | - | - |
-| Store listing | Short description | `Danh bạ, sổ văn bản, nhắc việc cho đơn vị - mã hoá, chỉ trên thiết bị` | IDENTITY "Mô tả ngắn vi" | 80 | - |
+| Store listing | Short description | `Danh bạ, sổ văn bản, nhắc việc cho cán bộ và đơn vị - dữ liệu mã hoá` | IDENTITY "Mô tả ngắn vi" | 80 | - |
 | Store listing | Full description | Soạn từ `packaging/package.json` `description.vi` + trang chủ; nêu rõ: chế độ Trên máy không tài khoản, dữ liệu chỉ trên thiết bị; chế độ Đơn vị lưu trên máy chủ | `site/src/components/TrangChu.astro` | 4000 | - |
 | Store listing | App icon / Feature graphic / Phone screenshots | Từ `assets/brand/` (BR-0001) + ảnh chụp `website_shots_test` khổ điện thoại | `assets/brand/brand.json` | 512 px / 1024×500 / ≥ 2 ảnh | - |
 | Store settings | App category | Productivity (Năng suất) | IDENTITY "Danh mục" | - | - |
@@ -79,14 +81,15 @@ Mọi dòng: **không Shared** (Cloudflare là nhà cung cấp dịch vụ xử 
 | --- | --- | --- | --- |
 | Personal info - Name | Tên người trong trích yếu, ghi chú, danh sách người xử lý khi nhập hoặc đưa sổ lên | - | `crates/tmylink-sync/src/thong_diep.rs` `Lenh.du_lieu` |
 | Personal info - User IDs | Mã tài khoản, mã đơn vị đi cùng phiên | Account management | `thong_diep.rs` `Phien`, `KichHoat` |
-| Files and docs | Tệp đính kèm người dùng tự chọn (PDF, Word, Excel, ảnh chụp văn bản) và tên tệp | - | `crates/tmylink-sync/src/dong_tep.rs`, `tep.rs` `them_tep_gui` |
+| Photos and videos - Photos | Ảnh JPG, PNG người dùng tự chọn để đính kèm văn bản | - | `crates/tmylink-attachment/src/`, `tep.rs` `them_tep_gui` |
+| Files and docs | Tệp đính kèm người dùng tự chọn (PDF, Word, Excel) và tên tệp | - | `crates/tmylink-sync/src/dong_tep.rs`, `tep.rs` `them_tep_gui` |
 | Messages - Other in-app messages | Lời nhắn đôn đốc và phản hồi | - | `thong_diep.rs` `Kieu::DonDoc` |
 | App activity - Other user-generated content | Văn bản, việc được giao, tiến độ, ghi chú | - | `thong_diep.rs` `Lenh` |
-| App activity - Other actions | Trạng thái hệ thống mình phụ trách, chỉ khi bật công tắc riêng (ADR-0029); nhật ký thao tác giữ 12 tháng | Fraud prevention, security, and compliance | `thong_diep.rs` `MucHt`; `docs/DATA_MAP.md` "Nhật ký kiểm toán" |
+| App activity - Other actions | Trạng thái hệ thống mình phụ trách, chỉ khi bật công tắc riêng (ADR-0029); nhắc đã tới, đôn đốc đã xem; nhật ký thao tác giữ 12 tháng | Fraud prevention, security, and compliance | `thong_diep.rs` `MucHt`; `docs/DATA_MAP.md` "Nhật ký kiểm toán" |
 | Device or other IDs | Mã thiết bị do máy chủ cấp, tên máy, khoá công khai | Fraud prevention, security, and compliance | `thong_diep.rs` `dung_kich_hoat`, `chuoi_ky_phien` |
 
 Không khai: Location, Financial info, Health, Contacts, Web browsing (chỉ mã hệ thống trong danh bạ chung, không địa chỉ, không việc mở hệ thống nào), Crash logs, Diagnostics,
-Email, Phone. Mã FCM: app chưa gửi (tính năng chưa bật); bật thì đã nằm trong "Device or other IDs", kiểm lại mục đích.
+Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày để chống dò mã, không dùng để định vị; biểu mẫu không có loại riêng cho IP, đọc lại ngày gửi. Mã FCM: app chưa gửi (tính năng chưa bật); bật thì đã nằm trong "Device or other IDs", kiểm lại mục đích.
 
 ### Ghi chú Data safety (06/12/2026, sửa 27/12/2026, answer/10787469)
 
