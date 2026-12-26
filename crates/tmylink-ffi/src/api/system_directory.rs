@@ -22,7 +22,7 @@ const _: () = assert!(
     "TMY_DANHBA_NGUON chỉ dùng cho bản dựng debug: bản phát hành không được trỏ tới nguồn thử"
 );
 
-/// Nguồn đang dùng: `thu` ⇒ staging; không đặt ⇒ production (chưa có khoá production thì không có nguồn nào).
+/// Nguồn đang dùng: `thu` ⇒ staging; không đặt ⇒ production.
 fn selected() -> Option<Feed> {
     selected_for(NGUON)
 }
@@ -183,14 +183,21 @@ fn source_name(nguon: Option<&str>, has_feed: bool) -> &'static str {
 /// Bản đang giữ (hoặc bản mang theo bộ cài khi chưa có/hỏng). Không mạng. `None` ⇒ chưa có danh bạ hệ thống.
 #[must_use]
 pub fn system_directory_current(dir: String) -> Option<SystemDirectoryDto> {
-    let f = selected()?;
-    store_of(dir, &f).current(None).map(dto)
+    current_from(selected(), dir)
+}
+
+fn current_from(f: Option<Feed>, dir: String) -> Option<SystemDirectoryDto> {
+    store_of(dir, &f?).current(None).map(dto)
 }
 
 /// Một lượt kiểm (E1 `signed_feed`: một GET tới máy chủ phát, thời hạn 15 giây). Không có nguồn ⇒ không gọi mạng.
 #[must_use]
 pub fn system_directory_check(dir: String) -> SystemDirectoryCheckDto {
-    let Some(f) = selected() else {
+    check_from(selected(), dir)
+}
+
+fn check_from(f: Option<Feed>, dir: String) -> SystemDirectoryCheckDto {
+    let Some(f) = f else {
         return SystemDirectoryCheckDto {
             outcome: SystemDirectoryOutcome::NoSource,
             reason: None,
@@ -243,13 +250,10 @@ mod tests {
 
     #[test]
     fn khong_nguon_thi_khong_goi_mang() {
-        if selected().is_some() {
-            return;
-        }
         let d = tempfile::tempdir().unwrap();
         let p = d.path().to_string_lossy().into_owned();
-        assert_eq!(system_directory_current(p.clone()), None);
-        let c = system_directory_check(p);
+        assert_eq!(current_from(None, p.clone()), None);
+        let c = check_from(None, p);
         assert_eq!(c.outcome, SystemDirectoryOutcome::NoSource);
         assert!(c.directory.is_none());
     }

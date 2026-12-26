@@ -23,6 +23,18 @@ const goc = path.resolve(import.meta.dirname, '..');
 const cauHinh = path.join(goc, 'ky/wrangler.jsonc');
 if (docCauHinh({ config: cauHinh }).vars?.KHOA_CONG_KHAI) dung('production đã có KHOA_CONG_KHAI: dùng quy trình xoay khoá');
 
+// Wrangler che thân yêu cầu trong nhật ký gỡ lỗi; ép bật để biến môi trường của máy không tắt được.
+const env = { ...process.env, WRANGLER_LOG_SANITIZE: 'true' };
+// Tệp cấu hình có thể cũ hơn máy chủ ⇒ hỏi thẳng máy chủ (chỉ trả TÊN secret).
+const l = spawnSync('npx', ['wrangler', 'secret', 'list', '--config', cauHinh, '--format', 'json'], { cwd: goc, env, stdio: ['ignore', 'pipe', 'ignore'] });
+let ten;
+try {
+  ten = JSON.parse(l.stdout.toString()).map((x) => x.name);
+} catch {
+  dung('không đọc được danh sách secret của Worker ký: Worker chưa deploy, hoặc token thiếu quyền');
+}
+if (l.status !== 0 || ten.includes('KHOA_KY')) dung('Worker ký production đã có KHOA_KY: dùng quy trình xoay khoá');
+
 function sinh() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   const spki = publicKey.export({ type: 'spki', format: 'der' });
@@ -39,11 +51,10 @@ writeFileSync(tam, m.stdout, { mode: 0o600, flag: 'wx' });
 linkSync(tam, a.ra);
 rmSync(tam);
 
-const env = { ...process.env };
 const w = spawnSync('npx', ['wrangler', 'secret', 'put', 'KHOA_KY', '--config', cauHinh], { cwd: goc, env, input: dangDung.rieng, stdio: ['pipe', 'ignore', 'ignore'] });
 if (w.status !== 0) {
   rmSync(a.ra);
-  dung(`wrangler secret put thoát ${String(w.status)}; đã xoá khoá dự phòng vừa tạo. Xem quyền token rồi chạy lại.`);
+  dung(`wrangler secret put thoát ${String(w.status)}; đã xoá khoá dự phòng vừa tạo. Mất mạng giữa chừng thì máy chủ có thể đã nhận khoá: xem tên secret rồi mới chạy lại.`);
 }
 console.log(`ĐẠT. KHOA_CONG_KHAI (đang dùng, dự phòng): ${dangDung.ck},${duPhong.ck}`);
 console.log(`Khoá dự phòng đã mã hoá: ${a.ra}. Phải có một bản ngoài máy trước khi phát bản đầu tiên.`);

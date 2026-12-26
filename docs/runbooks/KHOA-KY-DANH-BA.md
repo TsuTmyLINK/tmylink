@@ -34,7 +34,7 @@ trường; Worker ký khác D1 với Worker quản trị; thiếu `KHO`/`KHOA_CO
 
 Worker quản trị deploy trước khi Worker ký tồn tại ⇒ wrangler báo lỗi binding; Worker ký thiếu `DB`/`KHO`/khoá ⇒ trả 503 `chua-bat` (đóng khi lỗi).
 
-## 3. Tạo khoá ký (production: CHỈ chủ dự án 👤)
+## 3. Tạo khoá ký (production: chủ dự án 👤, hoặc agent khi chủ dự án ủy quyền rõ)
 
 Khoá riêng đi thẳng từ bộ sinh vào `wrangler secret put` qua ống, không ra đĩa, không ra màn hình. Chỉ khoá công khai (32 byte, base64url) được in.
 Worker ký phải ĐÃ deploy (mục 2 bước 3) trước `secret put`, nếu không wrangler có thể tự tạo một Worker rỗng cùng tên.
@@ -51,14 +51,15 @@ process.stdout.write(privateKey.export({ type: 'pkcs8', format: 'der' }).toStrin
 EOF2
 # STAGING (khoá thử):
 node "$T/sinh-khoa.mjs" "$T/khoa-cong-khai.txt" | npx wrangler secret put KHOA_KY --config ky/wrangler.jsonc --env staging
-# PRODUCTION (chỉ chủ dự án):
-node "$T/sinh-khoa.mjs" "$T/khoa-cong-khai.txt" | npx wrangler secret put KHOA_KY --config ky/wrangler.jsonc
 cat "$T/khoa-cong-khai.txt"; rm -r "$T"
 ```
 
+- **Production** không dùng khối lệnh trên, mà dùng `admin/scripts/sinh-khoa-production.mjs` (cách gọi ở đầu tệp): sinh cả cặp và mã hoá khoá dự phòng trong một lượt.
 - **Production đã sinh 27/12/2026**, agent chạy `admin/scripts/sinh-khoa-production.mjs` theo ủy quyền rõ của chủ dự án trong phiên. Script sinh cả cặp, chỉ in khoá công khai, từ chối khi đã có khoá.
   Đang dùng: `0clSS_PhBSpZs9yaYT0k5_SMJoUCf4lHeCRGiwj8NTQ`. Dự phòng: `OIXI0Upyqqb2Kwkjy6MXfiv2-APgxtaStPquxLl34q8`. Khoá riêng dự phòng: `~/sao-luu/tsutmylink/danhba-khoa-du-phong-20261227.age` trên máy
   `dell`, mã hoá tới khoá sao lưu của máy đó. `MUST` có một bản ngoài máy trước khi phát bản production đầu tiên.
+  Mở tệp này cần khoá giải mã sao lưu của máy `dell` (chủ dự án cất ở Bitwarden cá nhân ngày 27/12/2026). Hai thứ `MUST` cất ở hai nơi khác nhau. Máy `dell` hiện giữ cả hai: máy bị chiếm thì coi như lộ
+  cả khoá dự phòng, phải sinh cặp mới và phát hành lại app.
 - Ghi khoá công khai vào `vars.KHOA_CONG_KHAI` của `ky/wrangler.jsonc` (cổng chỉ cho phép đúng biến này trong `vars`; khoá riêng KHÔNG bao giờ nằm
   trong tệp) và GHIM vào app (QT4) TRƯỚC khi phát bản production đầu tiên.
 - Khoá thử staging (17/12/2026): khoá công khai `NY3TPfGTGQewu8KlR5X4DSbYHPlfUGgzuBPrWqLxr_I`. Khoá này không được xuất hiện trong app phát hành.

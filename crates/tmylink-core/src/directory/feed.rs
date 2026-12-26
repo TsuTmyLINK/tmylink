@@ -226,8 +226,15 @@ mod tests {
 
     #[test]
     fn nguon_production_ghim_dung() {
+        use base64::Engine as _;
         if let Some(f) = PRODUCTION {
             assert_eq!(loi_nguon_production(&f), None);
+            // Cặp ghim trong app phải đúng cặp Worker ký production dùng, đúng thứ tự: lệch một byte là app từ chối mọi bản phát.
+            let b64 = |k: [u8; 32]| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(k);
+            let cap = format!("{},{}", b64(f.ring.primary.1), b64(f.ring.backup.unwrap().1));
+            let cau_hinh = include_str!("../../../../admin/ky/wrangler.jsonc");
+            let (production, _) = cau_hinh.split_once("\"env\"").unwrap();
+            assert!(production.contains(&format!("\"KHOA_CONG_KHAI\": \"{cap}\"")));
         }
         // Chính bộ kiểm: từng kiểu ghim nhầm đều bị bắt.
         let that = |p: u8, b: u8| KeyRing {

@@ -131,6 +131,9 @@ if (r2P && r2S && r2P === r2S) loi.push('production và staging phải dùng buc
 const kccP = ds(ky.vars?.KHOA_CONG_KHAI);
 if (ds(ky.env?.staging?.vars?.KHOA_CONG_KHAI).some((k) => kccP.includes(k))) loi.push('khoá thử staging KHÔNG được trùng khoá production');
 
+// Production: đủ cặp (đang dùng, dự phòng). App ghim đúng cặp này (test `nguon_production_ghim_dung` của lõi đối chiếu).
+if (kccP.length !== 2 || kccP[0] === kccP[1]) loi.push('ky production: KHOA_CONG_KHAI phải đủ hai khoá khác nhau "<đang dùng>,<dự phòng>"');
+
 if (loi.length > 0) {
   for (const l of loi) console.error(`LỖI: ${l}`);
   process.exit(1);
