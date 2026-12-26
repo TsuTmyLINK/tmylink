@@ -713,7 +713,7 @@ và khôi phục KHÔNG phải đăng ký hay chạm passkey; không JWT ⇒ 302
 - [x] Mô hình dữ liệu: nhóm (tên, biểu tượng, thứ tự) và mục (tên, mô tả, URL, từ khoá tìm, thứ tự, ẩn/hiện); nhập một lần từ `packs/*.json` hiện có
 - [x] Giao diện thêm, sửa, xoá mềm, kéo sắp thứ tự, tìm kiếm; máy chủ từ chối phát hành mục app không mở được (bộ kiểm cú pháp của app: `http://`, `userinfo`, `xn--`...), IP riêng, miền nội bộ, token trong tham số
 - [x] Luồng nháp → xem trước đúng như trong app → bảng khác biệt → phát hành → khôi phục phiên bản cũ (phát lại nội dung cũ với số MỚI)
-- [x] (staging 25/12/2026; production chờ 👤 cặp khoá ký) Worker ký riêng (service binding, không route) sinh bản phát một tệp, tự cấp số phát hành + chữ ký Ed25519 bằng khoá riêng của danh bạ; luật hai người + đóng băng khẩn cấp có test ca hỏng; phục vụ tĩnh có `ETag` tại `danhba-tmylink.tsumind.com` (không đường ghi)
+- [x] (staging 25/12/2026; cặp khoá production sinh 27/12/2026) Worker ký riêng (service binding, không route) sinh bản phát một tệp, tự cấp số phát hành + chữ ký Ed25519 bằng khoá riêng của danh bạ; luật hai người + đóng băng khẩn cấp có test ca hỏng; phục vụ tĩnh có `ETag` tại `danhba-tmylink.tsumind.com` (không đường ghi)
 - [x] Test vector chữ ký dùng chung cho Worker và lõi Rust (PR3a: `admin/ky/dinh-dang.ts`, `crates/tmylink-core/src/directory.rs`, `crates/tmylink-core/tests/danh-ba-ky-vectors.json`)
 
 **Nghiệm thu**: sửa một link trên môi trường thử, phát hành, tải bản phát bằng `curl` và kiểm chữ ký đạt; khôi phục về bản trước đạt. **Mô hình**: Opus → Sonnet
@@ -743,7 +743,7 @@ và khôi phục KHÔNG phải đăng ký hay chạm passkey; không JWT ⇒ 302
 ### Phase QT4 - App dùng danh bạ tập trung, bỏ bước nhập gói cấu hình
 
 - [x] Lõi Rust: tải, kiểm chữ ký bằng hai khoá ghim (số phát hành so theo từng khoá; nhận bản ký khoá dự phòng ⇒ bỏ hẳn khoá cũ), chống hạ phiên bản, giới hạn kích thước, giữ bản tốt cuối; fuzz bộ đọc bản phát
-      - 17/12 (PR #120 ĐÃ GỘP): `tmylink-core::directory::{content,store,feed}`, fuzz `directory_read`; khoá THỬ staging ghim, `feed::PRODUCTION = None` tới khi có cặp khoá production (QT7);
+      - 17/12 (PR #120 ĐÃ GỘP): `tmylink-core::directory::{content,store,feed}`, fuzz `directory_read`; khoá THỬ staging ghim, `feed::PRODUCTION` ghim cặp khoá production từ 27/12/2026;
         mục 2 phải có cổng chặn bản dựng phát hành dùng `feed::STAGING`
 - [ ] Bộ cài mang sẵn một bản danh bạ; kiểm bản mới khi mở app và định kỳ (khối `signed_feed` đã khai từ QT1)
       - 17/12 (nhánh `qt4/muc-2-ffi-lich-kiem`): FFI `api/system_directory.rs`, `SystemDirectoryController` (mở app, mỗi 6 giờ, quay lại sau ≥ 30 phút),
@@ -782,7 +782,7 @@ Chủ dự án mở lại 21/12/2026: đăng nhập không để xem danh bạ (
 
 - [x] Rà độc lập opus toàn luồng (web quản trị → bản phát → app), sửa hết phát hiện mức cao: 25/12/2026 ở `3bb679f`, 0 cao, 5 vừa, 5 thấp; đã sửa hết phần sửa
   được bằng mã, phần còn lại ghi rõ ở THREAT_MODEL T42-T44, T47, T50 (PR #198, `bba03cb`, rà opus 2 lượt)
-- [ ] 👤 Trước bản danh bạ production đầu tiên: sinh CẶP khoá ký (đang dùng + dự phòng ngoại tuyến, runbook `KHOA-KY-DANH-BA.md` mục 3). Người duyệt
+- [x] Trước bản danh bạ production đầu tiên: sinh CẶP khoá ký (27/12/2026, chủ dự án ủy quyền agent chạy; runbook `KHOA-KY-DANH-BA.md` mục 3). Còn: bản ngoài máy của khoá dự phòng. Người duyệt
   cho lượt deploy đã có từ 26/12/2026 (Environment `production-may-chu`)
 - [ ] Cập nhật Quyền riêng tư, Điều khoản, trang Bảo mật, hướng dẫn sử dụng (kể cả hướng dẫn cho quản trị viên), An toàn dữ liệu kênh `play`
 - [ ] Nếu đã có người phát hành thứ hai: bật cờ hai người trước bản danh bạ production đầu tiên; chưa có thì ghi rủi ro một người (T38) vào biên bản ra mắt
@@ -1331,10 +1331,10 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
-- [ ] 2. Danh bạ chính thức: 👤 sinh cặp khoá ký (QT7), phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
+- [ ] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), 👤 duyệt deploy, phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
 - [ ] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử), rồi gỡ TsuLink (TT7 mốc B)
-- [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); 👤 O5 duyệt câu chữ
+- [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8), chạy lại nghiệm thu staging (KP0), 👤 điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
 - [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; thí điểm một đơn vị (O8)
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`

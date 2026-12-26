@@ -43,9 +43,27 @@ pub const STAGING: Feed = Feed {
     bundled: None,
 };
 
-/// Production (`danhba-tmylink.tsumind.com`). `None` cho tới khi chủ dự án sinh cặp khoá production (runbook `KHOA-KY-DANH-BA.md`
-/// mục 3, trước QT7): bản dựng khi đó không tải gì, chỉ dùng bản mang theo bộ cài/bản đã giữ.
-pub const PRODUCTION: Option<Feed> = None;
+/// Khoá production đang dùng (sinh 27/12/2026; khoá riêng chỉ ở secret `KHOA_KY` của Worker ký production).
+const KHOA_2026: [u8; 32] = [
+    0xd1, 0xc9, 0x52, 0x4b, 0xf3, 0xe1, 0x05, 0x2a, 0x59, 0xb3, 0xdc, 0x9a, 0x61, 0x3d, 0x24, 0xe7, 0xf4,
+    0x8c, 0x26, 0x85, 0x02, 0x7f, 0x89, 0x47, 0x78, 0x24, 0x46, 0x8b, 0x08, 0xfc, 0x35, 0x34,
+];
+
+/// Khoá production dự phòng, CHƯA từng ký bản nào (khoá riêng chỉ có bản mã hoá ngoài máy chủ, runbook `KHOA-KY-DANH-BA.md` mục 3).
+const KHOA_DU_PHONG_2026: [u8; 32] = [
+    0x38, 0x85, 0xc8, 0xd1, 0x4a, 0x72, 0xaa, 0xa6, 0xf6, 0x2b, 0x09, 0x23, 0xcb, 0xa3, 0x17, 0x7e, 0x2b,
+    0xf6, 0xf8, 0x03, 0xe0, 0xc6, 0xd6, 0x92, 0xb4, 0xfa, 0xae, 0xc4, 0xb9, 0x77, 0xe2, 0xaf,
+];
+
+/// Production (`danhba-tmylink.tsumind.com`). `bundled` còn `None` tới khi có bản phát production đầu tiên (QT4).
+pub const PRODUCTION: Option<Feed> = Some(Feed {
+    url: "https://danhba-tmylink.tsumind.com/v1/danhba.bin",
+    ring: KeyRing {
+        primary: ("danhba-2026", KHOA_2026),
+        backup: Some(("danhba-2026-du-phong", KHOA_DU_PHONG_2026)),
+    },
+    bundled: None,
+});
 
 /// Kết quả một lượt kiểm.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -208,8 +226,15 @@ mod tests {
 
     #[test]
     fn nguon_production_ghim_dung() {
+        use base64::Engine as _;
         if let Some(f) = PRODUCTION {
             assert_eq!(loi_nguon_production(&f), None);
+            // Cặp ghim trong app phải đúng cặp Worker ký production dùng, đúng thứ tự: lệch một byte là app từ chối mọi bản phát.
+            let b64 = |k: [u8; 32]| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(k);
+            let cap = format!("{},{}", b64(f.ring.primary.1), b64(f.ring.backup.unwrap().1));
+            let cau_hinh = include_str!("../../../../admin/ky/wrangler.jsonc");
+            let (production, _) = cau_hinh.split_once("\"env\"").unwrap();
+            assert!(production.contains(&format!("\"KHOA_CONG_KHAI\": \"{cap}\"")));
         }
         // Chính bộ kiểm: từng kiểu ghim nhầm đều bị bắt.
         let that = |p: u8, b: u8| KeyRing {
