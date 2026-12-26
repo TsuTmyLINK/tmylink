@@ -89,7 +89,8 @@ class SystemShare extends ChangeNotifier {
   final String _who;
 
   bool _disposed = false;
-  Listenable? _sources;
+  Listenable? _changes;
+  Listenable? _monitor;
   bool _online = false;
   (bool?, bool)? _role;
   Future<void>? _run;
@@ -128,7 +129,9 @@ class SystemShare extends ChangeNotifier {
   /// Nghe [changes] (danh bạ, lượt kiểm), [monitor] (công tắc giám sát), [role] (vai trò) và trạng thái kết nối.
   void attach({required Listenable changes, required Listenable monitor, required Listenable role}) {
     _pendingClear = _holds(settings.systemShareLedger);
-    _sources = Listenable.merge([changes, monitor])..addListener(_kick);
+    _changes = changes..addListener(_kick);
+    // Tắt giám sát thì phần đã gửi phải rời máy chủ ngay, không đợi gộp.
+    _monitor = monitor..addListener(sync);
     _roleSource = role..addListener(_onState);
     repo.addListener(_onState);
     _ticker = Timer.periodic(systemShareTick, (_) {
@@ -305,6 +308,7 @@ class SystemShare extends ChangeNotifier {
   }
 
   void _later(Duration d) {
+    if (_disposed) return;
     _next?.cancel();
     _next = Timer(d, () => unawaited(sync()));
   }
@@ -348,7 +352,8 @@ class SystemShare extends ChangeNotifier {
     for (final t in [_retry, _next, _settle, _ticker]) {
       t?.cancel();
     }
-    _sources?.removeListener(_kick);
+    _changes?.removeListener(_kick);
+    _monitor?.removeListener(sync);
     _roleSource?.removeListener(_onState);
     repo.removeListener(_onState);
   }

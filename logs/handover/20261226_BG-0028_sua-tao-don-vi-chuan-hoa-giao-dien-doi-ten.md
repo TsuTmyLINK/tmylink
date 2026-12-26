@@ -82,6 +82,9 @@ phát hành kế (CN6); website và trang quản trị có ngay khi triển khai
   vai trò không được nhập sổ. Đã sửa. Test: `unit_permissions_matrix_test.dart`, `my_systems_test.dart`.
 - Danh bạ vốn đã cùng một nguồn ở mọi máy và hai chế độ; thêm thứ tự cố định khi hai mục trùng tên và trùng số thứ tự.
 
+**CN5B (27/12)** - lãnh đạo xem trạng thái hệ thống trong phạm vi phụ trách (ADR-0029, #224 và #225). Chỉ gửi mục của danh bạ chung, là của tôi, đang giám sát; có test bắt gói gửi và
+test hai máy với máy chủ local. Máy chủ phải lên production trước bản app có tính năng này.
+
 ## Bài học rút ra
 
 - AKB `LES-20261226-0225-1781` (Environment có người duyệt và concurrency).
