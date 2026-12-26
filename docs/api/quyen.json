@@ -18,6 +18,7 @@
     "nguoi_nhan": "Người hỏi là người nhận của bản ghi nhắc/đôn đốc đó.",
     "nguoi_tai_len": "Người hỏi đã tải tệp lên và tệp được tải lên trong 24 giờ qua.",
     "thap_hon": "Tài khoản đích có bậc vai trò THẤP HƠN người hỏi và không phải chính người hỏi; vai trò mới cũng thấp hơn người hỏi.",
+    "phu_trach_nguoi": "Người hỏi là lãnh đạo, tài khoản đích có bậc THẤP HƠN và không phải chính người hỏi. Lãnh đạo không gán phụ trách ⇒ mọi người như vậy trong đơn vị; có danh sách bộ phận phụ trách ⇒ chỉ người đang thuộc một bộ phận trong danh sách (người không có bộ phận thì không).",
     "ban_than": "Bản ghi là của chính người hỏi."
   },
   "xem": {
@@ -80,6 +81,13 @@
       "truong_bo_phan": ["moi"],
       "van_thu": ["moi"],
       "cong_chuc": ["moi"]
+    },
+    "trang_thai_he_thong": {
+      "quan_tri": ["ban_than"],
+      "lanh_dao": ["phu_trach_nguoi", "ban_than"],
+      "truong_bo_phan": ["ban_than"],
+      "van_thu": ["ban_than"],
+      "cong_chuc": ["ban_than"]
     }
   },
   "hanh_dong": {
@@ -198,6 +206,12 @@
       "doi_tuong": "thiet_bi",
       "cho_phep": { "lanh_dao": ["ban_than"], "truong_bo_phan": ["ban_than"], "van_thu": ["ban_than"], "cong_chuc": ["ban_than"], "quan_tri": ["ban_than"] },
       "ghi_chu": "Thiết bị gửi mã FCM của chính nó."
+    },
+    "bao_trang_thai_he_thong": {
+      "doi_tuong": "trang_thai_he_thong",
+      "cho_phep": { "truong_bo_phan": ["ban_than"], "van_thu": ["ban_than"], "cong_chuc": ["ban_than"] },
+      "gioi_han": "48 lần / thiết bị / ngày, 3 000 lần / đơn vị / ngày",
+      "ghi_chu": "ADR-0029. Có điểm cuối riêng (dong-bo.md mục 3d), không gửi được qua /v1/lenh. Lãnh đạo và quản trị không có quyền: không ai được xem bản của họ nên máy chủ không nhận."
     },
     "tao_tai_khoan": {
       "doi_tuong": "tai_khoan",

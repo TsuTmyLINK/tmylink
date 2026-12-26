@@ -126,6 +126,26 @@ Quyền theo `quyen.json`; ràng buộc dưới đây kiểm SAU quyền (thứ 
 - Không thấy văn bản, hoặc văn bản ở thùng rác ⇒ `404 khong_tim_thay`. Chỉ thấy nhờ `chia_se` ⇒ `403 khong_du_quyen`.
 - Giữ ít nhất 500 lần sửa gần nhất của mỗi văn bản. Xoá hẳn văn bản thì xoá cả lịch sử. Lần sửa trước lược đồ V9 không có trong lịch sử.
 
+## 3d. Trạng thái hệ thống cho lãnh đạo (CN5B, ADR-0029)
+
+Cấp dưới tự bật chia sẻ thì máy gửi trạng thái các hệ thống mình phụ trách; lãnh đạo phụ trách đọc. Điểm cuối riêng, KHÔNG phải lệnh: gửi qua `POST /v1/lenh` ⇒ `lenh_la`, vì lệnh nào
+cũng để lại dòng kiểm toán 12 tháng, thành nhật ký giờ mở máy của từng người.
+
+- `POST /v1/trang-thai-he-thong` `{v, muc: [{he_thong, trang_thai, kiem_luc}]}` ⇒ `{v}`. `muc` là TOÀN BỘ danh sách của máy này (0-300 mục), thay bản trước; rỗng ⇒ xoá.
+  - `he_thong`: mã mục của danh bạ có chữ ký, UUIDv8 (`tmylink-core` `record_id`), giống nhau ở mọi máy. Khuôn khác (liên kết, tên miền, UUIDv7 của mục tự thêm) hoặc trùng ⇒ `400 du_lieu_sai`.
+    Mục của gói cấu hình cũng là UUIDv8 nên máy chủ không phân biệt được: app lọc theo nguồn trước khi gửi.
+  - `trang_thai`: `hoat_dong` | `cham` | `loi`. `kiem_luc`: mili-giây Unix **tròn giờ**, không tròn ⇒ `400 du_lieu_sai`. Muộn hơn giờ hiện tại ⇒ tính là giờ hiện tại; quá 7 ngày ⇒ bỏ mục đó.
+  - Quyền `bao_trang_thai_he_thong`: trưởng bộ phận, văn thư, công chức. Vai trò khác ⇒ `403 khong_du_quyen` (không ai được xem bản của họ nên không nhận). Danh sách rỗng thì luôn được.
+  - Quá 48 lần / thiết bị / ngày hoặc 3 000 lần / đơn vị / ngày (ngày UTC) ⇒ `429 qua_nhieu`, `Retry-After` 3 600; xoá không tính. Gửi lại y nguyên trong cùng giờ: không ghi, không đếm.
+- `GET /v1/trang-thai-he-thong` ⇒ `{v, nguoi: [{tai_khoan, muc}]}`. Quyền xem `xem.trang_thai_he_thong`: lãnh đạo thấy người có bậc thấp hơn trong phạm vi phụ trách (điều kiện
+  `phu_trach_nguoi`, tính theo bộ phận hiện tại ở mỗi lần đọc), ai cũng thấy bản của mình. Người trong phạm vi mà không có dữ liệu vẫn có mặt với `muc` rỗng; người ngoài phạm vi không xuất hiện.
+  Nhiều máy của một người ⇒ lấy lần kiểm mới nhất của từng hệ thống, cùng giờ thì lấy trạng thái xấu hơn. App chỉ hiện, không ghi vào bản đệm.
+- **Giữ**: bảng `trang_thai_he_thong`, một dòng mỗi máy, không lịch sử, không `thay_doi`, không kiểm toán, không vào bản sao lưu và bản xuất. Xoá khi: máy gửi danh sách rỗng; thu hồi thiết bị; khoá
+  hoặc xoá tài khoản; tài khoản chuyển sang vai trò không được gửi; ngừng đơn vị; quá 7 ngày không cập nhật (không đọc được ngay, dòng xoá ở lượt bảo trì 02:30).
+- **Phía app**: gửi khi trạng thái đổi, và nhiều nhất một lần mỗi 6 giờ khi không đổi. Máy chủ cũ trả `404` cho `GET` ⇒ app không gửi và không hiện màn của lãnh đạo.
+- **Lượt ghi**: mỗi lần gửi ghi 2 dòng SQLite (danh sách, bộ đếm ngày; lần đầu của một máy 3 dòng), dù có bao nhiêu hệ thống. 200 máy × (4 lần định kỳ + 4 lần đổi) = 3 200 dòng/ngày, 3,2% của hạn mức
+  miễn phí 100 000 dòng/ngày; chạm trần đơn vị, kể cả xoá xen kẽ, cũng chỉ khoảng 9 000 dòng (ADR-0026).
+
 ## 4. Đọc: thay đổi, ảnh chụp, WebSocket
 
 Loại bản ghi đi qua đồng bộ (TT3): `don_vi`, `bo_phan`, `tai_khoan` (đã bỏ trường chỉ quản trị), `van_ban`; từ TT5 thêm `nhac`, `don_doc`
@@ -309,8 +329,9 @@ Thân lỗi: `{v, loi, chi_tiet?}`; `chi_tiet` là câu tiếng Việt cho ngư�
 | Mọi yêu cầu, theo IP: có phiên hợp lệ | 600 / phút |
 | Mọi yêu cầu, theo IP: không có phiên, phiên sai hoặc hết hạn | 60 / phút |
 | Thách thức + phiên, theo thiết bị | 30 / 10 phút |
-| Yêu cầu gửi lệnh, theo thiết bị | 120 / phút |
+| Yêu cầu gửi lệnh + gửi trạng thái hệ thống, theo thiết bị | 120 / phút |
+| Gửi trạng thái hệ thống (mục 3d) | 48 / ngày mỗi thiết bị, 3 000 / ngày cả đơn vị |
 | Số lệnh, theo thiết bị (đếm trong DO; vượt ⇒ cả lô `429`, không ghi gì) | 1 200 / phút, 3 000 / ngày; cả đơn vị 5 000 / ngày (ngày UTC, đổi lúc 07:00 giờ Việt Nam; ADR-0026); riêng lệnh và tệp bị từ chối 200 / phút, 2 000 / ngày, chạm mức này thì lệnh hợp lệ cũng phải chờ. `Retry-After` 60 giây, gửi lệnh vượt trần ngày thì 3 600 giây. App phải hoãn gửi nhưng vẫn mở WebSocket và nhận thay đổi, đồng thời báo người dùng việc đang nằm chờ |
-| Kéo thay đổi + ảnh chụp + mở WebSocket, theo thiết bị | 60 / phút |
+| Kéo thay đổi + ảnh chụp + mở WebSocket + đọc trạng thái hệ thống, theo thiết bị | 60 / phút |
 | Tải lên tệp, theo tài khoản | 60 / giờ |
 | Kết nối WebSocket đồng thời, theo thiết bị | 2 |

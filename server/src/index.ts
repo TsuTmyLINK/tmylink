@@ -12,6 +12,7 @@ import { stubDonVi } from './sao-luu';
 import { docJson } from './than';
 import { TRANG_ANH, TRANG_KEO, giaiConTro, maConTro, soTruyVan, thamSo } from './dong-bo';
 import { taiLen, taiXuong } from './tep';
+import { kiemBaoHt } from './trang-thai-he-thong';
 import { moThu, xuLyThu } from './thu';
 import { XuLyTep } from './xu-ly-tep';
 
@@ -81,6 +82,26 @@ async function anhChup(req: Request, env: Env, url: URL): Promise<Response> {
   return json({ v: V, ban_ghi: kq.ban_ghi, seq: kq.seq, trang_tiep: kq.tiep === null ? null : maConTro(kq.tiep) });
 }
 
+// GET /v1/trang-thai-he-thong: trạng thái hệ thống của những người mà người hỏi được xem (ADR-0029). App không lưu lại.
+async function xemTrangThaiHt(req: Request, env: Env, url: URL): Promise<Response> {
+  const dt = await xacThuc(req, env);
+  thamSo(url, []);
+  await gioiHan(env.RL_KEO, dt.thiet_bi);
+  const kq = await stubDonVi(env, dt.do_ten).xemTrangThaiHt(dt.thiet_bi);
+  if (!kq.ok) throw new LoiApi(kq.loi);
+  return json({ v: V, nguoi: kq.nguoi });
+}
+
+// POST /v1/trang-thai-he-thong {v, muc}: thay toàn bộ danh sách máy này đang chia sẻ; `muc` rỗng ⇒ xoá.
+async function baoTrangThaiHt(req: Request, env: Env): Promise<Response> {
+  const dt = await xacThuc(req, env);
+  const muc = kiemBaoHt(await docJson(req));
+  await gioiHan(env.RL_LENH, dt.thiet_bi);
+  const kq = await stubDonVi(env, dt.do_ten).baoTrangThaiHt(dt.thiet_bi, muc);
+  if (!kq.ok) throw new LoiApi(kq.loi, undefined, kq.cho_giay);
+  return json({ v: V });
+}
+
 // GET /v1/ws?tu=<seq> (Upgrade). Xác thực bằng `Authorization: Bearer` NGAY trên yêu cầu nâng cấp: kết nối chưa xác thực không bao giờ tới DO.
 async function moWs(req: Request, env: Env, url: URL): Promise<Response> {
   const dt = await xacThuc(req, env);
@@ -97,7 +118,7 @@ async function moWs(req: Request, env: Env, url: URL): Promise<Response> {
   );
 }
 
-const CAN_PHIEN = ['/v1/lenh', '/v1/thay-doi', '/v1/anh-chup', '/v1/thung-rac', '/v1/lich-su', '/v1/ws'];
+const CAN_PHIEN = ['/v1/lenh', '/v1/thay-doi', '/v1/anh-chup', '/v1/thung-rac', '/v1/lich-su', '/v1/trang-thai-he-thong', '/v1/ws'];
 const canPhien = (p: string): boolean => p.startsWith('/v1/tep/') || CAN_PHIEN.includes(p);
 
 async function dinhTuyen(req: Request, env: Env): Promise<Response> {
@@ -128,12 +149,14 @@ async function dinhTuyen(req: Request, env: Env): Promise<Response> {
     if (p === '/v1/phien/thach-thuc') return thachThuc(req, env);
     if (p === '/v1/phien') return moPhien(req, env);
     if (p === '/v1/lenh') return guiLenh(req, env);
+    if (p === '/v1/trang-thai-he-thong') return baoTrangThaiHt(req, env);
   }
   if (req.method === 'GET') {
     if (p === '/v1/thay-doi') return keoThayDoi(req, env, url);
     if (p === '/v1/anh-chup') return anhChup(req, env, url);
     if (p === '/v1/thung-rac') return thungRac(req, env, url);
     if (p === '/v1/lich-su') return lichSu(req, env, url);
+    if (p === '/v1/trang-thai-he-thong') return xemTrangThaiHt(req, env, url);
     if (p === '/v1/ws') return moWs(req, env, url);
     if (p.startsWith('/v1/tep/')) return taiXuong(req, env, url);
   }

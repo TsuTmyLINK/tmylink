@@ -6,17 +6,17 @@ import QUYEN_TEP from '../../docs/api/quyen.json';
 export type VaiTro = 'quan_tri' | 'lanh_dao' | 'truong_bo_phan' | 'van_thu' | 'cong_chuc';
 export const VAI_TRO: readonly VaiTro[] = ['quan_tri', 'lanh_dao', 'truong_bo_phan', 'van_thu', 'cong_chuc'];
 
-export const DOI_TUONG = ['van_ban', 'gia_han', 'don_doc', 'nhac', 'tep', 'tai_khoan', 'thiet_bi', 'bo_phan', 'don_vi', 'nhat_ky', 'lich_su'] as const;
+export const DOI_TUONG = ['van_ban', 'gia_han', 'don_doc', 'nhac', 'tep', 'tai_khoan', 'thiet_bi', 'bo_phan', 'don_vi', 'nhat_ky', 'lich_su', 'trang_thai_he_thong'] as const;
 export type DoiTuong = (typeof DOI_TUONG)[number];
 
 // Điều kiện bộ kiểm biết. Thêm điều kiện mới vào quyen.json mà không thêm ở đây ⇒ nạp lỗi.
-export const DIEU_KIEN = ['moi', 'lanh_dao_pham_vi', 'bo_phan', 'lien_quan', 'chu_tri', 'xu_ly', 'nguoi_nhan', 'nguoi_tai_len', 'thap_hon', 'ban_than'] as const;
+export const DIEU_KIEN = ['moi', 'lanh_dao_pham_vi', 'bo_phan', 'lien_quan', 'chu_tri', 'xu_ly', 'nguoi_nhan', 'nguoi_tai_len', 'thap_hon', 'phu_trach_nguoi', 'ban_than'] as const;
 type DieuKien = (typeof DIEU_KIEN)[number];
 
 // Đối tượng có quyền xem "theo văn bản" (quyen.json `xem.<đối tượng>` là câu mô tả): thấy văn bản ⇒ thấy bản ghi này.
 const XEM_THEO_VAN_BAN = ['tep', 'tien_do', 'gia_han'] as const;
 // Đối tượng có bảng xem theo vai trò.
-const XEM_BANG = ['van_ban', 'nhac', 'don_doc', 'tai_khoan', 'nhat_ky', 'bo_phan', 'don_vi', 'lich_su'] as const;
+const XEM_BANG = ['van_ban', 'nhac', 'don_doc', 'tai_khoan', 'nhat_ky', 'bo_phan', 'don_vi', 'lich_su', 'trang_thai_he_thong'] as const;
 type XemBang = (typeof XEM_BANG)[number];
 
 export interface HanhDong {
@@ -121,8 +121,8 @@ export interface NguCanh {
   van_ban?: VanBanQuyen | null;
   nguoi_nhan?: string;
   tep?: { nguoi_tai_len: string; tai_len_luc: number };
-  // Tài khoản đích (`thap_hon`); với lệnh tạo là tài khoản sắp tạo.
-  dich?: { id: string; vai_tro: VaiTro };
+  // Tài khoản đích (`thap_hon`, `phu_trach_nguoi`); với lệnh tạo là tài khoản sắp tạo.
+  dich?: { id: string; vai_tro: VaiTro; bo_phan?: string | null };
   vai_tro_moi?: VaiTro;
   // Chủ bản ghi (`ban_than`): thiết bị ⇒ tài khoản của nó; nhật ký ⇒ người làm.
   chu?: string;
@@ -167,6 +167,11 @@ function dieuKien(dk: DieuKien, n: Nguoi, c: NguCanh): boolean {
         bac(c.dich.vai_tro) < bac(n.vai_tro) &&
         (c.vai_tro_moi === undefined || bac(c.vai_tro_moi) < bac(n.vai_tro))
       );
+    case 'phu_trach_nguoi': {
+      const d = c.dich;
+      if (n.vai_tro !== 'lanh_dao' || d === undefined || d.id === n.id || bac(d.vai_tro) >= bac(n.vai_tro)) return false;
+      return n.phu_trach.length === 0 || (typeof d.bo_phan === 'string' && n.phu_trach.includes(d.bo_phan));
+    }
     case 'ban_than':
       return c.chu !== undefined && c.chu === n.id;
   }
