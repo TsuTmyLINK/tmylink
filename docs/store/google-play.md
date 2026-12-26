@@ -79,6 +79,9 @@
 - (b) HEAD giám sát: do người dùng bật, tới hệ thống người dùng chỉ định, không tới nhà phát triển hay bên thứ ba của nhà phát triển;
   không mang dữ liệu người dùng (chỉ HEAD tới URL). Trang Google không có câu trực tiếp cho ca này ⇒ **đọc lại phần cuối answer/10787469
   ngày gửi** rồi chốt.
+- (d) Chế độ Đơn vị: bản gửi Play hiện ẩn hoàn toàn chế độ này nên câu trả lời **No** đúng với bản đó. Trước khi gửi bản có chế độ Đơn vị phải khai lại
+  thành **Yes**: tên, mã người dùng, tệp và nội dung công việc, và trạng thái hệ thống người dùng tự bật cho lãnh đạo xem (ADR-0029; thu thập, tuỳ chọn, mã hoá khi truyền, xoá được
+  bằng cách tắt). Danh mục đầy đủ: `docs/DATA_MAP.md`. Việc này nằm trong checklist Phase CN6.
 - Camera: QR giải mã trên máy, ảnh không lưu, không gửi ⇒ không khai.
 
 ## 3. Việc còn lại trước ngày gửi (Phase `⏰ Play Console` trong `docs/PLAN.md`)

@@ -15,6 +15,7 @@ import '../../ui/widgets/page_title.dart';
 import '../../utils/vi_text.dart';
 import '../documents/document_labels.dart';
 import 'group_icons.dart';
+import 'system_share_view.dart';
 import 'system_tile.dart';
 
 /// Một nhóm của danh bạ đang có mục.
@@ -38,7 +39,7 @@ List<DirectorySection> directorySections(AppLocalizations l, List<GroupDto> grou
 /// Kết quả kiểm cũ hơn mức này không còn nói lên trạng thái hiện tại.
 const myStatusMaxAge = Duration(hours: 24);
 
-/// Trạng thái gộp của các hệ thống đã chọn, tính từ lịch sử kiểm trên máy này (ADR-0007: không gửi đi đâu).
+/// Trạng thái gộp của các hệ thống đã chọn, tính từ lịch sử kiểm trên máy này (ADR-0007); chỉ rời máy khi người dùng bật chia sẻ cho lãnh đạo (ADR-0029).
 @immutable
 final class MySystemsStatus {
   const MySystemsStatus._({required this.total, required this.up, required this.slow, required this.down, this.last});
@@ -91,15 +92,15 @@ final class MySystemsStatus {
 Future<bool> confirmMonitoring(BuildContext context, {int? count, int others = 0}) async {
   final l = AppLocalizations.of(context);
   final notifier = AppScope.of(context).platform.notifier;
+  final help = (AppScope.of(context).systemShare.value?.sharing ?? false)
+      ? l.monitorSettingHelpShared
+      : l.monitorSettingHelp;
   final go = await showDialog<bool>(
     context: context,
     builder: (c) => AppDialog(
       icon: const Icon(Icons.monitor_heart_outlined),
       title: Text(count == null ? l.monitorSetting : l.mineMonitorTitle(count)),
-      content: SizedBox(
-        width: 460,
-        child: Text(others == 0 ? l.monitorSettingHelp : '${l.monitorSettingHelp}\n\n${l.mineMonitorOthers(others)}'),
-      ),
+      content: SizedBox(width: 460, child: Text(others == 0 ? help : '$help\n\n${l.mineMonitorOthers(others)}')),
       actions: [
         TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.actionCancel)),
         FilledButton(
@@ -215,9 +216,25 @@ class MySystemsStatusCard extends StatelessWidget {
             if (s.down.isNotEmpty) line(Icons.error_outline, p.danger, l.mineDownNames(names(s.down))),
             if (s.slow.isNotEmpty) line(Icons.speed, p.warning, l.mineSlowNames(names(s.slow))),
             const SizedBox(height: TsSpace.s2),
-            Text(
-              last == null ? l.mineNeverChecked : l.mineLastChecked(DateFormat('HH:mm dd/MM').format(last)),
-              style: t.bodySmall?.copyWith(color: p.textSecondary),
+            SystemShareBuilder(
+              builder: (_, share) {
+                final sharing = share?.sharing ?? false;
+                final at = last == null ? '' : DateFormat('HH:mm dd/MM').format(last);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      last == null
+                          ? l.mineNeverChecked
+                          : sharing
+                          ? l.mineLastCheckedShared(at)
+                          : l.mineLastChecked(at),
+                      style: t.bodySmall?.copyWith(color: p.textSecondary),
+                    ),
+                    if (sharing) line(Icons.supervisor_account_outlined, p.info, l.shareLabel),
+                  ],
+                );
+              },
             ),
             ListenableBuilder(
               listenable: monitor,
@@ -346,7 +363,12 @@ class _MySystemsPageState extends State<MySystemsPage> {
         child: ListView(
           padding: const EdgeInsets.all(TsSpace.s4),
           children: [
-            Text(l.mineHelp, style: t.bodyMedium?.copyWith(color: p.textSecondary)),
+            SystemShareBuilder(
+              builder: (_, share) => Text(
+                (share?.sharing ?? false) ? l.mineHelpShared : l.mineHelp,
+                style: t.bodyMedium?.copyWith(color: p.textSecondary),
+              ),
+            ),
             const SizedBox(height: TsSpace.s3),
             TextField(
               key: const ValueKey('mine-search'),

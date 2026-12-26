@@ -236,6 +236,16 @@ pub struct Lenh {
 /// UUIDv7 dạng chuỗi chữ thường (khớp `UUID_V7` của máy chủ).
 #[must_use]
 pub fn la_uuid_v7(s: &str) -> bool {
+    la_uuid(s, b'7')
+}
+
+/// Mã mục của danh bạ có chữ ký: UUIDv8 chữ thường (`tmylink-core` `record_id`).
+#[must_use]
+pub fn la_ma_danh_ba(s: &str) -> bool {
+    la_uuid(s, b'8')
+}
+
+fn la_uuid(s: &str, phien_ban: u8) -> bool {
     let b = s.as_bytes();
     if b.len() != 36 {
         return false;
@@ -243,7 +253,7 @@ pub fn la_uuid_v7(s: &str) -> bool {
     for (i, &c) in b.iter().enumerate() {
         let dung = match i {
             8 | 13 | 18 | 23 => c == b'-',
-            14 => c == b'7',
+            14 => c == phien_ban,
             19 => matches!(c, b'8' | b'9' | b'a' | b'b'),
             _ => c.is_ascii_digit() || (b'a'..=b'f').contains(&c),
         };
@@ -677,6 +687,105 @@ pub fn doc_lich_su(than: &[u8]) -> KetQua<LichSu, SaiThongDiep> {
         muc,
         con_nua: bool_(&o, "con_nua")?,
     })
+}
+
+/// Trạng thái một hệ thống nhìn từ máy người dùng (dong-bo.md mục 3d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrangThaiHt {
+    /// Mở được, nhanh.
+    HoatDong,
+    /// Mở được nhưng chậm.
+    Cham,
+    /// Không truy cập được.
+    Loi,
+}
+
+impl TrangThaiHt {
+    fn ten(self) -> &'static str {
+        match self {
+            Self::HoatDong => "hoat_dong",
+            Self::Cham => "cham",
+            Self::Loi => "loi",
+        }
+    }
+}
+
+/// Một mục trạng thái.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MucHt {
+    /// Mã mục của danh bạ có chữ ký.
+    pub he_thong: String,
+    /// Trạng thái.
+    pub trang_thai: TrangThaiHt,
+    /// Lúc kiểm (mili-giây Unix); khi gửi luôn được làm tròn xuống giờ.
+    pub kiem_luc: i64,
+}
+
+/// Các mục của một người.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NguoiHt {
+    /// Tài khoản.
+    pub tai_khoan: String,
+    /// Rỗng ⇒ người này chưa chia sẻ hoặc chưa có dữ liệu.
+    pub muc: Vec<MucHt>,
+}
+
+/// Trần số mục một máy gửi (máy chủ `TRAN_MUC_HT`).
+pub const TRAN_MUC_HT: usize = 300;
+const GIO_MS: i64 = 3_600_000;
+
+/// Đọc `GET /v1/trang-thai-he-thong`. Chỉ để hiện, KHÔNG BAO GIỜ ghi vào bản đệm.
+pub fn doc_trang_thai_ht(than: &[u8]) -> KetQua<Vec<NguoiHt>, SaiThongDiep> {
+    let o = doc_goc(than)?;
+    let mut nguoi = Vec::new();
+    for v in mang(&o, "nguoi")? {
+        let n = doi_tuong(v, "nguoi[]")?;
+        let mut muc = Vec::new();
+        for m in mang(n, "muc")? {
+            let m = doi_tuong(m, "muc[]")?;
+            let he_thong = chuoi(m, "he_thong")?;
+            if !la_ma_danh_ba(he_thong) {
+                return Err(SaiThongDiep::Truong("he_thong"));
+            }
+            muc.push(MucHt {
+                he_thong: he_thong.to_owned(),
+                trang_thai: match chuoi(m, "trang_thai")? {
+                    "hoat_dong" => TrangThaiHt::HoatDong,
+                    "cham" => TrangThaiHt::Cham,
+                    "loi" => TrangThaiHt::Loi,
+                    _ => return Err(SaiThongDiep::Truong("trang_thai")),
+                },
+                kiem_luc: so(m, "kiem_luc")?,
+            });
+        }
+        nguoi.push(NguoiHt {
+            tai_khoan: id(n, "tai_khoan")?,
+            muc,
+        });
+    }
+    Ok(nguoi)
+}
+
+/// Thân `POST /v1/trang-thai-he-thong`: TOÀN BỘ danh sách của máy này. Mã không phải của danh bạ có chữ ký (mục tự thêm, liên kết) ⇒ từ chối
+/// cả thân, không gửi gì. Giờ kiểm luôn tròn xuống giờ.
+pub fn dung_trang_thai_ht(muc: &[MucHt]) -> KetQua<Vec<u8>, &'static str> {
+    if muc.len() > TRAN_MUC_HT {
+        return Err("quá nhiều hệ thống");
+    }
+    let ds = muc
+        .iter()
+        .map(|m| {
+            if !la_ma_danh_ba(&m.he_thong) || !(0..=SO_AN_TOAN).contains(&m.kiem_luc) {
+                return Err("mã hệ thống hoặc giờ kiểm");
+            }
+            let mut o = Obj::new();
+            o.insert("he_thong".into(), Value::from(m.he_thong.as_str()));
+            o.insert("trang_thai".into(), Value::from(m.trang_thai.ten()));
+            o.insert("kiem_luc".into(), Value::from(m.kiem_luc - m.kiem_luc % GIO_MS));
+            Ok(Value::Object(o))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(goc([("muc", Value::Array(ds))]))
 }
 
 /// Đọc thân lỗi; không đọc được ⇒ `None` (bên gọi chỉ dựa vào mã HTTP).

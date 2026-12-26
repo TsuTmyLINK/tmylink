@@ -59,6 +59,6 @@
       "api-tmylink.tsumind.com",
       "api-thu-tmylink.tsumind.com"
     ],
-    "purpose": "Đồng bộ dữ liệu công việc của đơn vị theo phân quyền (ADR-0044 bộ quy ước); bản phát hành không gọi máy chủ thử"
+    "purpose": "Đồng bộ dữ liệu công việc của đơn vị theo phân quyền (ADR-0044 bộ quy ước), gồm trạng thái hệ thống mà người dùng tự bật cho lãnh đạo phụ trách xem (ADR-0029); bản phát hành không gọi máy chủ thử"
   }
 }

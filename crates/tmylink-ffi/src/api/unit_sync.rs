@@ -24,12 +24,13 @@ use tmylink_sync::ban_dem::xoa_tep;
 use tmylink_sync::dong_bo::{DieuKhien, DongBo, SuKien, TrangThai, kich_hoat};
 use tmylink_sync::ky::KyThietBi;
 use tmylink_sync::mang::{CauHinh, MangThat};
-use tmylink_sync::thong_diep::{BanGhi, Kieu, Lenh};
+use tmylink_sync::thong_diep::{BanGhi, Kieu, Lenh, MucHt, TrangThaiHt};
 use tmylink_sync::{BanDem, KetQua, LenhLoi, LenhMoi, Loi, TomTat};
 use tokio::runtime::Runtime;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedReceiver;
 
+use super::dashboard::HealthState;
 use super::error::{ApiError, ApiResult};
 use crate::doc_quyen::Quyen;
 use crate::frb_generated::StreamSink;
@@ -275,6 +276,26 @@ pub struct UnitHistory {
     pub edits: Vec<UnitEdit>,
     /// Còn lần sửa cũ hơn.
     pub more: bool,
+}
+
+/// Trạng thái một hệ thống của danh bạ có chữ ký, nhìn từ máy người dùng (ADR-0029).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnitSystemState {
+    /// Mã hệ thống trong danh bạ.
+    pub system_id: String,
+    /// Tình trạng.
+    pub state: HealthState,
+    /// Lúc kiểm (ms Unix); lõi làm tròn xuống giờ trước khi gửi.
+    pub checked_ms: i64,
+}
+
+/// Trạng thái hệ thống của một người trong phạm vi được xem.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnitPersonSystems {
+    /// Mã tài khoản.
+    pub account: String,
+    /// Rỗng ⇒ chưa có dữ liệu.
+    pub systems: Vec<UnitSystemState>,
 }
 
 /// Lệnh bị máy chủ từ chối.
@@ -771,6 +792,48 @@ impl UnitSync {
                 .collect(),
             more: r.con_nua,
         })
+    }
+
+    /// Trạng thái hệ thống của những người được xem, hỏi thẳng máy chủ (cần mạng); `None` ⇒ máy chủ chưa hỗ trợ. Không lưu gì trên máy.
+    pub async fn systems_status(&self) -> ApiResult<Option<Vec<UnitPersonSystems>>> {
+        Ok(self.dk.trang_thai_he_thong().await?.map(|ds| {
+            ds.into_iter()
+                .map(|n| UnitPersonSystems {
+                    account: n.tai_khoan,
+                    systems: n
+                        .muc
+                        .into_iter()
+                        .map(|m| UnitSystemState {
+                            system_id: m.he_thong,
+                            state: match m.trang_thai {
+                                TrangThaiHt::HoatDong => HealthState::Up,
+                                TrangThaiHt::Cham => HealthState::Slow,
+                                TrangThaiHt::Loi => HealthState::Down,
+                            },
+                            checked_ms: m.kiem_luc,
+                        })
+                        .collect(),
+                })
+                .collect()
+        }))
+    }
+
+    /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ. Mã không phải của danh bạ có chữ ký ⇒
+    /// `unit.lenh_sai`, không gửi gì.
+    pub async fn share_systems_status(&self, systems: Vec<UnitSystemState>) -> ApiResult<()> {
+        let muc: Vec<MucHt> = systems
+            .into_iter()
+            .map(|s| MucHt {
+                he_thong: s.system_id,
+                trang_thai: match s.state {
+                    HealthState::Up => TrangThaiHt::HoatDong,
+                    HealthState::Slow => TrangThaiHt::Cham,
+                    HealthState::Down => TrangThaiHt::Loi,
+                },
+                kiem_luc: s.checked_ms,
+            })
+            .collect();
+        Ok(self.dk.bao_trang_thai_he_thong(&muc).await?)
     }
 
     /// Gộp thêm trường vào lệnh CHƯA từng gửi; `false` ⇒ lệnh đã rời máy, xếp lệnh mới bằng [`Self::enqueue`].

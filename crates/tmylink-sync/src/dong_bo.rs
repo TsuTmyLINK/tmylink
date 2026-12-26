@@ -30,10 +30,10 @@ use crate::lui_dan::LuiDan;
 use crate::mang::{CauHinh, KenhWs, Mang, SuKienWs};
 use crate::tep::TepMoi;
 use crate::thong_diep::{
-    KichHoat, LichSu, LoaiKetQua, TOI_DA_DA_TOI, TRAN_LO, ThongDiepWs, ThungRac, chuoi_ky_phien,
-    doc_ket_qua_lenh, doc_kich_hoat, doc_lich_su, doc_phien, doc_thach_thuc, doc_thung_rac,
-    doc_trang_anh_chup, doc_trang_thay_doi, doc_ws, dung_da_toi, dung_kich_hoat, dung_lo, dung_phien,
-    dung_thach_thuc,
+    KichHoat, LichSu, LoaiKetQua, MucHt, NguoiHt, TOI_DA_DA_TOI, TRAN_LO, ThongDiepWs, ThungRac,
+    chuoi_ky_phien, doc_ket_qua_lenh, doc_kich_hoat, doc_lich_su, doc_phien, doc_thach_thuc, doc_thung_rac,
+    doc_trang_anh_chup, doc_trang_thai_ht, doc_trang_thay_doi, doc_ws, dung_da_toi, dung_kich_hoat, dung_lo,
+    dung_phien, dung_thach_thuc, dung_trang_thai_ht,
 };
 
 /// Dùng một phiên tối đa chừng này rồi lấy phiên mới (phiên máy chủ sống 10 phút).
@@ -41,6 +41,7 @@ pub const TUOI_PHIEN: Duration = Duration::from_mins(8);
 /// Hai lần gửi `da_toi` cách nhau ít nhất chừng này: tối đa 20 thông điệp/phút, dưới trần 30/phút/kết nối của máy chủ
 /// (vượt ⇒ đóng `4400`, dong-bo.md mục 5) và chừa chỗ cho `ping`.
 pub const NHIP_DA_TOI: Duration = Duration::from_secs(3);
+const DUONG_TRANG_THAI_HT: &str = "/v1/trang-thai-he-thong";
 /// Nhịp `ping` (dong-bo.md mục 4).
 pub const NHIP_PING: Duration = Duration::from_secs(30);
 /// Dừng: chờ lượt nối đang chạy đóng êm tối đa chừng này rồi bỏ.
@@ -151,7 +152,9 @@ impl DieuKhien {
 
     /// Thùng rác, hỏi thẳng máy chủ; không ghi gì vào bản đệm.
     pub async fn thung_rac(&self) -> KetQua<ThungRac> {
-        Ok(doc_thung_rac(&self.doc_thang("/v1/thung-rac".into()).await?)?)
+        Ok(doc_thung_rac(
+            &self.doc_thang("/v1/thung-rac".into(), None).await?,
+        )?)
     }
 
     /// Các lần sửa một văn bản, mới nhất trước, hỏi thẳng máy chủ; `truoc` ⇒ chỉ lần sửa có phiên bản nhỏ hơn (trang kế). Không ghi gì vào bản đệm.
@@ -162,14 +165,32 @@ impl DieuKhien {
         let truoc = truoc.map(|t| format!("&truoc={t}")).unwrap_or_default();
         Ok(doc_lich_su(
             &self
-                .doc_thang(format!("/v1/lich-su?van_ban={van_ban}{truoc}"))
+                .doc_thang(format!("/v1/lich-su?van_ban={van_ban}{truoc}"), None)
                 .await?,
         )?)
     }
 
-    async fn doc_thang(&self, duong: String) -> KetQua<Vec<u8>> {
+    /// Trạng thái hệ thống của những người mình được xem (ADR-0029). `None` ⇒ máy chủ cũ, chưa có điểm cuối này. Không ghi gì vào bản đệm.
+    pub async fn trang_thai_he_thong(&self) -> KetQua<Option<Vec<NguoiHt>>> {
+        match self.doc_thang(DUONG_TRANG_THAI_HT.into(), None).await {
+            Ok(than) => Ok(Some(doc_trang_thai_ht(&than)?)),
+            Err(Loi::MayChu { trang_thai: 404, .. }) => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Gửi TOÀN BỘ trạng thái hệ thống của máy này, thay bản trước; rỗng ⇒ xoá trên máy chủ. Không vào hàng lệnh.
+    pub async fn bao_trang_thai_he_thong(&self, muc: &[MucHt]) -> KetQua<()> {
+        let than = dung_trang_thai_ht(muc).map_err(Loi::LenhSai)?;
+        self.doc_thang(DUONG_TRANG_THAI_HT.into(), Some(than)).await?;
+        Ok(())
+    }
+
+    async fn doc_thang(&self, duong: String, than: Option<Vec<u8>>) -> KetQua<Vec<u8>> {
         let (tra, nhan) = oneshot::channel();
-        self.doc.send(YeuCauDoc { duong, tra }).map_err(|_| Loi::DaDung)?;
+        self.doc
+            .send(YeuCauDoc { duong, than, tra })
+            .map_err(|_| Loi::DaDung)?;
         nhan.await.map_err(|_| Loi::DaDung)?
     }
 

@@ -6,7 +6,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:tmylink/src/bridge/generated/api/unit_sync.dart';
-import 'package:tmylink/src/data/directory_repository.dart' show ApiError;
+import 'package:tmylink/src/data/directory_repository.dart';
+import 'package:tmylink/src/data/memory_directory.dart';
 import 'package:tmylink/src/data/memory_documents.dart' show fakeDigest;
 import 'package:tmylink/src/services/device_key.dart';
 import 'package:tmylink/src/services/key_storage.dart';
@@ -193,6 +194,28 @@ final class FakeUnitEngine implements UnitEngine {
     if (historyError case final e?) throw e;
     final rest = historyList.where((e) => before == null || e.version < before).toList();
     return UnitHistory(edits: rest.take(historyPage).toList(), more: rest.length > historyPage);
+  }
+
+  /// Trạng thái hệ thống máy chủ giả trả; `null` ⇒ máy chủ cũ (404).
+  List<UnitPersonSystems>? systemsList = [];
+  Object? systemsError;
+  Object? shareError;
+  int systemsCalls = 0;
+
+  /// Mọi gói đã gửi, theo thứ tự.
+  final List<List<UnitSystemState>> shared = [];
+
+  @override
+  Future<List<UnitPersonSystems>?> systemsStatus() async {
+    systemsCalls++;
+    if (systemsError case final e?) throw e;
+    return systemsList;
+  }
+
+  @override
+  Future<void> shareSystemsStatus(List<UnitSystemState> systems) async {
+    if (shareError case final e?) throw e;
+    shared.add(systems);
   }
 
   @override
@@ -426,10 +449,11 @@ void seedUnit(FakeUnitEngine e) {
 ({FakePlatform platform, FakeUnitEngine engine, FakeUnitKeys keys}) unitPlatform({
   String role = 'lanh_dao',
   bool seed = true,
+  MemoryDirectoryRepository? repo,
 }) {
   // Giờ chế độ Đơn vị tính theo giờ Việt Nam (`vietnamWallClock`) ⇒ đồng hồ giả là thời điểm UTC tuyệt đối 09:00 giờ VN 02/12/2026, để
   // test không đổi theo múi giờ máy chạy (rà độc lập TT4 mốc D lượt 2: `fakeNow` giờ địa phương đỏ ở UTC-10).
-  final p = FakePlatform(now: unitFakeNow);
+  final p = FakePlatform(now: unitFakeNow, repo: repo);
   final storage = MemoryKeyStorage();
   final profile = UnitProfile(
     device: 'tb-gia',
@@ -446,7 +470,7 @@ void seedUnit(FakeUnitEngine e) {
   final keys = FakeUnitKeys();
   final engine = FakeUnitEngine();
   if (seed) seedUnit(engine);
-  final repo = UnitRepository(
+  final data = UnitRepository(
     env: UnitEnv.staging,
     activator: activator,
     keys: keys,
@@ -458,8 +482,8 @@ void seedUnit(FakeUnitEngine e) {
       ..opens += 1,
   );
   p
-    ..unit = UnitSyncActivator(activator, repo)
-    ..unitData = repo;
+    ..unit = UnitSyncActivator(activator, data)
+    ..unitData = data;
   return (platform: p, engine: engine, keys: keys);
 }
 
@@ -594,5 +618,79 @@ List<UnitEdit> unitHistorySample() {
       'tep': (const [], const ['Biên bản.pdf']),
     }),
     edit(1, 'van_thu', 'tao_van_ban', 5, const {}),
+  ];
+}
+
+/// Hệ thống giả của danh bạ có chữ ký (UUIDv8 như mã thật).
+const shareSystemA = '11111111-1111-8111-8111-11111111111a';
+const shareSystemB = '11111111-1111-8111-8111-11111111111b';
+const shareSystemGone = '11111111-1111-8111-8111-11111111111c';
+
+/// Mọi mục của [shareDirectory] vừa kiểm lúc [at].
+List<SystemHealthDto> shareHealth({DateTime? at, HealthState a = HealthState.down}) => [
+  for (final (id, state) in [
+    (shareSystemA, a),
+    (shareSystemB, HealthState.up),
+    ('khongtheodoi', HealthState.up),
+    ('khongcuatoi', HealthState.up),
+    ('goi', HealthState.down),
+    ('riengtu', HealthState.down),
+  ])
+    SystemHealthDto(
+      systemId: id,
+      name: id,
+      monitor: true,
+      latest: ProbeDto(
+        checkedMs: (at ?? fakeNow).subtract(const Duration(minutes: 5)).millisecondsSinceEpoch,
+        state: state,
+        latencyMs: 200,
+      ),
+      buckets: const [],
+    ),
+];
+
+/// Danh bạ có đủ loại mục: hai mục có chữ ký của tôi, một mục không giám sát, một mục không phải của tôi, một mục gói cấu hình, một mục tự thêm.
+MemoryDirectoryRepository shareDirectory() =>
+    MemoryDirectoryRepository(
+        groups: sampleGroups(),
+        systems: [
+          fakeSystem(shareSystemA, 'Hộ tịch điện tử (mẫu)', group: 'g1', monitor: true, pack: '@danhba'),
+          fakeSystem(shareSystemB, 'Cổng Dịch vụ công thử nghiệm', group: 'g1', monitor: true, pack: '@danhba'),
+          fakeSystem('khongtheodoi', 'Hệ thống không giám sát', group: 'g2', pack: '@danhba'),
+          fakeSystem('khongcuatoi', 'Hệ thống của người khác', group: 'g2', monitor: true, pack: '@danhba'),
+          fakeSystem('goi', 'Hệ thống của gói cấu hình', group: 'g2', monitor: true),
+          fakeSystem('riengtu', 'Trang tự thêm của tôi', monitor: true, pack: null),
+        ],
+        health: shareHealth(),
+      )
+      ..monitorOn = true
+      ..mine.addAll([shareSystemA, shareSystemB, 'khongtheodoi', 'goi', 'riengtu']);
+
+/// Máy chủ giả trả cho lãnh đạo: hai người báo lỗi hệ thống A, một người có kết quả quá 24 giờ, một hệ thống không còn trong danh bạ, văn thư
+/// chưa có dữ liệu.
+List<UnitPersonSystems> shareReports() {
+  UnitSystemState s(String id, HealthState state, {int hours = 1}) => UnitSystemState(
+    systemId: id,
+    state: state,
+    checkedMs: unitFakeNow.subtract(Duration(hours: hours)).millisecondsSinceEpoch,
+  );
+  return [
+    UnitPersonSystems(
+      account: unitAccounts['cong_chuc']!,
+      systems: [
+        s(shareSystemA, HealthState.down),
+        s(shareSystemB, HealthState.up),
+        s(shareSystemGone, HealthState.slow),
+      ],
+    ),
+    UnitPersonSystems(
+      account: unitAccounts['truong_bo_phan']!,
+      systems: [s(shareSystemA, HealthState.down), s(shareSystemB, HealthState.up)],
+    ),
+    UnitPersonSystems(
+      account: unitOfficer2,
+      systems: [s(shareSystemA, HealthState.up, hours: 30), s(shareSystemB, HealthState.up)],
+    ),
+    UnitPersonSystems(account: unitAccounts['van_thu']!, systems: const []),
   ];
 }

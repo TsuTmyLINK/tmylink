@@ -1307,9 +1307,9 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 
 - [x] Tính lượt ghi theo hạn mức miễn phí; đặc tả lệnh và đường đọc trong `docs/api/dong-bo.md`, quyền trong `quyen.json`
 - [x] Máy chủ: bảng chỉ giữ dòng mới nhất, tự xoá sau 7 ngày và khi khoá/xoá tài khoản, ngoài `thay_doi`, sao lưu và bản xuất; test ma trận quyền năm vai trò × phạm vi phụ trách
-- [ ] App: công tắc chia sẻ riêng, đồng ý theo từng (tài khoản, máy); gửi gộp khi trạng thái đổi hoặc 6 giờ một lần, xoá khi tắt hoặc bỏ chọn; gặp máy chủ cũ thì không gửi
-- [ ] App: màn của lãnh đạo, gộp theo hệ thống rồi tới từng người; vào ma trận khổ màn × cỡ chữ
-- [ ] `DATA_MAP.md`, `THREAT_MODEL.md`, `network-egress.json`, `/privacy`, `PRIVACY.md`, điều khoản, mẫu thoả thuận, An toàn dữ liệu trên Play
+- [x] App: công tắc chia sẻ riêng, đồng ý theo từng (tài khoản, máy); gửi gộp khi trạng thái đổi hoặc 6 giờ một lần, xoá khi tắt hoặc bỏ chọn; gặp máy chủ cũ thì không gửi
+- [x] App: màn của lãnh đạo, gộp theo hệ thống rồi tới từng người; vào ma trận khổ màn × cỡ chữ
+- [x] `DATA_MAP.md`, `THREAT_MODEL.md`, `network-egress.json`, `/privacy`, `/rieng-tu-don-vi/` (repo không có `PRIVACY.md`), điều khoản, mẫu thoả thuận, An toàn dữ liệu trên Play
 - [ ] Rà độc lập (bảo mật, dữ liệu cá nhân) trước khi gộp
 
 **Nghiệm thu**: lãnh đạo có phụ trách không thấy người ngoài phạm vi, vai trò khác không thấy ai; liên kết và mục tự thêm không rời máy (test bắt gói gửi). **Mô hình**: Opus.

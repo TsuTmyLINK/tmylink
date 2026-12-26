@@ -19,6 +19,7 @@ import 'services/monitor_service.dart';
 import 'services/reminders.dart';
 import 'services/settings_store.dart';
 import 'services/system_directory.dart';
+import 'services/system_share.dart';
 import 'services/unsaved_work.dart';
 import 'services/update_gate.dart';
 import 'ui/theme/app_theme.dart';
@@ -56,6 +57,8 @@ class _TmyAppState extends State<TmyApp> {
   final _unsaved = UnsavedWork();
   Future<void> _drafts = Future.value();
   late Future<(DirectoryOpenResult, AppLockController)> _open = _start(widget.platform.openDirectory);
+
+  final _systemShare = SystemShareSlot(null);
 
   /// Máy không bật PIN thì không bao giờ khoá ⇒ thêm lượt dọn bản tạm cũ mỗi khi app quay lại trước (ADR-0016).
   late final _lifecycle = AppLifecycleListener(
@@ -190,6 +193,7 @@ class _TmyAppState extends State<TmyApp> {
     if (widget.lock == null) _lock?.dispose();
     _reminders?.dispose();
     _monitor?.dispose();
+    _systemShare.dispose();
     _changes.dispose();
     _documentChanges.dispose();
     super.dispose();
@@ -232,6 +236,7 @@ class _TmyAppState extends State<TmyApp> {
               documentChanges: _documentChanges,
               reminders: _reminders!,
               monitor: _monitor!,
+              systemShare: _systemShare,
               sync: sync,
               backup: backup,
               updates: _updates,

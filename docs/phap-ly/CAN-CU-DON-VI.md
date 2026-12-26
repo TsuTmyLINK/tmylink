@@ -29,6 +29,9 @@ Chưa đưa dữ liệu thật của đơn vị nào lên máy chủ. Ba điểm
 | Luật 91/2025, Điều 23; Nghị định 356/2025, Điều 28 | Báo vi phạm chậm nhất 72 giờ (Mẫu 08) | Thoả thuận buộc TsuMIND báo đơn vị trong 24 giờ để đơn vị kịp hạn |
 | Luật Bảo vệ bí mật nhà nước | Không đưa văn bản mật lên hệ thống | Chặn theo dấu hiệu ở app và máy chủ (T60); không phát hiện được nội dung bên trong tệp |
 
+**Trạng thái hệ thống cho lãnh đạo xem (ADR-0029, 26/12/2026)**: căn cứ là phục vụ nhiệm vụ của đơn vị, đơn vị là bên kiểm soát. Vẫn hỏi đồng ý riêng trong app và tắt mặc định, vì đây là dữ liệu cho biết
+ai phụ trách hệ thống nào. Chỉ bản mới nhất, không lịch sử, để không thành công cụ theo dõi giờ làm việc.
+
 ## 3. Các cách vận hành để chủ dự án chọn
 
 | Cách | Ai giữ dữ liệu | Điểm 1 (nơi lưu) | Điểm 2 (có điều kiện) | Chi phí |

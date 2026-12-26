@@ -18,6 +18,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../ui/widgets/page_title.dart';
 import '../directory/my_systems.dart';
+import '../directory/system_share_view.dart';
 import '../lock/biometric_text.dart';
 import '../lock/set_pin_dialog.dart';
 import '../packs/import_pack.dart';
@@ -303,7 +304,10 @@ class _MonitorSettings extends StatelessWidget {
           SwitchListTile(
             key: const ValueKey('monitor-switch'),
             title: Text(l.monitorSetting),
-            subtitle: Text(l.monitorSettingHelp),
+            subtitle: SystemShareBuilder(
+              builder: (_, share) =>
+                  Text((share?.sharing ?? false) ? l.monitorSettingHelpShared : l.monitorSettingHelp),
+            ),
             isThreeLine: true,
             value: m.enabled,
             onChanged: (v) => unawaited(_toggle(context, v)),
@@ -832,7 +836,12 @@ class _About extends StatelessWidget {
           const SizedBox(height: TsSpace.s1),
           Text(l.aboutVersion(coreVersion), style: TextStyle(color: p.textSecondary)),
           const SizedBox(height: TsSpace.s2),
-          Text(l.aboutPrivacy, style: TextStyle(color: p.textSecondary)),
+          SystemShareBuilder(
+            builder: (_, share) => Text(
+              share == null ? l.aboutPrivacy : l.aboutPrivacyUnit,
+              style: TextStyle(color: p.textSecondary),
+            ),
+          ),
         ],
       ),
     );
@@ -902,6 +911,7 @@ class _UnitModeEntryState extends State<_UnitModeEntry> {
                   ),
                 ),
               ),
+            const SystemShareSwitch(),
             const _AutostartSwitch(),
           ],
         ],

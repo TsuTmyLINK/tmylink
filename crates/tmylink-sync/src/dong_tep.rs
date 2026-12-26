@@ -25,10 +25,12 @@ pub(crate) struct YeuCauTai {
     pub tra: oneshot::Sender<KetQua<Vec<u8>>>,
 }
 
-/// Yêu cầu đọc thẳng từ máy chủ, không qua bản đệm (thùng rác, lịch sử sửa); trả thân của trả lời 200.
+/// Yêu cầu hỏi thẳng máy chủ, không qua bản đệm (thùng rác, lịch sử sửa, trạng thái hệ thống); trả thân của trả lời 200.
 #[derive(Debug)]
 pub(crate) struct YeuCauDoc {
     pub duong: String,
+    /// Có thân ⇒ `POST`.
+    pub than: Option<Vec<u8>>,
     pub tra: oneshot::Sender<KetQua<Vec<u8>>>,
 }
 
@@ -77,7 +79,7 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
         let vong_doc = async {
             while let Some(mut y) = doc.recv().await {
                 let kq = tokio::select! {
-                    kq = self.doc_thang(&y.duong) => kq,
+                    kq = self.doc_thang(&y.duong, y.than.as_deref()) => kq,
                     () = y.tra.closed() => continue,
                 };
                 let _ = y.tra.send(kq);
@@ -195,11 +197,15 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
         r.thanh_loi()
     }
 
-    async fn doc_thang(&self, duong: &str) -> KetQua<Vec<u8>> {
+    async fn doc_thang(&self, duong: &str, than: Option<&[u8]>) -> KetQua<Vec<u8>> {
         let mut da_doi_phien = false;
         loop {
             let phien = self.phien.lay().await?;
-            let r = self.phien.mang.gui(duong, Some(&phien.ma), None).await?;
+            let r = self
+                .phien
+                .mang
+                .gui(duong, Some(&phien.ma), than.map(<[u8]>::to_vec))
+                .await?;
             match r.trang_thai {
                 200 => return Ok(r.than),
                 401 if !da_doi_phien => {

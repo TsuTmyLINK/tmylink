@@ -475,7 +475,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<UnitPendingFile> dco_decode_list_unit_pending_file(dynamic raw);
 
   @protected
+  List<UnitPersonSystems> dco_decode_list_unit_person_systems(dynamic raw);
+
+  @protected
   List<UnitRecord> dco_decode_list_unit_record(dynamic raw);
+
+  @protected
+  List<UnitSystemState> dco_decode_list_unit_system_state(dynamic raw);
 
   @protected
   List<UnitTrashedDoc> dco_decode_list_unit_trashed_doc(dynamic raw);
@@ -530,6 +536,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<UnitPersonSystems>? dco_decode_opt_list_unit_person_systems(dynamic raw);
 
   @protected
   PackPreview dco_decode_pack_preview(dynamic raw);
@@ -661,7 +670,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UnitPendingFile dco_decode_unit_pending_file(dynamic raw);
 
   @protected
+  UnitPersonSystems dco_decode_unit_person_systems(dynamic raw);
+
+  @protected
   UnitRecord dco_decode_unit_record(dynamic raw);
+
+  @protected
+  UnitSystemState dco_decode_unit_system_state(dynamic raw);
 
   @protected
   UnitTrash dco_decode_unit_trash(dynamic raw);
@@ -1124,7 +1139,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<UnitPendingFile> sse_decode_list_unit_pending_file(SseDeserializer deserializer);
 
   @protected
+  List<UnitPersonSystems> sse_decode_list_unit_person_systems(SseDeserializer deserializer);
+
+  @protected
   List<UnitRecord> sse_decode_list_unit_record(SseDeserializer deserializer);
+
+  @protected
+  List<UnitSystemState> sse_decode_list_unit_system_state(SseDeserializer deserializer);
 
   @protected
   List<UnitTrashedDoc> sse_decode_list_unit_trashed_doc(SseDeserializer deserializer);
@@ -1179,6 +1200,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<UnitPersonSystems>? sse_decode_opt_list_unit_person_systems(SseDeserializer deserializer);
 
   @protected
   PackPreview sse_decode_pack_preview(SseDeserializer deserializer);
@@ -1310,7 +1334,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UnitPendingFile sse_decode_unit_pending_file(SseDeserializer deserializer);
 
   @protected
+  UnitPersonSystems sse_decode_unit_person_systems(SseDeserializer deserializer);
+
+  @protected
   UnitRecord sse_decode_unit_record(SseDeserializer deserializer);
+
+  @protected
+  UnitSystemState sse_decode_unit_system_state(SseDeserializer deserializer);
 
   @protected
   UnitTrash sse_decode_unit_trash(SseDeserializer deserializer);
@@ -1811,7 +1841,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_unit_pending_file(List<UnitPendingFile> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_unit_person_systems(List<UnitPersonSystems> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_unit_record(List<UnitRecord> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_unit_system_state(List<UnitSystemState> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_unit_trashed_doc(List<UnitTrashedDoc> self, SseSerializer serializer);
@@ -1866,6 +1902,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_list_prim_u_8_strict(Uint8List? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_list_unit_person_systems(List<UnitPersonSystems>? self, SseSerializer serializer);
 
   @protected
   void sse_encode_pack_preview(PackPreview self, SseSerializer serializer);
@@ -1997,7 +2036,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_unit_pending_file(UnitPendingFile self, SseSerializer serializer);
 
   @protected
+  void sse_encode_unit_person_systems(UnitPersonSystems self, SseSerializer serializer);
+
+  @protected
   void sse_encode_unit_record(UnitRecord self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_unit_system_state(UnitSystemState self, SseSerializer serializer);
 
   @protected
   void sse_encode_unit_trash(UnitTrash self, SseSerializer serializer);

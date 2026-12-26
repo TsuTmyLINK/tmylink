@@ -629,6 +629,62 @@ async fn thung_rac_khong_vao_ban_dem() {
     assert_eq!(t.dk.thung_rac().await.unwrap_err().ma(), "da_dung");
 }
 
+/// Gói gửi thật của trạng thái hệ thống (ADR-0029): đúng ba trường, giờ tròn; liên kết, tên miền, mục tự thêm (UUIDv7) không rời máy; máy chủ cũ
+/// (404) ⇒ `None`; phiên hết hạn thì gửi lại cùng thân.
+#[tokio::test(start_paused = true)]
+async fn trang_thai_he_thong_goi_gui() {
+    use tmylink_sync::thong_diep::{MucHt, TrangThaiHt};
+    let goi: Arc<Mutex<Vec<Option<Value>>>> = Arc::default();
+    let ghi = goi.clone();
+    let nguoi = uuid_moi();
+    let ma = "11111111-2222-8333-8444-555555555555";
+    let tra = json!({"v": 1, "nguoi": [{"tai_khoan": nguoi, "muc": [{"he_thong": ma, "trang_thai": "loi", "kiem_luc": 7_200_000}]},
+                                       {"tai_khoan": uuid_moi(), "muc": []}]});
+    let xu_ly: XuLy = Box::new(move |duong, than| {
+        (duong == "/v1/trang-thai-he-thong").then(|| {
+            let mut g = ghi.lock().unwrap();
+            g.push(than);
+            match g.len() {
+                1 => loi(401, "khong_xac_thuc"),
+                2 => phan_hoi(200, &json!({"v": 1})),
+                3 => phan_hoi(200, &tra),
+                4 => phan_hoi(200, &json!({"v": 1, "nguoi": [{"tai_khoan": uuid_moi(), "muc": [{"he_thong": "dvc.example", "trang_thai": "loi", "kiem_luc": 0}]}]})),
+                _ => loi(404, "khong_co"),
+            }
+        })
+    });
+    let mut t = dung(&[], xu_ly, vec![Ok(vec![])]);
+    t.cho(truc_tuyen).await;
+    let muc = |he_thong: &str| MucHt {
+        he_thong: he_thong.into(),
+        trang_thai: TrangThaiHt::Cham,
+        kiem_luc: 7_200_000 + 1_234_567,
+    };
+    for sai in ["https://dvc.example/", "dvc.example", &uuid_moi(), ""] {
+        let e = t.dk.bao_trang_thai_he_thong(&[muc(ma), muc(sai)]).await;
+        assert_eq!(e.unwrap_err().ma(), "lenh_sai", "{sai}");
+    }
+    assert!(goi.lock().unwrap().is_empty(), "mã sai khuôn thì không gửi gì");
+    t.dk.bao_trang_thai_he_thong(&[muc(ma)]).await.unwrap();
+    let mong = json!({"v": 1, "muc": [{"he_thong": ma, "trang_thai": "cham", "kiem_luc": 7_200_000}]});
+    assert_eq!(*goi.lock().unwrap(), vec![Some(mong.clone()), Some(mong)]);
+    let ds = t.dk.trang_thai_he_thong().await.unwrap().unwrap();
+    assert_eq!((ds.len(), ds[0].tai_khoan.as_str()), (2, nguoi.as_str()));
+    assert_eq!(ds[0].muc[0].trang_thai, TrangThaiHt::Loi);
+    assert!(ds[1].muc.is_empty());
+    assert_eq!(
+        t.dk.trang_thai_he_thong().await.unwrap_err().ma(),
+        "thong_diep_sai"
+    );
+    assert_eq!(t.dk.trang_thai_he_thong().await.unwrap(), None);
+    assert_eq!(
+        goi.lock().unwrap()[2..],
+        [None, None, None],
+        "đọc là GET, không thân"
+    );
+    t.dung_va_cho().await.unwrap();
+}
+
 /// Đóng 4409 (con trỏ quá cũ/quyền đổi) ⇒ chụp lại; đóng 4408 (chậm) ⇒ kéo `thay-doi` qua HTTP rồi nối từ con trỏ mới.
 #[tokio::test(start_paused = true)]
 async fn dong_4409_chup_lai_va_4408_keo_http() {

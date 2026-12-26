@@ -99,6 +99,12 @@ final class _Engine implements UnitEngine {
   Future<UnitTrash> trash() async => const UnitTrash(docs: [], more: false);
 
   @override
+  Future<List<UnitPersonSystems>?> systemsStatus() async => null;
+
+  @override
+  Future<void> shareSystemsStatus(List<UnitSystemState> systems) async {}
+
+  @override
   Future<UnitHistory> history(String document, int? before) async => const UnitHistory(edits: [], more: false);
 
   @override

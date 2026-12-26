@@ -14,6 +14,7 @@ import '../../ui/widgets/feedback.dart';
 import 'unit_doc_form.dart';
 import 'unit_documents.dart';
 import 'unit_nudge.dart';
+import 'unit_systems.dart';
 import 'unit_work_controller.dart';
 import 'unit_work_model.dart';
 
@@ -100,6 +101,7 @@ class _Overview extends StatelessWidget {
               );
             },
           ),
+          const UnitSystemsEntry(),
           const SizedBox(height: TsSpace.s6),
           Text(l.uwDeptTable, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: TsSpace.s2),

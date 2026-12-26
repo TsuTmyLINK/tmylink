@@ -43,6 +43,8 @@ class SettingsStore extends ChangeNotifier {
   static const _kResumeTab = 'update.resume_tab';
   static const _kUnitMode = 'unit.mode_on';
   static const _kUnitAlerts = 'unit.alerts.v1';
+  static const _kShareConsent = 'unit.share_systems.consent';
+  static const _kShareLedger = 'unit.share_systems.sent';
   static const _kUnitAutostart = 'unit.autostart';
   static const _kUnitRevokedUnread = 'unit.revoked_unread';
   static const _kUnitRevokedUnsent = 'unit.revoked_unsent';
@@ -180,6 +182,26 @@ class SettingsStore extends ChangeNotifier {
     if (defaultTargetPlatform != TargetPlatform.android) return unitAlertLedger;
     return await _readDisk(_kUnitAlerts) as String?;
   }
+
+  /// Cho lãnh đạo xem trạng thái hệ thống (ADR-0029): `<tài khoản>|<máy>` đã đồng ý; `null` ⇒ tắt. Chỉ giao diện ghi.
+  String? get systemShareConsent => _prefs.getString(_kShareConsent);
+  Future<void> setSystemShareConsent(String? v) => _setOrRemove(_kShareConsent, v);
+  Future<String?> readSystemShareConsent() => _readShared(_kShareConsent);
+
+  /// Sổ lần gửi gần nhất của việc chia sẻ đó (mã, trạng thái, giờ). Giao diện và tác vụ nền cùng ghi.
+  String? get systemShareLedger => _prefs.getString(_kShareLedger);
+  Future<void> setSystemShareLedger(String? v) => _setOrRemove(_kShareLedger, v);
+  Future<String?> readSystemShareLedger() => _readShared(_kShareLedger);
+
+  Future<void> clearSystemShare() async {
+    await _setOrRemove(_kShareConsent, null);
+    await _setOrRemove(_kShareLedger, null);
+  }
+
+  Future<void> _setOrRemove(String key, String? v) => v == null ? _prefs.remove(key) : _prefs.setString(key, v);
+
+  Future<String?> _readShared(String key) async =>
+      defaultTargetPlatform == TargetPlatform.android ? await _readDisk(key) as String? : _prefs.getString(key);
 
   /// Nhận kết quả thu hồi mà tác vụ nền Android đã ghi (chỉ một chiều: cờ bật, chế độ tắt).
   Future<void> syncRevokedFromDisk() async {

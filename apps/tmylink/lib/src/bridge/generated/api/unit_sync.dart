@@ -4,13 +4,14 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'dashboard.dart';
 import 'error.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `cau_hinh`, `chay_co_quyen`, `dem`, `doi_tuong_json`, `kieu`, `mime_theo_duoi`, `mo_ban_dem`, `runtime`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `KyDart`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `ky`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `ky`
 
 /// Rút mã kích hoạt từ chữ người dùng gõ/dán (mã trần hoặc liên kết kích hoạt) hoặc nội dung QR, chuẩn hoá như máy chủ
 /// (`chuanHoaMa`: bỏ khoảng trắng/gạch, viết hoa, I/L ⇒ 1, O ⇒ 0). Sai khuôn hoặc liên kết khác ⇒ `None`.
@@ -135,8 +136,15 @@ abstract class UnitSync implements RustOpaqueInterface {
   /// Gửi lại tệp bị từ chối.
   Future<bool> retryFile({required String id});
 
+  /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ. Mã không phải của danh bạ có chữ ký ⇒
+  /// `unit.lenh_sai`, không gửi gì.
+  Future<void> shareSystemsStatus({required List<UnitSystemState> systems});
+
   /// Dừng đồng bộ (đóng WebSocket bình thường). Hàng đợi lệnh giữ nguyên trong bản đệm.
   void stop();
+
+  /// Trạng thái hệ thống của những người được xem, hỏi thẳng máy chủ (cần mạng); `None` ⇒ máy chủ chưa hỗ trợ. Không lưu gì trên máy.
+  Future<List<UnitPersonSystems>?> systemsStatus();
 
   /// Thùng rác của đơn vị, hỏi thẳng máy chủ (cần mạng). Không lưu gì trên máy.
   Future<UnitTrash> trash();
@@ -596,6 +604,28 @@ class UnitPendingFile {
           code == other.code;
 }
 
+/// Trạng thái hệ thống của một người trong phạm vi được xem.
+class UnitPersonSystems {
+  /// Mã tài khoản.
+  final String account;
+
+  /// Rỗng ⇒ chưa có dữ liệu.
+  final List<UnitSystemState> systems;
+
+  const UnitPersonSystems({required this.account, required this.systems});
+
+  @override
+  int get hashCode => account.hashCode ^ systems.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnitPersonSystems &&
+          runtimeType == other.runtimeType &&
+          account == other.account &&
+          systems == other.systems;
+}
+
 /// Một bản ghi trong bản đệm (đã chiếu theo quyền ở máy chủ).
 class UnitRecord {
   /// `don_vi` | `bo_phan` | `tai_khoan` | `van_ban`.
@@ -634,6 +664,32 @@ class UnitRecord {
           version == other.version &&
           seq == other.seq &&
           dataJson == other.dataJson;
+}
+
+/// Trạng thái một hệ thống của danh bạ có chữ ký, nhìn từ máy người dùng (ADR-0029).
+class UnitSystemState {
+  /// Mã hệ thống trong danh bạ.
+  final String systemId;
+
+  /// Tình trạng.
+  final HealthState state;
+
+  /// Lúc kiểm (ms Unix); lõi làm tròn xuống giờ trước khi gửi.
+  final PlatformInt64 checkedMs;
+
+  const UnitSystemState({required this.systemId, required this.state, required this.checkedMs});
+
+  @override
+  int get hashCode => systemId.hashCode ^ state.hashCode ^ checkedMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnitSystemState &&
+          runtimeType == other.runtimeType &&
+          systemId == other.systemId &&
+          state == other.state &&
+          checkedMs == other.checkedMs;
 }
 
 /// Danh sách thùng rác, mới xoá trước.

@@ -13,6 +13,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../ui/widgets/page_title.dart';
 import '../directory/my_systems.dart';
+import '../directory/system_share_view.dart';
 import '../documents/document_labels.dart';
 
 /// Số ngày của biểu đồ hạn xử lý và dải tình trạng hệ thống.
@@ -546,7 +547,12 @@ class _HealthPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(header: true, child: Text(l.dashHealth, style: t.titleMedium)),
-        Text(l.dashHealthHint, style: t.bodySmall?.copyWith(color: p.textSecondary)),
+        SystemShareBuilder(
+          builder: (_, share) => Text(
+            (share?.sharing ?? false) ? l.dashHealthHintShared : l.dashHealthHint,
+            style: t.bodySmall?.copyWith(color: p.textSecondary),
+          ),
+        ),
         const SizedBox(height: TsSpace.s3),
         if (health.isEmpty)
           Row(

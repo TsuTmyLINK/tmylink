@@ -38,7 +38,7 @@ Kết quả kiểm hiện không rời máy, nên muốn lãnh đạo xem đư�
 
 ## 4. Hệ quả và điều kiện trước khi phát hành
 
-- Đây là dữ liệu cá nhân mới trên máy chủ (ai phụ trách hệ thống nào). Phải sửa cùng lúc: `dong-bo.md`, `quyen.json`, `DATA_MAP.md`, `THREAT_MODEL.md`, `network-egress.json`, `/privacy`, `PRIVACY.md`, điều khoản và
+- Đây là dữ liệu cá nhân mới trên máy chủ (ai phụ trách hệ thống nào). Phải sửa cùng lúc: `dong-bo.md`, `quyen.json`, `DATA_MAP.md`, `THREAT_MODEL.md`, `network-egress.json`, `/privacy`, `/rieng-tu-don-vi/`, điều khoản và
   mẫu thoả thuận xử lý dữ liệu, khai An toàn dữ liệu trên Play. Căn cứ xử lý (phục vụ nhiệm vụ của đơn vị,
   đơn vị là bên kiểm soát) ghi trong `DATA_MAP.md` và `docs/phap-ly/`.
 - Mọi câu nói dữ liệu không rời máy phải đúng khi công tắc đang bật: `mineHelp`, `mineLastChecked`, `monitorSettingHelp`, `dashHealthHint`.
