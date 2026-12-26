@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0028 (thay BG-0027)
 - **Từ**: `agent-tsutmylink` (phiên 26/12) - **Đến**: phiên sau của `agent-tsutmylink`
 - **Thời điểm**: 26/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (27/12/2026; CN1-CN5B xong, CN6 xong phần nghiệm thu, phần còn lại chuyển sang PH1, phiếu BG-0029)
 - **Mô hình**: Opus cho CN1 (tìm lỗi), CN2 (đường dữ liệu), CN5 (quyền, riêng tư); Sonnet cho phần giao diện đã có mẫu
 - **Kế hoạch**: `docs/PLAN.md`, các Phase CN1-CN6, làm lần lượt tới khi hết
 
