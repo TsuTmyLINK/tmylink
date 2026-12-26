@@ -2001,7 +2001,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitLeaveBody =>
-      'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; dữ liệu trên máy chủ không đổi. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.';
+      'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; văn bản trên máy chủ không đổi. Trạng thái hệ thống đã cho lãnh đạo xem được xoá theo, không có mạng thì hết hạn sau 7 ngày. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.';
 
   @override
   String get unitLeaveUnsentUnknown =>
@@ -3251,7 +3251,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mineHelpShared =>
-      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Bạn đang cho lãnh đạo phụ trách xem trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.';
+      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.';
 
   @override
   String mineLastCheckedShared(String time) {
@@ -3260,7 +3260,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get monitorSettingHelpShared =>
-      'Định kỳ gửi yêu cầu HEAD (chỉ hỏi máy chủ còn trả lời không - không đọc nội dung, không gửi thông tin đăng nhập hay định danh) tới các hệ thống bạn bật giám sát, rồi báo bằng thông báo của máy khi sập, chậm hoặc chứng thư sắp hết hạn. Kết quả lưu trên máy này; trạng thái của các hệ thống của tôi được gửi lên máy chủ đơn vị vì bạn đang cho lãnh đạo phụ trách xem. Mặc định tắt.';
+      'Định kỳ gửi yêu cầu HEAD (chỉ hỏi máy chủ còn trả lời không - không đọc nội dung, không gửi thông tin đăng nhập hay định danh) tới các hệ thống bạn bật giám sát, rồi báo bằng thông báo của máy khi sập, chậm hoặc chứng thư sắp hết hạn. Kết quả lưu trên máy này; trạng thái của các hệ thống của tôi có trên máy chủ đơn vị để lãnh đạo phụ trách xem. Mặc định tắt.';
 
   @override
   String get dashHealthHintShared =>
@@ -3318,7 +3318,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shareStop =>
-      'Tắt công tắc này thì phần đã gửi từ máy này bị xoá trên máy chủ. Máy chủ chỉ giữ bản mới nhất và tự xoá sau 7 ngày không cập nhật.';
+      'Tắt công tắc này thì phần đã gửi từ máy này bị xoá trên máy chủ. Máy chủ chỉ giữ bản mới nhất và tự xoá sau 7 ngày không cập nhật; bản khôi phục của nhà cung cấp máy chủ còn giữ tối đa 30 ngày.';
 
   @override
   String get shareConfirm => 'Đồng ý cho xem';
@@ -3370,7 +3370,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get uwSystemsDown => 'Không truy cập được';
 
   @override
-  String get uwSystemsStale => 'Chưa kiểm lại trong 24 giờ qua';
+  String get uwSystemsStale => 'Chưa có kết quả mới trong 24 giờ qua';
+
+  @override
+  String uwSystemsStaleCount(int count) {
+    return '$count chưa có kết quả mới';
+  }
+
+  @override
+  String get shareRoleNone => 'Vai trò hiện tại không gửi trạng thái nên máy chủ không giữ gì.';
+
+  @override
+  String get dashLocalOnlyShared =>
+      'Số liệu đọc từ dữ liệu trên máy này. Chỉ trạng thái hệ thống của tôi được gửi để lãnh đạo phụ trách xem.';
 
   @override
   String uwSystemsSeenAt(String state, String time) {

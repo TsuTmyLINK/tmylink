@@ -306,7 +306,7 @@ class _MonitorSettings extends StatelessWidget {
             title: Text(l.monitorSetting),
             subtitle: SystemShareBuilder(
               builder: (_, share) =>
-                  Text((share?.sharing ?? false) ? l.monitorSettingHelpShared : l.monitorSettingHelp),
+                  Text((share?.exposed ?? false) ? l.monitorSettingHelpShared : l.monitorSettingHelp),
             ),
             isThreeLine: true,
             value: m.enabled,

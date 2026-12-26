@@ -106,6 +106,8 @@ class SystemShareSwitch extends StatelessWidget {
                 ? l.sharePendingClear
                 : share.on && share.supported == false
                 ? l.shareUnsupported
+                : share.on && share.canShare() == false
+                ? l.shareRoleNone
                 : nothing
                 ? l.shareNothing
                 : l.shareHelp,

@@ -92,7 +92,12 @@ class _HomeShellState extends State<HomeShell> {
       } else {
         unawaited(_syncTray(active: false, quit: true));
       }
-      _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          unawaited(_onResume());
+          if (_shareSlot?.value case final share?) unawaited(share.sync());
+        },
+      );
       _tray = AppScope.of(context).platform.tray..windowVisible.addListener(_onTrayWindow);
       _lock = AppScope.of(context).lock..addListener(_showRevoked);
       _settings = AppScope.of(context).settings..addListener(_onSettings);
@@ -327,7 +332,7 @@ class _HomeShellState extends State<HomeShell> {
           settings: scope.settings,
           account: p.account,
           device: p.device,
-          canShare: () => c.snapshot == null ? null : UnitPermissions.canShareSystems(c.snapshot!.role),
+          canShare: () => UnitPermissions.canShareSystems(c.snapshot?.role),
           canView: () => c.snapshot?.role == UnitRole.leader,
           now: scope.platform.now,
         )..attach(changes: scope.changes, monitor: scope.monitor, role: c),

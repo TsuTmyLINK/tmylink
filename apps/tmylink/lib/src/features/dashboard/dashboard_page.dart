@@ -130,7 +130,12 @@ class _DashboardPageState extends State<DashboardPage> {
                   children: [
                     PageTitle(l.dashTitle),
                     const SizedBox(height: TsSpace.s1),
-                    Text(l.dashLocalOnly, style: t.bodySmall?.copyWith(color: p.textSecondary)),
+                    SystemShareBuilder(
+                      builder: (_, share) => Text(
+                        (share?.exposed ?? false) ? l.dashLocalOnlyShared : l.dashLocalOnly,
+                        style: t.bodySmall?.copyWith(color: p.textSecondary),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -549,7 +554,7 @@ class _HealthPanel extends StatelessWidget {
         Semantics(header: true, child: Text(l.dashHealth, style: t.titleMedium)),
         SystemShareBuilder(
           builder: (_, share) => Text(
-            (share?.sharing ?? false) ? l.dashHealthHintShared : l.dashHealthHint,
+            (share?.exposed ?? false) ? l.dashHealthHintShared : l.dashHealthHint,
             style: t.bodySmall?.copyWith(color: p.textSecondary),
           ),
         ),

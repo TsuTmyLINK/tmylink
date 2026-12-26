@@ -92,7 +92,7 @@ final class MySystemsStatus {
 Future<bool> confirmMonitoring(BuildContext context, {int? count, int others = 0}) async {
   final l = AppLocalizations.of(context);
   final notifier = AppScope.of(context).platform.notifier;
-  final help = (AppScope.of(context).systemShare.value?.sharing ?? false)
+  final help = (AppScope.of(context).systemShare.value?.exposed ?? false)
       ? l.monitorSettingHelpShared
       : l.monitorSettingHelp;
   final go = await showDialog<bool>(
@@ -218,7 +218,7 @@ class MySystemsStatusCard extends StatelessWidget {
             const SizedBox(height: TsSpace.s2),
             SystemShareBuilder(
               builder: (_, share) {
-                final sharing = share?.sharing ?? false;
+                final exposed = share?.exposed ?? false;
                 final at = last == null ? '' : DateFormat('HH:mm dd/MM').format(last);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,12 +226,12 @@ class MySystemsStatusCard extends StatelessWidget {
                     Text(
                       last == null
                           ? l.mineNeverChecked
-                          : sharing
+                          : exposed
                           ? l.mineLastCheckedShared(at)
                           : l.mineLastChecked(at),
                       style: t.bodySmall?.copyWith(color: p.textSecondary),
                     ),
-                    if (sharing) line(Icons.supervisor_account_outlined, p.info, l.shareLabel),
+                    if (exposed) line(Icons.supervisor_account_outlined, p.info, l.shareLabel),
                   ],
                 );
               },
@@ -365,7 +365,7 @@ class _MySystemsPageState extends State<MySystemsPage> {
           children: [
             SystemShareBuilder(
               builder: (_, share) => Text(
-                (share?.sharing ?? false) ? l.mineHelpShared : l.mineHelp,
+                (share?.exposed ?? false) ? l.mineHelpShared : l.mineHelp,
                 style: t.bodyMedium?.copyWith(color: p.textSecondary),
               ),
             ),

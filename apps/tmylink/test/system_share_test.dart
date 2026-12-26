@@ -1,5 +1,7 @@
 // Cho lãnh đạo xem trạng thái hệ thống của tôi (CN5B, ADR-0029): gói gửi chỉ có hệ thống trong danh bạ có chữ ký, đồng ý theo (tài khoản, máy),
 // nhịp gửi, xoá khi tắt; công tắc, nhãn, câu chữ; màn của lãnh đạo.
+import 'dart:async';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,12 +104,18 @@ void main() {
       await c.share.setOn(true);
       await c.repo.changeMySystems(remove: [shareSystemB]);
       await c.share.sync();
+      expect(c.engine.shared.last, isEmpty, reason: 'chưa tới lượt gửi: mục bỏ chọn vẫn phải rời máy chủ ngay');
+      await c.repo.changeMySystems(remove: ['khongtheodoi']);
+      await c.share.sync();
+      expect(c.engine.shared, hasLength(2));
+      c.clock.now = fakeNow.add(systemShareGap);
+      await c.share.sync();
       expect([for (final s in c.engine.shared.last) s.systemId], [shareSystemA]);
       await c.repo.setMonitorEnabled(false);
       await c.share.sync();
       expect(c.engine.shared.last, isEmpty);
       await c.share.sync();
-      expect(c.engine.shared, hasLength(3), reason: 'đã xoá rồi thì không gửi lệnh xoá nữa');
+      expect(c.engine.shared, hasLength(4), reason: 'đã xoá rồi thì không gửi lệnh xoá nữa');
     });
 
     test('kết quả kiểm quá 7 ngày không gửi', () async {
@@ -136,6 +144,38 @@ void main() {
       c.repo.health = shareHealth(at: c.clock.now, a: HealthState.up);
       await c.share.sync();
       expect(c.engine.shared.last.first.state, HealthState.up);
+    });
+
+    test('nhấp nháy cả ngày: không quá 48 lần gửi', () async {
+      final c = await _open();
+      await c.share.setOn(true);
+      for (var i = 1; i < 288; i++) {
+        c.clock.now = fakeNow.add(Duration(minutes: 5 * i));
+        c.repo.health = shareHealth(at: c.clock.now, a: i.isEven ? HealthState.down : HealthState.slow);
+        await c.share.sync();
+      }
+      expect(c.engine.shared.where((x) => x.isNotEmpty).length, lessThanOrEqualTo(48));
+      expect(c.engine.shared.length, greaterThan(20));
+    });
+
+    test('máy chủ báo hết lượt (429): mục bỏ chọn vẫn bị xoá ngay, chờ một giờ mới gửi lại', () async {
+      final c = await _open();
+      await c.share.setOn(true);
+      c.engine.shareError = const ApiError(code: 'unit.may_chu', detail: 'máy chủ 429 qua_nhieu');
+      c.clock.now = fakeNow.add(const Duration(hours: 1));
+      c.repo.health = shareHealth(at: c.clock.now, a: HealthState.slow);
+      await c.share.sync();
+      expect(c.engine.shared, hasLength(1));
+      await c.repo.changeMySystems(remove: [shareSystemB]);
+      await c.share.sync();
+      expect(c.engine.shared.last, isEmpty);
+      c.engine.shareError = null;
+      c.clock.now = fakeNow.add(const Duration(minutes: 90));
+      await c.share.sync();
+      expect(c.engine.shared, hasLength(2));
+      c.clock.now = fakeNow.add(const Duration(hours: 2));
+      await c.share.sync();
+      expect([for (final s in c.engine.shared.last) s.systemId], [shareSystemA]);
     });
 
     test('gửi hỏng thì lượt sau gửi lại, không ném lỗi', () async {
@@ -196,6 +236,33 @@ void main() {
       expect(c.engine.shared, [isEmpty]);
     });
 
+    test('tắt đúng lúc đang gửi mà gửi hỏng ⇒ lệnh xoá đi ngay', () async {
+      final c = await _open();
+      await c.share.setOn(true);
+      final gate = Completer<void>();
+      c.engine.shareGate = gate;
+      c.clock.now = fakeNow.add(const Duration(hours: 1));
+      c.repo.health = shareHealth(at: c.clock.now, a: HealthState.slow);
+      final run = c.share.sync();
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      final off = c.share.setOn(false);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      c.engine.shareGate = null;
+      gate.completeError(const ApiError(code: 'unit.mang', detail: ''));
+      await run;
+      await off;
+      expect(c.engine.shared.last, isEmpty);
+      expect(c.settings.systemShareLedger, isNull);
+    });
+
+    test('đã tắt thì xoá được cả khi chưa biết vai trò', () async {
+      final c = await _open();
+      await c.share.setOn(true);
+      final x = await _open(settings: c.settings, role: null);
+      await x.share.setOn(false);
+      expect(x.engine.shared, [isEmpty]);
+    });
+
     test('chưa biết vai trò thì chưa làm gì; vai trò không được gửi thì xoá phần đã gửi', () async {
       final c = await _open();
       await c.share.setOn(true);
@@ -242,7 +309,7 @@ void main() {
       expect(find.textContaining('chỉ lưu trên máy này'), findsNothing);
       await _tap(t, _key('settings-mine'));
       expect(find.textContaining('không gửi lên máy chủ'), findsNothing);
-      expect(find.textContaining('đang cho lãnh đạo phụ trách xem'), findsOneWidget);
+      expect(find.textContaining('Lãnh đạo phụ trách xem được trạng thái'), findsOneWidget);
       await _tap(t, find.byType(BackButton));
 
       await _tap(t, find.byIcon(Icons.apps_outlined).first);
@@ -251,9 +318,28 @@ void main() {
 
       // Lượt kiểm mới có kết quả khác ⇒ tự gửi.
       p.repo.health = shareHealth(at: fakeNow, a: HealthState.slow);
+      p.clock = unitFakeNow.add(const Duration(minutes: 31));
       AppScope.of(t.element(find.byType(HomeShell))).changes.bump();
+      await t.pump(systemShareSettle);
       await t.pumpAndSettle();
       expect(engine.shared.last.first.state, HealthState.slow);
+
+      // Android: lượt kiểm nền ghi thẳng vào kho, không báo giao diện ⇒ nhịp tự xem lại vẫn gửi.
+      p.clock = unitFakeNow.add(const Duration(minutes: 62));
+      p.repo.health = shareHealth(at: p.clock);
+      await t.pump(systemShareTick);
+      await t.pumpAndSettle();
+      expect(engine.shared.last.first.state, HealthState.down);
+
+      // Tổng quan (Trên máy) cũng không được nói sai.
+      await _tap(t, _key('unit-mode-switch'));
+      await _tap(t, _key('unit-mode-local'));
+      await openDashboard(t);
+      expect(find.textContaining('không gửi đi đâu'), findsNothing);
+      expect(find.textContaining('để lãnh đạo phụ trách xem'), findsOneWidget);
+
+      await _tap(t, _key('unit-mode-switch'));
+      await _tap(t, _key('unit-mode-unit'));
 
       await _tap(t, find.byIcon(Icons.settings_outlined).first);
       await _tap(t, _key('share-systems'));
@@ -267,6 +353,7 @@ void main() {
       final (p, engine, _) = await _app(t, 'van_thu');
       p.repo.health = shareHealth(at: fakeNow, a: HealthState.slow);
       AppScope.of(t.element(find.byType(HomeShell))).changes.bump();
+      await t.pump(systemShareTick);
       await t.pumpAndSettle();
       expect(engine.shared, isEmpty);
     });
@@ -314,7 +401,7 @@ void main() {
       );
       await _tap(t, _key('unit-system-$shareSystemA'));
       expect(find.textContaining('Không truy cập được, kiểm khoảng'), findsNWidgets(2));
-      expect(find.textContaining('Chưa kiểm lại trong 24 giờ qua, kiểm khoảng'), findsOneWidget);
+      expect(find.textContaining('Chưa có kết quả mới trong 24 giờ qua, kiểm khoảng'), findsOneWidget);
       final n = engine.systemsCalls;
       await _tap(t, _key('unit-systems-reload'));
       expect(engine.systemsCalls, n + 1);

@@ -143,7 +143,7 @@ Future<void> _shareSystems(
     settings: settings,
     account: c.profile.account,
     device: c.profile.device,
-    canShare: () => role == null ? null : UnitPermissions.canShareSystems(role),
+    canShare: () => UnitPermissions.canShareSystems(role),
     canView: () => false,
     now: DateTime.now,
   );

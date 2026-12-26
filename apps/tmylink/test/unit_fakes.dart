@@ -200,6 +200,7 @@ final class FakeUnitEngine implements UnitEngine {
   List<UnitPersonSystems>? systemsList = [];
   Object? systemsError;
   Object? shareError;
+  Completer<void>? shareGate;
   int systemsCalls = 0;
 
   /// Mọi gói đã gửi, theo thứ tự.
@@ -214,7 +215,10 @@ final class FakeUnitEngine implements UnitEngine {
 
   @override
   Future<void> shareSystemsStatus(List<UnitSystemState> systems) async {
-    if (shareError case final e?) throw e;
+    if (shareGate case final g?) await g.future;
+    // Như máy chủ: hết lượt thì lệnh xoá vẫn được nhận.
+    final e = shareError;
+    if (e != null && !(systems.isEmpty && e is ApiError && e.detail.contains('429'))) throw e;
     shared.add(systems);
   }
 

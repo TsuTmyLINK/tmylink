@@ -142,7 +142,7 @@ cũng để lại dòng kiểm toán 12 tháng, thành nhật ký giờ mở má
   Nhiều máy của một người ⇒ lấy lần kiểm mới nhất của từng hệ thống, cùng giờ thì lấy trạng thái xấu hơn. App chỉ hiện, không ghi vào bản đệm.
 - **Giữ**: bảng `trang_thai_he_thong`, một dòng mỗi máy, không lịch sử, không `thay_doi`, không kiểm toán, không vào bản sao lưu và bản xuất. Xoá khi: máy gửi danh sách rỗng; thu hồi thiết bị; khoá
   hoặc xoá tài khoản; tài khoản chuyển sang vai trò không được gửi; ngừng đơn vị; quá 7 ngày không cập nhật (không đọc được ngay, dòng xoá ở lượt bảo trì 02:30).
-- **Phía app**: gửi khi trạng thái đổi, và nhiều nhất một lần mỗi 6 giờ khi không đổi. Máy chủ cũ trả `404` cho `GET` ⇒ app không gửi và không hiện màn của lãnh đạo.
+- **Phía app**: gửi khi trạng thái đổi, và nhiều nhất một lần mỗi 6 giờ khi không đổi; hai lần gửi cách nhau ít nhất 30 phút. Có mục vừa bỏ chọn mà chưa tới lượt, hoặc gặp `429` ⇒ gửi danh sách rỗng ngay, phần còn lại gửi ở lượt kế. Máy chủ cũ trả `404` cho `GET` ⇒ app không gửi và không hiện màn của lãnh đạo.
 - **Lượt ghi**: mỗi lần gửi ghi 2 dòng SQLite (danh sách, bộ đếm ngày; lần đầu của một máy 3 dòng), dù có bao nhiêu hệ thống. 200 máy × (4 lần định kỳ + 4 lần đổi) = 3 200 dòng/ngày, 3,2% của hạn mức
   miễn phí 100 000 dòng/ngày; chạm trần đơn vị, kể cả xoá xen kẽ, cũng chỉ khoảng 9 000 dòng (ADR-0026).
 

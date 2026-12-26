@@ -736,8 +736,12 @@ enum UnitAction {
 /// Gợi ý nút theo vai trò, bám `quyen.json` + ràng buộc mục 3a. Máy chủ vẫn quyết định; sai lệch ⇒ lệnh bị từ chối và
 /// hiện ở mục "bị từ chối".
 abstract final class UnitPermissions {
-  /// Gửi trạng thái hệ thống của mình cho lãnh đạo phụ trách (`bao_trang_thai_he_thong`).
-  static bool canShareSystems(UnitRole r) => r == UnitRole.deptHead || r == UnitRole.clerk || r == UnitRole.officer;
+  /// Gửi trạng thái hệ thống của mình cho lãnh đạo phụ trách (`bao_trang_thai_he_thong`); `null` ⇒ máy này chưa biết vai trò.
+  static bool? canShareSystems(UnitRole? r) => switch (r) {
+    null || UnitRole.unknown => null,
+    UnitRole.deptHead || UnitRole.clerk || UnitRole.officer => true,
+    UnitRole.leader || UnitRole.admin => false,
+  };
 
   static bool _leaderScope(UnitPerson me, UnitDoc d) =>
       me.oversees.isEmpty ||

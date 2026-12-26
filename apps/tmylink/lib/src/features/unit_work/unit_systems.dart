@@ -304,7 +304,7 @@ class _SystemCard extends StatelessWidget {
       (r.count(HealthState.down), l.mineDown(r.count(HealthState.down)), p.danger, Icons.error_outline),
       (r.count(HealthState.slow), l.mineSlow(r.count(HealthState.slow)), p.warning, Icons.speed),
       (r.count(HealthState.up), l.mineUp(r.count(HealthState.up)), p.success, Icons.check_circle_outline),
-      (r.count(null), l.mineUnchecked(r.count(null)), p.textSecondary, Icons.help_outline),
+      (r.count(null), l.uwSystemsStaleCount(r.count(null)), p.textSecondary, Icons.help_outline),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: TsSpace.s2),
