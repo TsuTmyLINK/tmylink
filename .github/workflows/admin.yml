@@ -65,6 +65,29 @@ jobs:
       - name: Soát lỗ hổng phụ thuộc (npm audit)
         run: npm audit --audit-level=high
 
+  don-luot-cho:
+    name: Bỏ lượt chờ duyệt cũ
+    # Lượt cũ chưa ai duyệt giữ chỗ của nhóm deploy production, lượt mới không hiện nút duyệt (gặp 27/12/2026). Chỉ bỏ lượt CŨ HƠN đang chờ người duyệt,
+    # không đụng lượt đang chạy. Hỏng thì chỉ cảnh báo: chủ dự án vẫn Reject tay được.
+    needs: kiem
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ADMIN_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Huỷ lượt cũ đang chờ duyệt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SO_LUOT: ${{ github.run_number }}
+        run: |
+          ds="$(gh run list --workflow admin.yml --branch main --status waiting --limit 50 --json number,databaseId --jq '.[] | "\(.number) \(.databaseId)"')" || { echo "::warning::Không đọc được danh sách lượt chờ."; exit 0; }
+          while read -r so id; do
+            [ -n "$id" ] && [ "$so" -lt "$SO_LUOT" ] || continue
+            if gh run cancel "$id"; then echo "Đã bỏ lượt #$so"; else echo "::warning::Không bỏ được lượt #$so, hãy Reject tay."; fi
+          done <<< "$ds"
+
   deploy:
     name: Deploy production
     needs: kiem

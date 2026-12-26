@@ -47,7 +47,8 @@ Website vẫn ở Environment `production` và tự lên.
 - 👤 Duyệt: mở lượt chạy workflow **API** hoặc **Admin** trên `main`, bấm **Review deployments**, chọn `production-may-chu`, **Approve and deploy**.
   Agent KHÔNG duyệt hộ (máy chủ giữ dữ liệu cá nhân, SECURITY_BASELINE mục 12.6).
 - API: chỉ duyệt khi `Kiểm` và `Deploy staging` xanh. Admin không có job staging: chỉ cần `Kiểm` xanh. Một lần gộp đổi cả hai thì duyệt API trước, Admin sau.
-- Có nhiều lượt chờ thì **Reject** các lượt cũ, chỉ duyệt lượt mới nhất. Duyệt nhầm lượt cũ thì job tự dừng trước khi áp migration.
+- Chỉ duyệt lượt mới nhất. Lượt mới tự huỷ các lượt cũ còn chờ duyệt (job "Bỏ lượt chờ duyệt cũ", từ 27/12/2026). Trang lượt mới báo "waiting for ... to complete" mà không có nút duyệt ⇒
+  còn lượt cũ giữ chỗ: mở lượt đó, bấm **Reject**, tải lại trang. Duyệt nhầm lượt cũ thì job tự dừng trước khi áp migration.
 - Người duyệt chặn lượt deploy của workflow, không chặn chính token: token staging cũng có quyền Workers và D1 trên cả tài khoản (T42).
 - Token cũ `tsutmylink-ci-quantri` đã thu hồi, secret `CLOUDFLARE_ADMIN_API_TOKEN` đã xoá khỏi Environment `production` (26/12/2026).
 - Lượt không ai duyệt trong 30 ngày thì GitHub tự huỷ; chạy lại workflow trên `main`.

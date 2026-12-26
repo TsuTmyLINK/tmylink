@@ -1318,7 +1318,7 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 
 - [ ] 👤 Đo đăng nhập lại sau 15 phút (ADR-0020 mục 2.6); tạo đơn vị giả và ba tài khoản, chạy `nghiem-thu-chinh-thuc.mjs` (`API-HA-TANG.md` mục 3a), sáng hôm sau khôi phục có chuyển rồi chạy bước `sau`
 - [ ] Đánh dấu các dòng còn lại cuối `docs/phap-ly/MAU-THOA-THUAN-XU-LY-DU-LIEU.md`
-- [ ] Trước khi phát hành app có chế độ Đơn vị: `/privacy`, điều khoản mục 6, An toàn dữ liệu trên Play, `/tai-ve/`, trang chủ, phiếu `WEB`
+- [ ] Trước khi phát hành app có chế độ Đơn vị: `/privacy`, điều khoản mục 6, An toàn dữ liệu trên Play (tờ khai xong 27/12, LO-0081), `docs/certification/microsoft-store.md`, `/tai-ve/`, trang chủ, phiếu `WEB`
 - [ ] Chụp lại ảnh và quay lại hai video demo của website theo giao diện mới (`site/scripts/tao-anh.mjs`, `tao-video.mjs`; máy chạy cần `ffmpeg` có libsvtav1, máy `dell` chưa có)
 - [ ] Phát hành bản mang CN2, CN4, CN5 theo quy trình hiện có
 
