@@ -20,7 +20,7 @@ Kết quả kiểm hiện không rời máy, nên muốn lãnh đạo xem đư�
    (tài khoản, máy) và không đồng bộ qua TsuLink hay sao lưu, nên máy mới, tài khoản mới, máy vào đơn vị sau khi đã bật giám sát đều phải hỏi lại. Chọn thêm hệ thống sau khi đồng ý thì không hỏi lại, nhưng
    thẻ trạng thái luôn ghi "Lãnh đạo phụ trách xem được".
 4. **Khi nào gửi**: khi trạng thái đổi, và nhiều nhất một lần mỗi 6 giờ khi không đổi. Lượt kiểm của một máy gộp thành một yêu cầu.
-5. **Giữ gì, bao lâu**: chỉ dòng mới nhất cho mỗi bộ (tài khoản, thiết bị, hệ thống). Khi đọc, máy chủ lấy dòng mới nhất trong các máy của một người. Xoá khi: quá 7 ngày không cập nhật; tắt công tắc, tắt giám
+5. **Giữ gì, bao lâu**: chỉ bản mới nhất cho mỗi bộ (tài khoản, thiết bị, hệ thống); lưu một dòng mỗi thiết bị để mỗi lần gửi chỉ ghi một dòng. Khi đọc, máy chủ lấy dòng mới nhất trong các máy của một người. Xoá khi: quá 7 ngày không cập nhật; tắt công tắc, tắt giám
    sát hoặc bỏ chọn (chỉ dòng của máy đó; mất mạng thì gửi lệnh xoá khi có lại, trễ nhất là hết 7 ngày); thu hồi thiết bị; khoá, xoá tài khoản; ngừng đơn vị.
    Bảng này bị loại tường minh khỏi `thay_doi`, bản sao lưu và bản xuất, có test. Bản khôi phục theo thời điểm của Cloudflare vẫn còn dữ liệu đã xoá tối đa 30 ngày, như mọi bảng khác (`DATA_MAP.md`).
 6. **Lãnh đạo thấy gì**: gộp theo hệ thống trước (hệ thống nào đang lỗi, bao nhiêu người báo, lúc nào), rồi mới tới từng người. Người không có dòng nào hiện "Chưa có dữ liệu", không suy ra lý do. Màn này ghi rõ
@@ -43,5 +43,6 @@ Kết quả kiểm hiện không rời máy, nên muốn lãnh đạo xem đư�
   đơn vị là bên kiểm soát) ghi trong `DATA_MAP.md` và `docs/phap-ly/`.
 - Mọi câu nói dữ liệu không rời máy phải đúng khi công tắc đang bật: `mineHelp`, `mineLastChecked`, `monitorSettingHelp`, `dashHealthHint`.
 - Máy chủ triển khai trước app. App gặp máy chủ cũ thì không gửi và không hiện màn của lãnh đạo.
-- Lượt ghi tăng theo số người bật giám sát: phải tính theo hạn mức miễn phí trong CN5B trước khi viết mã.
+- Lượt ghi: 2 dòng mỗi lần gửi, khoảng 3 200 dòng/ngày cho 200 máy, có trần theo máy và theo đơn vị (`dong-bo.md` mục 3d).
+- Gửi bằng điểm cuối riêng, không qua lệnh đồng bộ: mỗi lệnh để lại dòng kiểm toán 12 tháng, trái mục 2.5. Lãnh đạo và quản trị không gửi được, vì không ai được xem bản của họ.
 - Chế độ Trên máy không đổi: không gửi gì.

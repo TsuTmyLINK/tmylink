@@ -248,6 +248,68 @@ paths:
         "404": { $ref: "#/components/responses/Loi" }
         "429": { $ref: "#/components/responses/Loi" }
         "503": { $ref: "#/components/responses/Loi" }
+  /v1/trang-thai-he-thong:
+    get:
+      summary: Trạng thái hệ thống của những người mà người hỏi được xem (dong-bo.md mục 3d)
+      responses:
+        "200":
+          description: Mỗi người một phần tử, `muc` rỗng khi chưa chia sẻ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [v, nguoi]
+                properties:
+                  v: { const: 1 }
+                  nguoi:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [tai_khoan, muc]
+                      properties:
+                        tai_khoan: { $ref: "#/components/schemas/Id" }
+                        muc:
+                          type: array
+                          items: { $ref: "#/components/schemas/TrangThaiHeThong" }
+        "400": { $ref: "#/components/responses/Loi" }
+        "401": { $ref: "#/components/responses/Loi" }
+        "429": { $ref: "#/components/responses/Loi" }
+        "503": { $ref: "#/components/responses/Loi" }
+    post:
+      summary: Thay toàn bộ danh sách máy này đang chia sẻ; `muc` rỗng là xoá (dong-bo.md mục 3d)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [v, muc]
+              properties:
+                v: { const: 1 }
+                muc:
+                  type: array
+                  maxItems: 300
+                  items: { $ref: "#/components/schemas/TrangThaiHeThong" }
+      responses:
+        "200":
+          description: Đã nhận
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [v]
+                properties:
+                  v: { const: 1 }
+        "400": { $ref: "#/components/responses/Loi" }
+        "401": { $ref: "#/components/responses/Loi" }
+        "429": { $ref: "#/components/responses/Loi" }
+        "503": { $ref: "#/components/responses/Loi" }
+        "403": { $ref: "#/components/responses/Loi" }
+        "413": { $ref: "#/components/responses/Loi" }
   /v1/ws:
     get:
       summary: WebSocket đẩy thay đổi (Bearer trên yêu cầu nâng cấp; thông điệp + mã đóng ở dong-bo.md mục 4; app gửi `ping` và `da_toi` - mục 5)
@@ -317,6 +379,14 @@ components:
               chi_tiet: { type: string }
               xoa_ban_dem: { type: boolean }
   schemas:
+    TrangThaiHeThong:
+      type: object
+      additionalProperties: false
+      required: [he_thong, trang_thai, kiem_luc]
+      properties:
+        he_thong: { type: string, pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", description: "mã mục danh bạ (UUIDv8)" }
+        trang_thai: { type: string, enum: [hoat_dong, cham, loi] }
+        kiem_luc: { type: integer, minimum: 3600000, multipleOf: 3600000, description: "mili-giây Unix, tròn giờ" }
     Id:
       type: string
       pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"

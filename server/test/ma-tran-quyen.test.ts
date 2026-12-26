@@ -65,6 +65,7 @@ const PHAM_VI: PhamVi[] = [
   ...(['quan_tri', 'lanh_dao', 'truong_bo_phan', 'van_thu', 'cong_chuc'] as VaiTro[]).map((v) => ({ ten: `tài khoản đích ${v}`, c: { dich: { id: `dich-${v}`, vai_tro: v } } })),
   { ten: 'đổi cong_chuc thành lanh_dao', c: { dich: { id: 'dich-cc', vai_tro: 'cong_chuc' }, vai_tro_moi: 'lanh_dao' } },
   { ten: 'đổi cong_chuc thành quan_tri', c: { dich: { id: 'dich-cc', vai_tro: 'cong_chuc' }, vai_tro_moi: 'quan_tri' } },
+  ...[A, B, null].flatMap((bp) => (['cong_chuc', 'lanh_dao'] as VaiTro[]).map((v) => ({ ten: `người ${v} thuộc bộ phận ${String(bp)}`, c: { dich: { id: `nguoi-${v}`, vai_tro: v, bo_phan: bp } } }))),
   { ten: 'đích là chính người hỏi', c: { dich: { id: '__chinh_minh__', vai_tro: 'cong_chuc' } } },
 ];
 
@@ -93,6 +94,8 @@ function chanTri(ma: Ma, pv: PhamVi): Set<string> {
   if (c.dich !== undefined) {
     const dich = c.dich.id === '__chinh_minh__' ? n.id : c.dich.id;
     if (dich !== n.id && BAC[c.dich.vai_tro] < BAC[n.vai_tro] && (c.vai_tro_moi === undefined || BAC[c.vai_tro_moi] < BAC[n.vai_tro])) dung.add('thap_hon');
+    const trongPhamVi = n.phu_trach.length === 0 || (typeof c.dich.bo_phan === 'string' && n.phu_trach.includes(c.dich.bo_phan));
+    if (n.vai_tro === 'lanh_dao' && dich !== n.id && BAC[c.dich.vai_tro] < 30 && trongPhamVi) dung.add('phu_trach_nguoi');
   }
   return dung;
 }

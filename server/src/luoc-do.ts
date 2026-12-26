@@ -149,7 +149,16 @@ const V10: readonly string[] = [`DROP INDEX van_ban_han`, `DROP INDEX lenh_da_ap
 // V11 (TT8, docs/DATA_MAP.md): lúc xoá tài khoản. Dòng còn lại vì văn bản, đôn đốc, nhật ký trỏ tới mã tài khoản, nhưng không còn họ tên.
 const V11: readonly string[] = [`ALTER TABLE tai_khoan ADD COLUMN xoa_luc INTEGER`];
 
-export const LUOC_DO: readonly (readonly string[])[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11];
+// V12 (CN5B, ADR-0029): trạng thái hệ thống từng máy chia sẻ cho lãnh đạo phụ trách. MỘT dòng mỗi máy (`muc`: JSON danh sách mới nhất) nên mỗi lần gửi chỉ ghi
+// một dòng, xoá máy là xoá hết. Không lịch sử, không `thay_doi`, không kiểm toán. `luc`: tròn giờ, để tự xoá sau 7 ngày.
+const V12: readonly string[] = [
+  `CREATE TABLE trang_thai_he_thong (thiet_bi TEXT PRIMARY KEY, tai_khoan TEXT NOT NULL, luc INTEGER NOT NULL, muc TEXT NOT NULL) WITHOUT ROWID`,
+];
+
+export const LUOC_DO: readonly (readonly string[])[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12];
+
+// Bảng cố ý KHÔNG vào bản sao lưu (nên cũng không vào bản xuất). Bảng mới phải nằm ở đây hoặc ở `BANG_SAO_LUU` (test `trang-thai-he-thong`).
+export const BANG_KHONG_SAO_LUU: readonly string[] = ['ma_kich_hoat', 'tep_cho', 'trang_thai_he_thong'];
 
 // Bảng nằm trong bản sao lưu, kèm thứ tự xuất ổn định (khoá chính) để băm dữ liệu trùng khớp sau khôi phục.
 export const BANG_SAO_LUU: readonly (readonly [string, string])[] = [

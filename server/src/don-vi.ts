@@ -51,6 +51,7 @@ import {
   laKieuDongBo,
 } from './dong-bo';
 import { loi } from './phan-hoi';
+import { GIU_TRANG_THAI_MS, type KetQuaBaoHt, type KetQuaXemHt, type MucHt, type NguoiHt, TRAN_BAO, gopMay, lamTronGio, locHan } from './trang-thai-he-thong';
 
 // Bản ghi như trả cho app (giá trị cột, mảng đã giải JSON). Kiểu cụ thể để RPC giữ được kiểu.
 export type BanGhiRa = BanGhi;
@@ -515,6 +516,8 @@ export class DonVi extends DurableObject<Env> {
     const tu = this.metaSo('thoi_sao_luu');
     const dv = this.idDonVi();
     if (tu === null || dv === null) return this.ctx.storage.deleteAlarm();
+    // Kho bị bỏ không còn ai đọc, và Alarm kế có thể tới 30 ngày sau: bỏ hết ngay, không chờ hạn 7 ngày.
+    this.sql.exec('DELETE FROM trang_thai_he_thong');
     let r: { do_ten: string; xoa_luc: number | null; co_ban: number } | null = null;
     try {
       r = await this.env.DB.prepare("SELECT do_ten, xoa_luc, EXISTS (SELECT 1 FROM sao_luu s WHERE s.don_vi = d.id AND s.ket_qua = 'dat' AND s.luc > ? AND s.seq >= ?) AS co_ban FROM don_vi d WHERE d.id = ?")
@@ -739,6 +742,8 @@ export class DonVi extends DurableObject<Env> {
   async baoTri(luc: number): Promise<void> {
     const dv = this.idDonVi();
     if (dv === null) return;
+    // Đứng đầu và không phụ thuộc gì: lỗi ở việc khác không được giữ dữ liệu này quá hạn.
+    this.donTrangThaiHt(luc);
     try {
       this.donNhatKy(luc);
       this.ctx.storage.transactionSync(() => this.nenThayDoi(luc));
@@ -809,6 +814,84 @@ export class DonVi extends DurableObject<Env> {
         this.ghiNhatKy({ nguoi: 'he_thong:bao_tri', thiet_bi: null, hanh_dong: 'don_thiet_bi', doi_tuong: `thiet_bi:${id}`, ket_qua: 'ap', bam_truoc: null, bam_sau: null });
       }
     });
+  }
+
+  // ---------- trạng thái hệ thống chia sẻ cho lãnh đạo (ADR-0029, dong-bo.md mục 3d) ----------
+
+  // Thay trọn danh sách của máy này. Không ghi kiểm toán: mỗi dòng sẽ là một mốc giờ mở máy của người đó, giữ 12 tháng.
+  baoTrangThaiHt(thietBi: string, muc: MucHt[]): KetQuaBaoHt {
+    const nguoi = this.nguoiCuaThietBi(thietBi);
+    if (nguoi === null) return { ok: false, loi: this.vangMat() };
+    if (this.dangNiemPhong()) return { ok: false, loi: 'tam_ngung' };
+    const bay = Date.now();
+    const ds = locHan(muc, bay);
+    // Xoá thì ai cũng xoá được, kể cả vai trò vừa đổi hay đã hết lượt gửi trong ngày.
+    if (ds.length === 0) {
+      this.sql.exec('DELETE FROM trang_thai_he_thong WHERE thiet_bi = ?', thietBi);
+      return { ok: true };
+    }
+    if (!duocLam('bao_trang_thai_he_thong', nguoi, { chu: nguoi.id })) return { ok: false, loi: 'khong_du_quyen' };
+    const chu = JSON.stringify(ds.map((m) => [m.he_thong, m.trang_thai, m.kiem_luc]));
+    const luc = lamTronGio(bay);
+    // Gửi lại y nguyên trong cùng giờ (mất trả lời): không ghi, không đếm.
+    if (this.sql.exec('SELECT 1 FROM trang_thai_he_thong WHERE thiet_bi = ? AND muc = ? AND luc = ?', thietBi, chu, luc).toArray().length > 0) return { ok: true };
+    const ngay = Math.floor(bay / NGAY_MS);
+    let may = 0;
+    let donVi = 0;
+    for (const { khoa, gia_tri } of this.sql.exec<{ khoa: string; gia_tri: string }>("SELECT khoa, gia_tri FROM _meta WHERE khoa >= 'dem_ht:' AND khoa < 'dem_ht;'")) {
+      const [n = 0, so = 0] = gia_tri.split(',').map(Number);
+      if (n !== ngay) continue;
+      donVi += so;
+      if (khoa === `dem_ht:${thietBi}`) may = so;
+    }
+    if (!boTranNgay(this.env) && (may >= TRAN_BAO.ngay || donVi >= TRAN_BAO.don_vi_ngay)) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec(
+        'INSERT INTO trang_thai_he_thong (thiet_bi, tai_khoan, luc, muc) VALUES (?, ?, ?, ?) ON CONFLICT (thiet_bi) DO UPDATE SET tai_khoan = excluded.tai_khoan, luc = excluded.luc, muc = excluded.muc',
+        thietBi,
+        nguoi.id,
+        luc,
+        chu,
+      );
+      this.sql.exec('INSERT INTO _meta (khoa, gia_tri) VALUES (?, ?) ON CONFLICT (khoa) DO UPDATE SET gia_tri = excluded.gia_tri', `dem_ht:${thietBi}`, `${String(ngay)},${String(may + 1)}`);
+    });
+    return { ok: true };
+  }
+
+  // Phạm vi tính theo vai trò, bộ phận, phụ trách HIỆN TẠI. Người trong phạm vi mà chưa chia sẻ vẫn có mặt với `muc` rỗng (app hiện "Chưa có dữ liệu").
+  xemTrangThaiHt(thietBi: string): KetQuaXemHt {
+    const nguoi = this.nguoiCuaThietBi(thietBi);
+    if (nguoi === null) return { ok: false, loi: this.vangMat() };
+    const bay = Date.now();
+    const may = new Map<string, MucHt[][]>();
+    for (const d of this.sql.exec<{ tai_khoan: string; muc: string }>('SELECT tai_khoan, muc FROM trang_thai_he_thong WHERE luc > ?', bay - GIU_TRANG_THAI_MS)) {
+      const ds = (JSON.parse(d.muc) as [string, MucHt['trang_thai'], number][]).map(([he_thong, trang_thai, kiem_luc]) => ({ he_thong, trang_thai, kiem_luc }));
+      may.set(d.tai_khoan, [...(may.get(d.tai_khoan) ?? []), locHan(ds, bay)]);
+    }
+    const ra: NguoiHt[] = [];
+    for (const t of this.taiKhoanHoatDong().values()) {
+      if (!duocXem('trang_thai_he_thong', nguoi, { chu: t.id, dich: { id: t.id, vai_tro: t.vai_tro, bo_phan: t.bo_phan } })) continue;
+      const muc = gopMay(may.get(t.id) ?? []);
+      if (t.id !== nguoi.id || muc.length > 0) ra.push({ tai_khoan: t.id, muc });
+    }
+    return { ok: true, nguoi: ra };
+  }
+
+  // Gọi sau MỌI lần sửa thiết bị, tài khoản (một chỗ, để đường thu hồi thêm sau này không sót): máy bị thu hồi, tài khoản bị khoá hay không còn vai trò được
+  // gửi ⇒ xoá ngay.
+  private boTrangThaiHt(loai: string, sau: Dong): void {
+    const id = sv(sau['id']);
+    if (loai === 'thiet_bi' && sau['trang_thai'] !== 'hoat_dong') {
+      this.sql.exec('DELETE FROM trang_thai_he_thong WHERE thiet_bi = ?', id);
+      this.sql.exec('DELETE FROM _meta WHERE khoa = ?', `dem_ht:${id}`);
+    }
+    if (loai !== 'tai_khoan') return;
+    const n: Nguoi = { id, vai_tro: sau['vai_tro'] as VaiTro, bo_phan: null, phu_trach: [] };
+    if (sau['trang_thai'] !== 'hoat_dong' || !duocLam('bao_trang_thai_he_thong', n, { chu: id })) this.sql.exec('DELETE FROM trang_thai_he_thong WHERE tai_khoan = ?', id);
+  }
+
+  donTrangThaiHt(luc: number): number {
+    return this.sql.exec('DELETE FROM trang_thai_he_thong WHERE luc <= ?', luc - GIU_TRANG_THAI_MS).rowsWritten;
   }
 
   // ---------- nhắc việc (TT5, dong-bo.md mục 5) ----------
@@ -1972,6 +2055,7 @@ export class DonVi extends DurableObject<Env> {
     if (loai === 'tai_khoan' && cot.some((c) => (COT_QUYEN_TK as readonly string[]).includes(c))) this.sql.exec('UPDATE tai_khoan SET quyen_seq = ? WHERE id = ?', seq, id);
     this.ghiThayDoi(loai, id, version, seq, nguoi, lenh, cot);
     const sau = this.sql.exec<Dong>(`SELECT * FROM ${loai} WHERE id = ?`, id).one();
+    this.boTrangThaiHt(loai, sau);
     this.ghiNhatKy({ nguoi, thiet_bi: thietBi, hanh_dong: lenh, doi_tuong: `${loai}:${id}`, ket_qua: 'ap', bam_truoc: bamTruoc, bam_sau: sha256Hex(JSON.stringify(sau)) });
     return sau;
   }
