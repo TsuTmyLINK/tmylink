@@ -50,6 +50,7 @@ Danh mục đầy đủ (trường, nơi lưu, ai thấy, thời hạn, cách xo
 | Người có dữ liệu | Dữ liệu | Mục đích |
 | --- | --- | --- |
 | Cán bộ, công chức dùng hệ | Họ tên, chức vụ, bộ phận, vai trò; thiết bị; việc được giao, nhắc, đôn đốc; nhật ký thao tác | Giao việc, đôn đốc, truy vết |
+| Cán bộ, công chức tự bật chia sẻ | Hệ thống mình phụ trách, trạng thái, giờ kiểm làm tròn xuống giờ; chỉ bản mới nhất, tối đa 7 ngày không cập nhật (ADR-0029) | Lãnh đạo phụ trách biết hệ thống nào đang chậm, lỗi |
 | Công dân, tổ chức có tên trong văn bản | Tên hoặc nội dung ở trích yếu, ý kiến chỉ đạo, tệp đính kèm | Theo dõi hồ sơ văn bản |
 
 Dữ liệu của nhóm thứ hai do người nhập quyết định, nên **có thể** gồm dữ liệu cá nhân nhạy cảm dù hệ không có trường riêng cho loại này. Đơn vị cần nêu

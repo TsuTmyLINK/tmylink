@@ -10,6 +10,8 @@ import 'package:tmylink/src/bridge/generated/api/error.dart';
 import 'package:tmylink/src/bridge/generated/api/unit_sync.dart';
 import 'package:tmylink/src/features/unit_work/unit_alerts.dart';
 import 'package:tmylink/src/features/unit_work/unit_background_run.dart';
+import 'package:tmylink/src/features/unit_work/unit_work_controller.dart';
+import 'package:tmylink/src/features/unit_work/unit_work_model.dart';
 import 'package:tmylink/src/services/device_key.dart';
 import 'package:tmylink/src/services/settings_store.dart';
 import 'package:tmylink/src/services/unit_mode.dart';
@@ -20,17 +22,22 @@ import 'unit_fakes.dart';
 
 typedef _Unit = ({FakePlatform platform, FakeUnitEngine engine, FakeUnitKeys keys});
 
-Future<UnitBackgroundResult> _run(_Unit u, SettingsStore settings, {Duration connect = const Duration(seconds: 2)}) =>
-    runUnitBackground(
-      repo: u.platform.unitData!,
-      notifier: u.platform.notifier,
-      settings: settings,
-      localizations: AppLocalizationsVi(),
-      now: u.platform.now,
-      connectTimeout: connect,
-      quiet: const Duration(milliseconds: 60),
-      settleTimeout: const Duration(seconds: 2),
-    );
+Future<UnitBackgroundResult> _run(
+  _Unit u,
+  SettingsStore settings, {
+  Duration connect = const Duration(seconds: 2),
+  Future<void> Function(UnitWorkController c)? share,
+}) => runUnitBackground(
+  share: share,
+  repo: u.platform.unitData!,
+  notifier: u.platform.notifier,
+  settings: settings,
+  localizations: AppLocalizationsVi(),
+  now: u.platform.now,
+  connectTimeout: connect,
+  quiet: const Duration(milliseconds: 60),
+  settleTimeout: const Duration(seconds: 2),
+);
 
 Future<void> _tick([int ms = 10]) => Future<void>.delayed(Duration(milliseconds: ms));
 
@@ -273,5 +280,32 @@ void main() {
       expect(find.byKey(const ValueKey('unit-mode-switch')), findsNothing);
       expect(settings.unitRevokedUnread, isFalse, reason: 'đã báo người dùng');
     });
+  });
+
+  test('chia sẻ trạng thái hệ thống: chỉ khi nối được, có vai trò, còn bộ máy; hỏng thì lượt nền vẫn xong', () async {
+    final u = unitPlatform(role: 'cong_chuc');
+    final seen = <(UnitRole?, bool)>[];
+    final run = _run(
+      u,
+      await freshSettings(),
+      share: (c) async {
+        seen.add((c.snapshot?.role, c.repo.running));
+        throw const ApiError(code: 'unit.mang', detail: '');
+      },
+    );
+    await _tick();
+    u.engine.emit(UnitEventKind.online);
+    expect(await run, UnitBackgroundResult.synced);
+    expect(seen, [(UnitRole.officer, true)]);
+
+    final off = unitPlatform(role: 'cong_chuc');
+    var called = false;
+    final result = await _run(
+      off,
+      await freshSettings(),
+      connect: const Duration(milliseconds: 50),
+      share: (_) async => called = true,
+    );
+    expect((result, called), (UnitBackgroundResult.offline, false));
   });
 }

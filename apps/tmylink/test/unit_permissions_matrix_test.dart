@@ -205,4 +205,16 @@ void main() {
     }
     expect((rights['vai_tro'] as Map).length, UnitRole.values.length - 1);
   });
+
+  test('trạng thái hệ thống: ai gửi được, ai xem được người khác khớp quyen.json', () {
+    final j = jsonDecode(File('../../docs/api/quyen.json').readAsStringSync()) as Map<String, Object?>;
+    final send =
+        ((j['hanh_dong']! as Map<String, Object?>)['bao_trang_thai_he_thong']! as Map)['cho_phep']!
+            as Map<String, Object?>;
+    final view = (j['xem']! as Map<String, Object?>)['trang_thai_he_thong']! as Map<String, Object?>;
+    for (final r in UnitRole.values.where((r) => r != UnitRole.unknown)) {
+      expect(UnitPermissions.canShareSystems(r), send.containsKey(r.code), reason: r.code);
+      expect((view[r.code]! as List).contains('phu_trach_nguoi'), r == UnitRole.leader, reason: r.code);
+    }
+  });
 }

@@ -29,6 +29,12 @@ abstract interface class UnitEngine {
 
   /// Lịch sử sửa một văn bản, hỏi thẳng máy chủ (cần mạng); không lưu gì trên máy.
   Future<rust.UnitHistory> history(String document, int? before);
+
+  /// Trạng thái hệ thống của những người được xem (ADR-0029), hỏi thẳng máy chủ; `null` ⇒ máy chủ chưa hỗ trợ. Không lưu gì trên máy.
+  Future<List<rust.UnitPersonSystems>?> systemsStatus();
+
+  /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ.
+  Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems);
   Future<bool> mergePending(String key, String dataJson);
   Future<List<rust.UnitCommand>> pending();
   Future<List<rust.UnitFailedCommand>> failed();
@@ -108,6 +114,10 @@ final class RustUnitEngine implements UnitEngine {
   Future<rust.UnitTrash> trash() => _s.trash();
   @override
   Future<rust.UnitHistory> history(String document, int? before) => _s.history(document: document, before: before);
+  @override
+  Future<List<rust.UnitPersonSystems>?> systemsStatus() => _s.systemsStatus();
+  @override
+  Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems) => _s.shareSystemsStatus(systems: systems);
   @override
   Future<bool> mergePending(String key, String dataJson) => _s.mergePending(key: key, dataJson: dataJson);
   @override
@@ -516,6 +526,9 @@ final class UnitRepository extends ChangeNotifier {
     }
   }
 
+  /// Chạy trước khi rời đơn vị, lúc còn nối được máy chủ.
+  Future<void> Function()? beforeLeave;
+
   /// Dừng đồng bộ (hàng đợi lệnh giữ nguyên trong bản đệm).
   Future<void> stop() async {
     await _starting;
@@ -583,6 +596,11 @@ final class UnitRepository extends ChangeNotifier {
 
   /// Rời đơn vị trên máy này: dừng, xoá bản đệm + khoá + hồ sơ. Máy chủ giữ thiết bị tới khi quản trị thu hồi.
   Future<void> leave() async {
+    try {
+      await beforeLeave?.call();
+    } on Object {
+      // Không chặn việc rời.
+    }
     await stop();
     try {
       await activator.leave();
@@ -704,6 +722,9 @@ final class UnitRepository extends ChangeNotifier {
 
   /// Các lần sửa một văn bản, mới nhất trước (cần mạng); `before` ⇒ trang kế.
   Future<rust.UnitHistory> history(String document, {int? before}) => _need().history(document, before);
+
+  Future<List<rust.UnitPersonSystems>?> systemsStatus() => _need().systemsStatus();
+  Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems) => _need().shareSystemsStatus(systems);
 
   /// Lệnh chờ gửi có hành động trong `actions`: khoá lệnh ⇒ mã bản ghi.
   Future<Map<String, String>> pendingOn(Set<String> actions) async => {

@@ -33,6 +33,8 @@
 3. Cấp và khoá tài khoản đúng người; thu hồi thiết bị khi cán bộ nghỉ, chuyển việc hoặc mất máy.
 4. Chỉ nhập dữ liệu cá nhân cần cho việc theo dõi văn bản; tránh ghi số định danh, tình trạng sức khoẻ, hoàn cảnh riêng vào trích yếu.
 5. Lập và nộp hồ sơ thuộc trách nhiệm của mình theo quy định.
+6. Trạng thái hệ thống do cán bộ tự bật cho lãnh đạo xem chỉ dùng để biết hệ thống nào đang chậm, lỗi; không dùng để đánh giá công việc hay thời gian làm việc của cán bộ và
+   không ép bật.
 
 ## Điều 4. Bên thứ ba và chuyển dữ liệu ra nước ngoài
 

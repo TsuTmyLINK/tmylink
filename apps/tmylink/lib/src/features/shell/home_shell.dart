@@ -10,6 +10,7 @@ import '../../data/document_repository.dart';
 import '../../services/app_lock.dart';
 import '../../services/reminders.dart';
 import '../../services/settings_store.dart';
+import '../../services/system_share.dart';
 import '../../services/tray_icon.dart';
 import '../../services/unit_mode.dart';
 import '../../services/unit_repository.dart';
@@ -55,6 +56,9 @@ class _HomeShellState extends State<HomeShell> {
   UnitAlerts? _unitAlerts;
   Future<void> _alertsChain = Future.value();
   UnitPhase? _unitPhase;
+
+  /// Cho lãnh đạo xem trạng thái hệ thống (ADR-0029) - sống cùng [_unit], kể cả khi đang xem Trên máy.
+  SystemShareSlot? _shareSlot;
   SettingsStore? _settings;
   TrayIcon? _tray;
   AppLockController? _lock;
@@ -88,7 +92,12 @@ class _HomeShellState extends State<HomeShell> {
       } else {
         unawaited(_syncTray(active: false, quit: true));
       }
-      _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          unawaited(_onResume());
+          if (_shareSlot?.value case final share?) unawaited(share.sync());
+        },
+      );
       _tray = AppScope.of(context).platform.tray..windowVisible.addListener(_onTrayWindow);
       _lock = AppScope.of(context).lock..addListener(_showRevoked);
       _settings = AppScope.of(context).settings..addListener(_onSettings);
@@ -290,6 +299,7 @@ class _HomeShellState extends State<HomeShell> {
     if (p == null && _unit == null) {
       // Thu hồi / rời đơn vị lúc app đóng: sổ + lịch nhắc cũ còn lại ⇒ dọn.
       final scope = AppScope.of(context);
+      unawaited(scope.settings.clearSystemShare());
       if (scope.settings.unitAlertLedger != null) {
         final store = SettingsUnitAlertStore(scope.settings);
         _alertsChain = _alertsChain.then((_) => clearUnitAlerts(scope.platform.notifier, store));
@@ -311,6 +321,23 @@ class _HomeShellState extends State<HomeShell> {
       _unitRole = _unit?.snapshot?.role ?? UnitRole.unknown;
     });
     final c = _unit;
+    if (c == null || p == null) {
+      _setShare(null);
+      unawaited(scope.settings.clearSystemShare());
+    } else {
+      _setShare(
+        SystemShare(
+          repo: data,
+          directory: scope.repository,
+          settings: scope.settings,
+          account: p.account,
+          device: p.device,
+          canShare: () => UnitPermissions.canShareSystems(c.snapshot?.role),
+          canView: () => c.snapshot?.role == UnitRole.leader,
+          now: scope.platform.now,
+        )..attach(changes: scope.changes, monitor: scope.monitor, role: c),
+      );
+    }
     final next = c == null || p == null
         ? null
         : UnitAlerts(
@@ -332,6 +359,14 @@ class _HomeShellState extends State<HomeShell> {
       }
       if (mounted && identical(_unitAlerts, next)) next?.attach();
     });
+  }
+
+  void _setShare(SystemShare? next) {
+    final slot = _shareSlot ??= AppScope.of(context).systemShare;
+    final old = slot.value;
+    slot.value = next;
+    _unitData?.beforeLeave = next?.forget;
+    old?.close();
   }
 
   Future<void> _setUnitMode(bool on) async {
@@ -431,6 +466,8 @@ class _HomeShellState extends State<HomeShell> {
     _lock?.removeListener(_showRevoked);
     _unitRetry?.cancel();
     _unitAlerts?.dispose();
+    _unitData?.beforeLeave = null;
+    _shareSlot?.value?.close();
     _unit?.dispose();
     super.dispose();
   }

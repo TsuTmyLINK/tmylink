@@ -37,6 +37,9 @@ Future<UnitBackgroundResult> runUnitBackground({
   required DateTime Function() now,
   bool Function()? stopRequested,
 
+  /// Sau khi kéo xong, còn nối: gửi trạng thái hệ thống nếu người dùng đã bật chia sẻ (ADR-0029).
+  Future<void> Function(UnitWorkController c)? share,
+
   /// Hạn nối được máy chủ.
   Duration connectTimeout = const Duration(seconds: 45),
 
@@ -88,6 +91,14 @@ Future<UnitBackgroundResult> runUnitBackground({
         now: now,
       );
       await a.sync();
+    }
+    if (connected && share != null && repo.running) {
+      await c.settled();
+      try {
+        await share(c).timeout(const Duration(seconds: 20));
+      } on Object {
+        // Lượt sau gửi lại.
+      }
     }
     // Chờ dừng hẳn; bị thu hồi ⇒ lớp dữ liệu xoá bản đệm, khoá, hồ sơ trong bước này.
     await repo.stop();

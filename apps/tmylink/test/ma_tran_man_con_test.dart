@@ -97,11 +97,12 @@ void main() {
           fakeDoc(unitDocId(1), number: '125/UBND-ĐC', summary: 'Đã đưa lên trước đó (giả)', issued: '2026-12-02'),
           fakeDoc('m2', number: '45/snv - tcbc', summary: 'Nhập lặp số 45 (giả)', issued: '2026-11-25'),
         ];
-        final u = unitPlatform(role: vaiTro);
+        final u = unitPlatform(role: vaiTro, repo: vaiTro == 'van_thu' ? null : shareDirectory());
         u.platform.docs.addAll(docs);
         seedUnitNudges(u.engine);
         u.engine
           ..historyList = unitHistorySample()
+          ..systemsList = shareReports()
           ..trashList = [
             for (final n in [41, 42])
               UnitTrashedDoc(
@@ -179,6 +180,27 @@ void main() {
         if (_key('unit-bulk-nudge').evaluate().isEmpty) await _bam(t, _key('unit-bulk-more'));
         await _bam(t, _key('unit-bulk-nudge'));
         await _kiemHop(t, 'don-doc-lo-$ten');
+      });
+
+      testWidgets('đơn vị: trạng thái hệ thống của lãnh đạo, $ten', (t) async {
+        await moDonVi(t, 'lanh_dao');
+        await _bam(t, _key('unit-systems-open'));
+        await _luu(t, 'con-trang-thai-ht-gon-$ten');
+        await _bam(t, find.byType(ExpansionTile));
+        await _cuonHet(t, 'trang-thai-ht-$ten');
+      });
+
+      testWidgets('công chức: cho lãnh đạo xem trạng thái hệ thống, $ten', (t) async {
+        await moDonVi(t, 'cong_chuc');
+        await _bam(t, find.byIcon(Icons.settings_outlined));
+        await _bam(t, _key('share-systems'));
+        await _kiemHop(t, 'cho-xem-$ten');
+        t.view.resetViewInsets();
+        await t.pumpAndSettle();
+        await _bam(t, _key('share-confirm'));
+        await _cuonHet(t, 'cho-xem-cai-dat-$ten');
+        await _bam(t, find.byIcon(Icons.apps_outlined));
+        await _cuonHet(t, 'cho-xem-danh-ba-$ten');
       });
 
       testWidgets('đơn vị: lịch sử sửa, $ten', (t) async {

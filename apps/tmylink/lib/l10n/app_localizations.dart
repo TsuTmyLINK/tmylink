@@ -3475,7 +3475,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitLeaveBody.
   ///
   /// In vi, this message translates to:
-  /// **'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; dữ liệu trên máy chủ không đổi. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.'**
+  /// **'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; văn bản trên máy chủ không đổi. Trạng thái hệ thống đã cho lãnh đạo xem được xoá theo, không có mạng thì hết hạn sau 7 ngày. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.'**
   String get unitLeaveBody;
 
   /// No description provided for @unitLeaveUnsentUnknown.
@@ -5571,6 +5571,258 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngoài phần của tôi, {count} hệ thống khác bạn đã bật giám sát từ trước cũng sẽ được kiểm lại.'**
   String mineMonitorOthers(int count);
+
+  /// No description provided for @mineHelpShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.'**
+  String get mineHelpShared;
+
+  /// No description provided for @mineLastCheckedShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm gần nhất lúc {time}.'**
+  String mineLastCheckedShared(String time);
+
+  /// No description provided for @monitorSettingHelpShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định kỳ gửi yêu cầu HEAD (chỉ hỏi máy chủ còn trả lời không - không đọc nội dung, không gửi thông tin đăng nhập hay định danh) tới các hệ thống bạn bật giám sát, rồi báo bằng thông báo của máy khi sập, chậm hoặc chứng thư sắp hết hạn. Kết quả lưu trên máy này; trạng thái của các hệ thống của tôi có trên máy chủ đơn vị để lãnh đạo phụ trách xem. Mặc định tắt.'**
+  String get monitorSettingHelpShared;
+
+  /// No description provided for @dashHealthHintShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả kiểm tra truy cập 7 ngày gần nhất, lưu trên máy này. Lãnh đạo phụ trách xem được trạng thái mới nhất các hệ thống của tôi.'**
+  String get dashHealthHintShared;
+
+  /// No description provided for @aboutPrivacyUnit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở chế độ Đơn vị, văn bản và việc được giao nằm trên máy chủ của đơn vị. Dữ liệu Trên máy chỉ nằm trên thiết bị của bạn và được mã hoá, trừ trạng thái hệ thống nếu bạn bật cho lãnh đạo xem. App không lưu mật khẩu của các hệ thống; bạn đăng nhập trực tiếp trên trình duyệt như bình thường.'**
+  String get aboutPrivacyUnit;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho lãnh đạo phụ trách xem trạng thái hệ thống của tôi'**
+  String get shareTitle;
+
+  /// No description provided for @shareHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ trạng thái và giờ kiểm, tắt được bất cứ lúc nào. Mặc định tắt.'**
+  String get shareHelp;
+
+  /// No description provided for @shareNothing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có gì để gửi: cần đánh dấu Hệ thống của tôi và bật giám sát các hệ thống đó.'**
+  String get shareNothing;
+
+  /// No description provided for @sharePendingClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt. Đang chờ kết nối để xoá phần đã gửi; nếu không kết nối lại, máy chủ tự xoá sau 7 ngày.'**
+  String get sharePendingClear;
+
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ của đơn vị chưa hỗ trợ nên chưa gửi gì.'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lãnh đạo phụ trách xem được'**
+  String get shareLabel;
+
+  /// No description provided for @shareConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho lãnh đạo xem trạng thái hệ thống của tôi'**
+  String get shareConfirmTitle;
+
+  /// No description provided for @shareWhoTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ai xem được'**
+  String get shareWhoTitle;
+
+  /// No description provided for @shareWho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lãnh đạo phụ trách bộ phận của bạn và lãnh đạo phụ trách toàn đơn vị. Đồng nghiệp, trưởng bộ phận và quản trị không xem được.'**
+  String get shareWho;
+
+  /// No description provided for @shareWhatTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi gì'**
+  String get shareWhatTitle;
+
+  /// No description provided for @shareWhat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: đó là hệ thống nào, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.'**
+  String get shareWhat;
+
+  /// No description provided for @shareNotTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi'**
+  String get shareNotTitle;
+
+  /// No description provided for @shareNot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết, hệ thống bạn tự thêm, hệ thống của gói cấu hình, thời gian phản hồi, lịch sử kiểm và việc bạn mở hệ thống nào.'**
+  String get shareNot;
+
+  /// No description provided for @shareStopTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng lúc nào cũng được'**
+  String get shareStopTitle;
+
+  /// No description provided for @shareStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt công tắc này thì phần đã gửi từ máy này bị xoá trên máy chủ. Máy chủ chỉ giữ bản mới nhất và tự xoá sau 7 ngày không cập nhật; bản khôi phục của nhà cung cấp máy chủ còn giữ tối đa 30 ngày.'**
+  String get shareStop;
+
+  /// No description provided for @shareConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý cho xem'**
+  String get shareConfirm;
+
+  /// No description provided for @uwSystemsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái hệ thống'**
+  String get uwSystemsTitle;
+
+  /// No description provided for @uwSystemsEntryHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống nào đang chậm, lỗi trong phạm vi phụ trách'**
+  String get uwSystemsEntryHelp;
+
+  /// No description provided for @uwSystemsReload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại'**
+  String get uwSystemsReload;
+
+  /// No description provided for @uwSystemsNoAccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ lãnh đạo xem được trang này'**
+  String get uwSystemsNoAccess;
+
+  /// No description provided for @uwSystemsFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lấy được trạng thái hệ thống'**
+  String get uwSystemsFailed;
+
+  /// No description provided for @uwSystemsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây là tình trạng của hệ thống nhìn từ máy người dùng, không phải đánh giá công việc của người đó. Lấy từ máy chủ đơn vị, không lưu trên máy này. Giờ kiểm được làm tròn xuống giờ.'**
+  String get uwSystemsNote;
+
+  /// No description provided for @uwSystemsBySystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo hệ thống'**
+  String get uwSystemsBySystem;
+
+  /// No description provided for @uwSystemsByPerson.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo từng người'**
+  String get uwSystemsByPerson;
+
+  /// No description provided for @uwSystemsNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu.'**
+  String get uwSystemsNone;
+
+  /// No description provided for @uwSystemsNobody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ai trong phạm vi phụ trách.'**
+  String get uwSystemsNobody;
+
+  /// No description provided for @uwSystemsNoData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu'**
+  String get uwSystemsNoData;
+
+  /// No description provided for @uwSystemsUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống không còn trong danh bạ'**
+  String get uwSystemsUnknown;
+
+  /// No description provided for @uwSystemsUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động'**
+  String get uwSystemsUp;
+
+  /// No description provided for @uwSystemsSlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chậm'**
+  String get uwSystemsSlow;
+
+  /// No description provided for @uwSystemsDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không truy cập được'**
+  String get uwSystemsDown;
+
+  /// No description provided for @uwSystemsStale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có kết quả mới trong 24 giờ qua'**
+  String get uwSystemsStale;
+
+  /// No description provided for @uwSystemsStaleCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} chưa có kết quả mới'**
+  String uwSystemsStaleCount(int count);
+
+  /// No description provided for @shareRoleNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò hiện tại không gửi trạng thái nên máy chủ không giữ gì.'**
+  String get shareRoleNone;
+
+  /// No description provided for @dashLocalOnlyShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu đọc từ dữ liệu trên máy này. Chỉ trạng thái hệ thống của tôi được gửi để lãnh đạo phụ trách xem.'**
+  String get dashLocalOnlyShared;
+
+  /// No description provided for @uwSystemsSeenAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'{state}, kiểm khoảng {time}'**
+  String uwSystemsSeenAt(String state, String time);
+
+  /// No description provided for @uwSystemsList.
+  ///
+  /// In vi, this message translates to:
+  /// **'{state}: {names}'**
+  String uwSystemsList(String state, String names);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

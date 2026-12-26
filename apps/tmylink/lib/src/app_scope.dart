@@ -10,6 +10,7 @@ import 'services/monitor_service.dart';
 import 'services/reminders.dart';
 import 'services/settings_store.dart';
 import 'services/system_directory.dart';
+import 'services/system_share.dart';
 import 'services/unsaved_work.dart';
 import 'services/update_gate.dart';
 
@@ -26,6 +27,7 @@ class AppScope extends InheritedWidget {
     required this.documentChanges,
     required this.reminders,
     required this.monitor,
+    required this.systemShare,
     this.sync,
     this.backup,
     required this.updates,
@@ -53,6 +55,9 @@ class AppScope extends InheritedWidget {
 
   /// Lịch giám sát truy cập (công tắc tổng + hẹn giờ/lịch nền).
   final MonitorScheduler monitor;
+
+  /// Cho lãnh đạo xem trạng thái hệ thống (ADR-0029); khung chính đặt khi máy ở chế độ Đơn vị.
+  final SystemShareSlot systemShare;
 
   /// Đồng bộ thiết bị TsuLink (P7); `null` trên web/test ⇒ ẩn mục đồng bộ.
   final DeviceSync? sync;
@@ -96,6 +101,7 @@ class AppScope extends InheritedWidget {
       lock != old.lock ||
       reminders != old.reminders ||
       monitor != old.monitor ||
+      systemShare != old.systemShare ||
       sync != old.sync ||
       backup != old.backup ||
       updates != old.updates ||

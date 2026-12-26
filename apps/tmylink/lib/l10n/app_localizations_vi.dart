@@ -2001,7 +2001,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitLeaveBody =>
-      'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; dữ liệu trên máy chủ không đổi. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.';
+      'Bản sao dữ liệu đơn vị và khoá thiết bị trên máy này bị xoá, kể cả thao tác và tệp chưa gửi hoặc bị từ chối; văn bản trên máy chủ không đổi. Trạng thái hệ thống đã cho lãnh đạo xem được xoá theo, không có mạng thì hết hạn sau 7 ngày. Muốn dùng lại cần mã kích hoạt mới. Báo quản trị đơn vị thu hồi thiết bị.';
 
   @override
   String get unitLeaveUnsentUnknown =>
@@ -3247,5 +3247,150 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String mineMonitorOthers(int count) {
     return 'Ngoài phần của tôi, $count hệ thống khác bạn đã bật giám sát từ trước cũng sẽ được kiểm lại.';
+  }
+
+  @override
+  String get mineHelpShared =>
+      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.';
+
+  @override
+  String mineLastCheckedShared(String time) {
+    return 'Kiểm gần nhất lúc $time.';
+  }
+
+  @override
+  String get monitorSettingHelpShared =>
+      'Định kỳ gửi yêu cầu HEAD (chỉ hỏi máy chủ còn trả lời không - không đọc nội dung, không gửi thông tin đăng nhập hay định danh) tới các hệ thống bạn bật giám sát, rồi báo bằng thông báo của máy khi sập, chậm hoặc chứng thư sắp hết hạn. Kết quả lưu trên máy này; trạng thái của các hệ thống của tôi có trên máy chủ đơn vị để lãnh đạo phụ trách xem. Mặc định tắt.';
+
+  @override
+  String get dashHealthHintShared =>
+      'Kết quả kiểm tra truy cập 7 ngày gần nhất, lưu trên máy này. Lãnh đạo phụ trách xem được trạng thái mới nhất các hệ thống của tôi.';
+
+  @override
+  String get aboutPrivacyUnit =>
+      'Ở chế độ Đơn vị, văn bản và việc được giao nằm trên máy chủ của đơn vị. Dữ liệu Trên máy chỉ nằm trên thiết bị của bạn và được mã hoá, trừ trạng thái hệ thống nếu bạn bật cho lãnh đạo xem. App không lưu mật khẩu của các hệ thống; bạn đăng nhập trực tiếp trên trình duyệt như bình thường.';
+
+  @override
+  String get shareTitle => 'Cho lãnh đạo phụ trách xem trạng thái hệ thống của tôi';
+
+  @override
+  String get shareHelp => 'Chỉ trạng thái và giờ kiểm, tắt được bất cứ lúc nào. Mặc định tắt.';
+
+  @override
+  String get shareNothing => 'Chưa có gì để gửi: cần đánh dấu Hệ thống của tôi và bật giám sát các hệ thống đó.';
+
+  @override
+  String get sharePendingClear =>
+      'Đã tắt. Đang chờ kết nối để xoá phần đã gửi; nếu không kết nối lại, máy chủ tự xoá sau 7 ngày.';
+
+  @override
+  String get shareUnsupported => 'Máy chủ của đơn vị chưa hỗ trợ nên chưa gửi gì.';
+
+  @override
+  String get shareLabel => 'Lãnh đạo phụ trách xem được';
+
+  @override
+  String get shareConfirmTitle => 'Cho lãnh đạo xem trạng thái hệ thống của tôi';
+
+  @override
+  String get shareWhoTitle => 'Ai xem được';
+
+  @override
+  String get shareWho =>
+      'Lãnh đạo phụ trách bộ phận của bạn và lãnh đạo phụ trách toàn đơn vị. Đồng nghiệp, trưởng bộ phận và quản trị không xem được.';
+
+  @override
+  String get shareWhatTitle => 'Gửi gì';
+
+  @override
+  String get shareWhat =>
+      'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: đó là hệ thống nào, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.';
+
+  @override
+  String get shareNotTitle => 'Không gửi';
+
+  @override
+  String get shareNot =>
+      'Liên kết, hệ thống bạn tự thêm, hệ thống của gói cấu hình, thời gian phản hồi, lịch sử kiểm và việc bạn mở hệ thống nào.';
+
+  @override
+  String get shareStopTitle => 'Dừng lúc nào cũng được';
+
+  @override
+  String get shareStop =>
+      'Tắt công tắc này thì phần đã gửi từ máy này bị xoá trên máy chủ. Máy chủ chỉ giữ bản mới nhất và tự xoá sau 7 ngày không cập nhật; bản khôi phục của nhà cung cấp máy chủ còn giữ tối đa 30 ngày.';
+
+  @override
+  String get shareConfirm => 'Đồng ý cho xem';
+
+  @override
+  String get uwSystemsTitle => 'Trạng thái hệ thống';
+
+  @override
+  String get uwSystemsEntryHelp => 'Hệ thống nào đang chậm, lỗi trong phạm vi phụ trách';
+
+  @override
+  String get uwSystemsReload => 'Tải lại';
+
+  @override
+  String get uwSystemsNoAccess => 'Chỉ lãnh đạo xem được trang này';
+
+  @override
+  String get uwSystemsFailed => 'Chưa lấy được trạng thái hệ thống';
+
+  @override
+  String get uwSystemsNote =>
+      'Đây là tình trạng của hệ thống nhìn từ máy người dùng, không phải đánh giá công việc của người đó. Lấy từ máy chủ đơn vị, không lưu trên máy này. Giờ kiểm được làm tròn xuống giờ.';
+
+  @override
+  String get uwSystemsBySystem => 'Theo hệ thống';
+
+  @override
+  String get uwSystemsByPerson => 'Theo từng người';
+
+  @override
+  String get uwSystemsNone => 'Chưa có dữ liệu.';
+
+  @override
+  String get uwSystemsNobody => 'Không có ai trong phạm vi phụ trách.';
+
+  @override
+  String get uwSystemsNoData => 'Chưa có dữ liệu';
+
+  @override
+  String get uwSystemsUnknown => 'Hệ thống không còn trong danh bạ';
+
+  @override
+  String get uwSystemsUp => 'Hoạt động';
+
+  @override
+  String get uwSystemsSlow => 'Chậm';
+
+  @override
+  String get uwSystemsDown => 'Không truy cập được';
+
+  @override
+  String get uwSystemsStale => 'Chưa có kết quả mới trong 24 giờ qua';
+
+  @override
+  String uwSystemsStaleCount(int count) {
+    return '$count chưa có kết quả mới';
+  }
+
+  @override
+  String get shareRoleNone => 'Vai trò hiện tại không gửi trạng thái nên máy chủ không giữ gì.';
+
+  @override
+  String get dashLocalOnlyShared =>
+      'Số liệu đọc từ dữ liệu trên máy này. Chỉ trạng thái hệ thống của tôi được gửi để lãnh đạo phụ trách xem.';
+
+  @override
+  String uwSystemsSeenAt(String state, String time) {
+    return '$state, kiểm khoảng $time';
+  }
+
+  @override
+  String uwSystemsList(String state, String names) {
+    return '$state: $names';
   }
 }

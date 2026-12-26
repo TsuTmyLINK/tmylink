@@ -8,6 +8,7 @@ const duLieu = [
   ['Tài khoản', 'Họ tên, chức vụ, bộ phận, vai trò', 'Mọi người trong đơn vị; người vận hành của TsuMIND', 'Tới khi quản trị đơn vị xoá tài khoản. Khi xoá, họ tên và chức vụ được bỏ ngay; mã số ngẫu nhiên giữ lại vì văn bản và nhật ký trỏ tới.'],
   ['Thiết bị', 'Tên máy, Windows hay Android, khoá công khai, nơi giữ khoá, lần đăng nhập cuối', 'Quản trị đơn vị; người vận hành của TsuMIND', '90 ngày sau khi máy bị thu hồi. Mã số máy giữ lại để máy thất lạc nối mạng lại vẫn bị yêu cầu xoá dữ liệu.'],
   ['Văn bản và việc được giao', 'Thông tin sổ văn bản, ý kiến chỉ đạo, hạn, tiến độ, lịch sử sửa, đôn đốc và lúc đã xem', 'Người có quyền với văn bản đó; người chỉ được chia sẻ thì không xem được lịch sử sửa', 'Tới khi đơn vị xoá. Văn bản bị xoá nằm trong thùng rác 30 ngày rồi xoá hẳn.'],
+  ['Trạng thái hệ thống (TẮT mặc định, chỉ gửi khi bạn bật)', 'Hệ thống nào trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát, trạng thái hoạt động, chậm hay không truy cập được, giờ kiểm làm tròn xuống giờ. Không gồm liên kết, hệ thống bạn tự thêm hay của gói cấu hình, thời gian phản hồi, lịch sử kiểm', 'Bạn; lãnh đạo phụ trách bộ phận của bạn; lãnh đạo phụ trách toàn đơn vị. Đây là tình trạng của hệ thống, không phải đánh giá công việc của bạn', 'Chỉ bản mới nhất. Xoá khi bạn tắt, bỏ chọn, máy bị thu hồi hoặc tài khoản bị khoá (máy đang mất mạng thì khi có lại); 7 ngày không cập nhật thì không ai xem được nữa và máy chủ xoá trong ngày. Không vào bản sao lưu và bản xuất.'],
   ['Tệp đính kèm', 'Nội dung tệp, tên tệp, người tải lên', 'Người xem được văn bản chứa tệp', 'Tệp bị xoá biến khỏi văn bản ngay; bản mã hoá trên máy chủ xoá sau 30 ngày. Tên tệp còn trong lịch sử sửa tới khi văn bản bị xoá hẳn.'],
   ['Nhật ký', 'Ai làm gì, lúc nào, trên máy nào', 'Quản trị đơn vị; người vận hành của TsuMIND', '12 tháng'],
   ['Người vào trang quản trị', 'Email, tên và thao tác trên trang quản trị; không áp dụng cho người chỉ dùng app', 'Người vận hành của TsuMIND và người có tài khoản trang quản trị', 'Suốt thời gian vận hành, để truy vết'],
@@ -41,7 +42,7 @@ const duLieu = [
         <li>Máy chủ, cơ sở dữ liệu và kho tệp thuê của Cloudflare, Inc., đặt <b>ngoài Việt Nam</b>. Đơn vị được biết và quyết định việc này trước khi dùng dữ liệu thật.</li>
         <li>Đường truyền được mã hoá. Tệp đính kèm được mã hoá thêm một lớp bằng khoá riêng của từng đơn vị. Bản sao lưu được mã hoá, khoá mở không nằm trên máy chủ.</li>
         <li>Mỗi máy đăng nhập bằng khoá riêng của máy, không có mật khẩu để lộ. Dữ liệu trên máy của bạn nằm trong cơ sở dữ liệu mã hoá.</li>
-        <li>Đây không phải mã hoá đầu cuối: người vận hành của TsuMIND thấy danh sách tài khoản, thiết bị và nhật ký trên trang quản trị. Trang đó không hiện nội dung văn bản và tệp, nhưng họ có khả năng kỹ thuật để mở, và chỉ mở khi đơn vị yêu cầu hỗ trợ hoặc khi xử lý sự cố.</li>
+        <li>Đây không phải mã hoá đầu cuối: người vận hành của TsuMIND thấy danh sách tài khoản, thiết bị và nhật ký trên trang quản trị. Trang đó không hiện nội dung văn bản, tệp và trạng thái hệ thống, nhưng họ có khả năng kỹ thuật để mở, và chỉ mở khi đơn vị yêu cầu hỗ trợ hoặc khi xử lý sự cố.</li>
       </ul>
 
       <h2 id="quyen">Quyền của bạn</h2>

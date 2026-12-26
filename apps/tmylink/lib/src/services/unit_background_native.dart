@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../bridge/generated/api/directory.dart' show DirectoryHandle, storeExists;
 import '../bridge/generated/frb_generated.dart';
+import '../data/directory_repository.dart';
 import '../features/unit_work/unit_background_run.dart';
+import '../features/unit_work/unit_work_controller.dart';
+import '../features/unit_work/unit_work_model.dart';
 import 'app_lock.dart';
 import 'attachment_files.dart';
 import 'device_key.dart';
@@ -14,6 +19,7 @@ import 'key_storage.dart';
 import 'monitor_background_native.dart' show dbPath, monitorCallbackDispatcher;
 import 'reminder_notifier_native.dart';
 import 'settings_store.dart';
+import 'system_share.dart';
 import 'unit_background.dart';
 import 'unit_mode.dart';
 import 'unit_repository.dart';
@@ -93,13 +99,15 @@ Future<void> _runUnitTask() async {
     cachePath: cachePath,
     open: RustUnitEngine.openBackground,
   );
+  final settings = SettingsStore(await SharedPreferences.getInstance());
   final result = await runUnitBackground(
     repo: repo,
     notifier: LocalReminderNotifier(),
-    settings: SettingsStore(await SharedPreferences.getInstance()),
+    settings: settings,
     localizations: lookupAppLocalizations(SettingsStore.appLocale),
     now: DateTime.now,
     stopRequested: () => _stopRequested,
+    share: (c) => _shareSystems(repo, settings, storage, c),
   );
   switch (result) {
     case UnitBackgroundResult.inactive || UnitBackgroundResult.revoked:
@@ -112,6 +120,38 @@ Future<void> _runUnitTask() async {
       await Future<void>.delayed(const Duration(seconds: 20));
     case UnitBackgroundResult.synced || UnitBackgroundResult.offline:
       break;
+  }
+}
+
+/// Gửi (hoặc xoá) trạng thái hệ thống theo lựa chọn đã lưu. Chưa từng bật thì không mở kho trên máy.
+Future<void> _shareSystems(
+  UnitRepository repo,
+  SettingsStore settings,
+  KeyStorage storage,
+  UnitWorkController c,
+) async {
+  if (settings.systemShareConsent == null && settings.systemShareLedger == null) return;
+  final path = await dbPath();
+  if (!storeExists(path: path)) return;
+  final key = await storage.read(SecretKeys.dbKey);
+  if (key == null) return;
+  final h = await DirectoryHandle.open(path: path, dbKey: base64Decode(key), create: false);
+  final role = c.snapshot?.role;
+  final share = SystemShare(
+    repo: repo,
+    directory: RustDirectoryRepository(h),
+    settings: settings,
+    account: c.profile.account,
+    device: c.profile.device,
+    canShare: () => UnitPermissions.canShareSystems(role),
+    canView: () => false,
+    now: DateTime.now,
+  );
+  try {
+    await share.sync();
+  } finally {
+    share.close();
+    h.dispose();
   }
 }
 
