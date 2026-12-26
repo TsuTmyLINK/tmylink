@@ -3267,6 +3267,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết quả kiểm tra truy cập 7 ngày gần nhất, lưu trên máy này. Lãnh đạo phụ trách xem được trạng thái mới nhất các hệ thống của tôi.';
 
   @override
+  String get aboutPrivacyUnit =>
+      'Ở chế độ Đơn vị, văn bản và việc được giao nằm trên máy chủ của đơn vị. Dữ liệu Trên máy chỉ nằm trên thiết bị của bạn và được mã hoá, trừ trạng thái hệ thống nếu bạn bật cho lãnh đạo xem. App không lưu mật khẩu của các hệ thống; bạn đăng nhập trực tiếp trên trình duyệt như bình thường.';
+
+  @override
   String get shareTitle => 'Cho lãnh đạo phụ trách xem trạng thái hệ thống của tôi';
 
   @override
@@ -3300,7 +3304,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shareWhat =>
-      'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: tên hệ thống, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.';
+      'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: đó là hệ thống nào, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.';
 
   @override
   String get shareNotTitle => 'Không gửi';

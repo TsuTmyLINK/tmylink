@@ -671,7 +671,7 @@ async fn trang_thai_he_thong_goi_gui() {
     let ds = t.dk.trang_thai_he_thong().await.unwrap().unwrap();
     assert_eq!((ds.len(), ds[0].tai_khoan.as_str()), (2, nguoi.as_str()));
     assert_eq!(ds[0].muc[0].trang_thai, TrangThaiHt::Loi);
-    assert!(ds[1].muc.is_empty());
+    assert_eq!(ds[1].muc, []);
     assert_eq!(
         t.dk.trang_thai_he_thong().await.unwrap_err().ma(),
         "thong_diep_sai"

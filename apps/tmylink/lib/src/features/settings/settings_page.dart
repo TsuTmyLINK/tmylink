@@ -837,10 +837,8 @@ class _About extends StatelessWidget {
           Text(l.aboutVersion(coreVersion), style: TextStyle(color: p.textSecondary)),
           const SizedBox(height: TsSpace.s2),
           SystemShareBuilder(
-            builder: (_, share) => Text(
-              share == null ? l.aboutPrivacy : l.aboutPrivacyUnit,
-              style: TextStyle(color: p.textSecondary),
-            ),
+            builder: (_, share) =>
+                Text(share == null ? l.aboutPrivacy : l.aboutPrivacyUnit, style: TextStyle(color: p.textSecondary)),
           ),
         ],
       ),

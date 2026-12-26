@@ -5596,6 +5596,12 @@ abstract class AppLocalizations {
   /// **'Kết quả kiểm tra truy cập 7 ngày gần nhất, lưu trên máy này. Lãnh đạo phụ trách xem được trạng thái mới nhất các hệ thống của tôi.'**
   String get dashHealthHintShared;
 
+  /// No description provided for @aboutPrivacyUnit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở chế độ Đơn vị, văn bản và việc được giao nằm trên máy chủ của đơn vị. Dữ liệu Trên máy chỉ nằm trên thiết bị của bạn và được mã hoá, trừ trạng thái hệ thống nếu bạn bật cho lãnh đạo xem. App không lưu mật khẩu của các hệ thống; bạn đăng nhập trực tiếp trên trình duyệt như bình thường.'**
+  String get aboutPrivacyUnit;
+
   /// No description provided for @shareTitle.
   ///
   /// In vi, this message translates to:
@@ -5659,7 +5665,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareWhat.
   ///
   /// In vi, this message translates to:
-  /// **'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: tên hệ thống, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.'**
+  /// **'Với mỗi hệ thống trong danh bạ chung mà bạn đánh dấu là của tôi và đang giám sát: đó là hệ thống nào, trạng thái (hoạt động, chậm, không truy cập được) và giờ kiểm làm tròn xuống giờ. Hệ thống bạn đánh dấu thêm sau này cũng được gửi.'**
   String get shareWhat;
 
   /// No description provided for @shareNotTitle.

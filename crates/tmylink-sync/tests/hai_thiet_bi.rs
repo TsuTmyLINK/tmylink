@@ -1139,3 +1139,68 @@ async fn thung_rac_giua_hai_may() {
         t.dung().await;
     }
 }
+
+/// Trạng thái hệ thống cho lãnh đạo (CN5B, ADR-0029) với máy chủ thật: cấp dưới gửi, lãnh đạo thấy đúng, cấp dưới khác không thấy, gửi rỗng thì mất;
+/// lãnh đạo không gửi được.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn trang_thai_he_thong_giua_hai_may() {
+    use tmylink_sync::thong_diep::{MucHt, TrangThaiHt};
+    let Some(mc) = MayChu::tu_moi_truong() else {
+        eprintln!("BỎ QUA: chưa đặt TMYLINK_API_GOC (xem đầu tệp)");
+        return;
+    };
+    let (dv, bp) = (uuid_moi(), uuid_moi());
+    let (ld, c1, c2) = (uuid_moi(), uuid_moi(), uuid_moi());
+    mc.thu(
+        "/thu/don-vi",
+        json!({"v": 1, "don_vi": {"id": dv, "ten": "THỬ trạng thái hệ thống"},
+               "bo_phan": [{"id": bp, "ten": "Địa chính"}],
+               "tai_khoan": [{"id": ld, "ho_ten": "Chủ tịch Giả", "vai_tro": "lanh_dao"},
+                             {"id": c1, "ho_ten": "Công chức Giả", "vai_tro": "cong_chuc", "bo_phan": bp},
+                             {"id": c2, "ho_ten": "Công chức Hai", "vai_tro": "cong_chuc", "bo_phan": bp}]}),
+    )
+    .await;
+    let ch = mc.ch.clone();
+    let mut may = Vec::new();
+    for (ten, tk) in [("lãnh đạo", &ld), ("công chức 1", &c1), ("công chức 2", &c2)] {
+        let (d, bd, ky) = kich_hoat_tb(&mc, &dv, tk).await;
+        let mut t = chay(ten, MangThat::moi(&ch).unwrap(), ky, &ch, bd, d);
+        t.cho_truc_tuyen().await;
+        may.push(t);
+    }
+    let bay = i64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis(),
+    )
+    .unwrap();
+    let muc = [MucHt {
+        he_thong: "11111111-2222-8333-8444-555555555555".into(),
+        trang_thai: TrangThaiHt::Loi,
+        kiem_luc: bay,
+    }];
+    let e = may[0].dk.bao_trang_thai_he_thong(&muc).await.unwrap_err();
+    assert!(
+        matches!(e, tmylink_sync::Loi::MayChu { trang_thai: 403, .. }),
+        "{e:?}"
+    );
+    may[1].dk.bao_trang_thai_he_thong(&muc).await.unwrap();
+    let thay = may[0].dk.trang_thai_he_thong().await.unwrap().unwrap();
+    let cua = |tk: &str| thay.iter().find(|n| n.tai_khoan == tk).unwrap().muc.clone();
+    assert_eq!(
+        cua(&c1),
+        [MucHt {
+            kiem_luc: bay - bay % 3_600_000,
+            ..muc[0].clone()
+        }]
+    );
+    assert_eq!(cua(&c2), [], "chưa chia sẻ vẫn có mặt, rỗng");
+    assert_eq!(may[2].dk.trang_thai_he_thong().await.unwrap().unwrap(), []);
+    may[1].dk.bao_trang_thai_he_thong(&[]).await.unwrap();
+    let sau = may[0].dk.trang_thai_he_thong().await.unwrap().unwrap();
+    assert!(sau.iter().all(|n| n.muc.is_empty()));
+    for t in may {
+        t.dung().await;
+    }
+}
