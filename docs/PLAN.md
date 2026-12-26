@@ -1316,7 +1316,7 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 
 ### Phase CN6 - Nghiệm thu máy chủ chính thức và phát hành
 
-- [ ] 👤 Đo lại đăng nhập sau 15 phút: hai lần đo 27/12 chưa khớp nhau (ADR-0020 mục 2.6)
+- [x] 👤 Đo đăng nhập lại sau 15 phút: trình duyệt đòi xác minh ở cả hai lần đo 27/12 (ADR-0020 mục 2.6)
 - [x] Nghiệm thu production 27/12/2026, cả bước `truoc` và `sau` đạt: tạo đơn vị giả và ba tài khoản, chạy `nghiem-thu-chinh-thuc.mjs` (`API-HA-TANG.md` mục 3a), sáng hôm sau khôi phục có chuyển rồi chạy bước `sau`
 - [ ] Đánh dấu các dòng còn lại cuối `docs/phap-ly/MAU-THOA-THUAN-XU-LY-DU-LIEU.md`
 - [ ] Trước khi phát hành app có chế độ Đơn vị: `/privacy`, điều khoản mục 6, An toàn dữ liệu trên Play (tờ khai xong 27/12, LO-0081), `docs/certification/microsoft-store.md`, `/tai-ve/`, trang chủ, phiếu `WEB`
@@ -1330,7 +1330,7 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 
 Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
 
-- [ ] 1. Bảo mật trang quản trị: đo lại 15 phút (CN6), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
+- [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
 - [ ] 2. Danh bạ chính thức: 👤 sinh cặp khoá ký (QT7), phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
 - [ ] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử), rồi gỡ TsuLink (TT7 mốc B)

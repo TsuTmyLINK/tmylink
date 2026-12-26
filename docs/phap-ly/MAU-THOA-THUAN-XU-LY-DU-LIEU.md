@@ -75,5 +75,6 @@ Mẫu trên hứa vài việc hệ thống **chưa làm được** ở ngày so�
 - [x] Kho cũ sau khi khôi phục tự xoá sạch sau 30 ngày (mất hẳn khỏi hạ tầng sau tối đa khoảng 60 ngày)
 - [x] Máy chủ production đã nghiệm thu bằng đơn vị giả: tạo đơn vị, tệp đính kèm, sao lưu rồi khôi phục (27/12/2026, `logs/STATE.md`)
 - [x] Deploy máy chủ production phải có người duyệt trên GitHub (`API-HA-TANG.md` mục 2a)
-- [ ] Đã đo: vào đường nhạy của trang quản trị sau 15 phút thì phải đăng nhập lại thật (ADR-0020 mục 2.6); xác nhận 2 bước bật ở mọi hộp thư quản trị
+- [x] Đã đo: vào đường nhạy của trang quản trị sau 15 phút thì phải đăng nhập lại thật (27/12/2026, ADR-0020 mục 2.6)
+- [ ] 👤 Xác nhận 2 bước bật ở mọi hộp thư quản trị
 - [x] Chủ dự án chọn cách vận hành A (`CAN-CU-DON-VI.md` mục 3)
