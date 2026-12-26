@@ -26,6 +26,8 @@
   (27/12): bước `truoc` và `sau`, tệp 30 MiB gửi 5,5 giây, khôi phục từ bản sao lưu 02:30 có chuyển, dữ liệu và tệp đúng từng byte. "Đơn vị thử nghiệm" còn trên production để thử app; xong thì ngừng theo
   `API-HA-TANG.md` mục 5a. Đăng nhập lại sau 15 phút ĐẠT trên trình duyệt (ADR-0020 mục 2.6). Bẫy: Google chặn đăng nhập trong trình duyệt do script mở; dùng `cloudflared access login`, bị
   `can-xac-thuc-lai` thì đăng xuất Access trước. **Chủ dự án chốt 27/12: mọi Phase xong mới phát hành, một lần** ⇒ làm theo thứ tự PLAN Phase PH1.
+  Danh bạ production (27/12): đã sinh cặp khoá, tạo kho R2, gắn `danhba-tmylink.tsumind.com`; chờ 👤 duyệt lượt deploy Admin rồi phát bản đầu tiên. Trước đó khoá dự phòng `MUST` có bản ngoài máy.
+  👤 chờ: OneDrive bị chính sách Windows `DisableFileSyncNGSC` tắt (chủ dự án chưa trả lời có gỡ không); Firebase (O7).
 - **27/12 - CN5B LÃNH ĐẠO XEM TRẠNG THÁI HỆ THỐNG** (ADR-0029; máy chủ #224 đã gộp, app #225): công tắc riêng tắt mặc định, đồng ý theo (tài khoản, máy); lãnh đạo xem theo hệ thống rồi từng người.
   Rà độc lập (opus) hai lượt, bắt được và đã sửa: Tổng quan ghi "không gửi đi đâu" khi đang chia sẻ; chạm trần 48 lần/ngày thì bỏ chọn không còn tác dụng trên máy chủ; Android đang mở app không gửi
   kết quả kiểm nền. Hai lần gửi cách nhau ít nhất 30 phút; có mục bỏ chọn thì xoá ngay. Chưa kiểm: điện thoại thật, máy chủ thật trả 429. Production đã lên 27/12 (API #128, Admin #163, chủ dự án duyệt);

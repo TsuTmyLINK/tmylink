@@ -782,7 +782,7 @@ Chủ dự án mở lại 21/12/2026: đăng nhập không để xem danh bạ (
 
 - [x] Rà độc lập opus toàn luồng (web quản trị → bản phát → app), sửa hết phát hiện mức cao: 25/12/2026 ở `3bb679f`, 0 cao, 5 vừa, 5 thấp; đã sửa hết phần sửa
   được bằng mã, phần còn lại ghi rõ ở THREAT_MODEL T42-T44, T47, T50 (PR #198, `bba03cb`, rà opus 2 lượt)
-- [ ] 👤 Trước bản danh bạ production đầu tiên: sinh CẶP khoá ký (đang dùng + dự phòng ngoại tuyến, runbook `KHOA-KY-DANH-BA.md` mục 3). Người duyệt
+- [x] Trước bản danh bạ production đầu tiên: sinh CẶP khoá ký (27/12/2026, chủ dự án ủy quyền agent chạy; runbook `KHOA-KY-DANH-BA.md` mục 3). Còn: bản ngoài máy của khoá dự phòng. Người duyệt
   cho lượt deploy đã có từ 26/12/2026 (Environment `production-may-chu`)
 - [ ] Cập nhật Quyền riêng tư, Điều khoản, trang Bảo mật, hướng dẫn sử dụng (kể cả hướng dẫn cho quản trị viên), An toàn dữ liệu kênh `play`
 - [ ] Nếu đã có người phát hành thứ hai: bật cờ hai người trước bản danh bạ production đầu tiên; chưa có thì ghi rủi ro một người (T38) vào biên bản ra mắt
@@ -1331,7 +1331,7 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
-- [ ] 2. Danh bạ chính thức: 👤 sinh cặp khoá ký (QT7), phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
+- [ ] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), 👤 duyệt deploy, phát bản đầu tiên, bộ cài mang sẵn một bản (QT4)
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
 - [ ] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử), rồi gỡ TsuLink (TT7 mốc B)
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); 👤 O5 duyệt câu chữ

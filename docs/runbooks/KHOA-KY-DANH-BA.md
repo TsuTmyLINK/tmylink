@@ -7,12 +7,12 @@
 
 | Thành phần | Staging (thử) | Production |
 |---|---|---|
-| Worker ký (không route, không workers.dev) | `tsutmylink-danhba-ky-thu` | `tsutmylink-danhba-ky` (CHƯA deploy) |
+| Worker ký (không route, không workers.dev) | `tsutmylink-danhba-ky-thu` | `tsutmylink-danhba-ky` |
 | D1 (chung với Worker quản trị cùng môi trường) | `tsutmylink-quantri-thu` | `tsutmylink-quantri` |
-| Bucket R2 (binding `KHO`, `r2.dev` TẮT) | `tsutmylink-danhba-thu` | `tsutmylink-danhba` (CHƯA tạo) |
+| Bucket R2 (binding `KHO`, `r2.dev` TẮT) | `tsutmylink-danhba-thu` | `tsutmylink-danhba` |
 | Tên miền công khai, chỉ đọc | `danhba-tmylink-thu.tsumind.com` | `danhba-tmylink.tsumind.com` |
-| Khoá ký | khoá THỬ do agent sinh 17/12/2026 | chủ dự án tự sinh (mục 3) |
-| Binding `KY` ở Worker quản trị | có | CHƯA (thêm cùng PR bật production) |
+| Khoá ký | khoá THỬ do agent sinh 17/12/2026 | cặp khoá sinh 27/12/2026 (mục 3) |
+| Binding `KY` ở Worker quản trị | có | có |
 
 Tệp trên R2: `v1/danhba.bin` (bản đang phục vụ, `Cache-Control: public, max-age=60, must-revalidate`) và `v1/lich-su/<số>.bin` (mọi bản, ghi
 một lần, `public, max-age=31536000, immutable`).
@@ -56,6 +56,9 @@ node "$T/sinh-khoa.mjs" "$T/khoa-cong-khai.txt" | npx wrangler secret put KHOA_K
 cat "$T/khoa-cong-khai.txt"; rm -r "$T"
 ```
 
+- **Production đã sinh 27/12/2026**, agent chạy `admin/scripts/sinh-khoa-production.mjs` theo ủy quyền rõ của chủ dự án trong phiên. Script sinh cả cặp, chỉ in khoá công khai, từ chối khi đã có khoá.
+  Đang dùng: `0clSS_PhBSpZs9yaYT0k5_SMJoUCf4lHeCRGiwj8NTQ`. Dự phòng: `OIXI0Upyqqb2Kwkjy6MXfiv2-APgxtaStPquxLl34q8`. Khoá riêng dự phòng: `~/sao-luu/tsutmylink/danhba-khoa-du-phong-20261227.age` trên máy
+  `dell`, mã hoá tới khoá sao lưu của máy đó. `MUST` có một bản ngoài máy trước khi phát bản production đầu tiên.
 - Ghi khoá công khai vào `vars.KHOA_CONG_KHAI` của `ky/wrangler.jsonc` (cổng chỉ cho phép đúng biến này trong `vars`; khoá riêng KHÔNG bao giờ nằm
   trong tệp) và GHIM vào app (QT4) TRƯỚC khi phát bản production đầu tiên.
 - Khoá thử staging (17/12/2026): khoá công khai `NY3TPfGTGQewu8KlR5X4DSbYHPlfUGgzuBPrWqLxr_I`. Khoá này không được xuất hiện trong app phát hành.

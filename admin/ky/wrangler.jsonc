@@ -1,6 +1,6 @@
 // Worker ký Danh bạ `tsutmylink-danhba-ky` (ADR-0019 mục 2.4). KHÔNG route, KHÔNG workers.dev, KHÔNG preview: chỉ đạt được qua
 // service binding `KY` của Worker quản trị. Khoá ký là secret `KHOA_KY` (wrangler secret put, qua stdin), không nằm trong tệp này.
-// Production chưa có binding: khoá production do chủ dự án tự tạo (runbook KHOA-KY-DANH-BA.md), thêm ở PR sau.
+// Cặp khoá production sinh 27/12/2026 (runbook KHOA-KY-DANH-BA.md mục 3): KHOA_CONG_KHAI = "<đang dùng>,<dự phòng>".
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "tsutmylink-danhba-ky",
@@ -10,6 +10,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": false } },
+  "d1_databases": [{ "binding": "DB", "database_name": "tsutmylink-quantri", "database_id": "ad7ed737-71e9-44dd-95ef-fa95e9f529be" }],
+  "r2_buckets": [{ "binding": "KHO", "bucket_name": "tsutmylink-danhba" }],
+  "vars": { "KHOA_CONG_KHAI": "0clSS_PhBSpZs9yaYT0k5_SMJoUCf4lHeCRGiwj8NTQ,OIXI0Upyqqb2Kwkjy6MXfiv2-APgxtaStPquxLl34q8" },
   "env": {
     // Staging (PR3c): D1 CHUNG với Worker quản trị staging (đọc yêu cầu, ghi bản phát), bucket R2 thử gắn danhba-tmylink-thu.tsumind.com (r2.dev tắt).
     // KHOA_CONG_KHAI là khoá công khai THỬ (không phải bí mật); khoá riêng tương ứng chỉ nằm ở secret KHOA_KY của Worker này.
