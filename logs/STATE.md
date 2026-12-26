@@ -27,7 +27,7 @@
   Chủ dự án duyệt CN3, CN4, CN5 và quyết cho lãnh đạo xem trạng thái (26/12). Rà độc lập (opus) bắt được và đã sửa: câu báo lỗi bị hàng nút che (#221), xoay điện thoại mất tệp vừa chọn (#222), giám sát
   sang tên miền chưa xác nhận khi danh bạ đổi lúc hộp đồng ý đang mở (#223). Dọn build: CHƯA (công cụ giữ tệp vừa ghi trong 120 phút), phiên kế chạy ở các worktree `cn3`, `cn4`, `cn5` rồi gỡ worktree.
   Chưa kiểm: điện thoại thật, hai máy thật ghép TsuLink. Lệnh `chia_se` có quyền ở máy chủ nhưng app chưa có màn (không phải lỗi quyền). **Kế: CN5B** (Opus, ADR-0029), rồi CN6.
-- **26/12 - CN4 GIAO DIỆN APP** (PR #222, nháp, CI xanh kể cả cài thật trên Windows): hộp Đôn đốc hết co về 0 khi mở bàn phím (`AppDialog`), thanh thao tác một hàng trên ngăn hẹp, đầu trang cuộn theo danh sách
+- **26/12 - CN4 GIAO DIỆN APP** (#222 đã gộp): hộp Đôn đốc hết co về 0 khi mở bàn phím (`AppDialog`), thanh thao tác một hàng trên ngăn hẹp, đầu trang cuộn theo danh sách
   trên màn nhỏ (`HeaderList`), chiều cao theo cỡ chữ; ma trận tự động khổ màn × cỡ chữ. Đã duyệt.
   Chưa kiểm: điện thoại thật, trang ghép thiết bị, hộp sao lưu. Bẫy: hộp thoại mới dùng `AppDialog`, không `AlertDialog`; danh sách trong `HeaderList` không tự đặt `controller`.
   Dọn build: worktree CN2 đã gộp. **Kế: CN5** (Opus; rẽ nhánh từ `cn4/giao-dien-app` nếu #222 chưa gộp; bắt đầu từ rà quyền theo `docs/api/quyen.json`, rồi ADR "Hệ thống của tôi").
