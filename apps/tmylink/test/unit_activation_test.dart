@@ -309,26 +309,37 @@ void main() {
     });
   });
 
-  test('chế độ Đơn vị chỉ bật ở bản dựng TMY_UNIT=staging', () {
+  test('máy chủ của chế độ Đơn vị chọn theo cờ dựng TMY_UNIT, thiếu cờ hoặc giá trị lạ thì tắt', () {
+    expect(unitBuildEnv('production'), UnitEnv.production);
     expect(unitBuildEnv('staging'), UnitEnv.staging);
     expect(unitBuildEnv(''), isNull);
-    expect(unitBuildEnv('production'), isNull);
-    // Bản dựng test/phát hành không truyền cờ.
+    expect(unitBuildEnv('Production'), isNull);
+    // Bản dựng test không truyền cờ.
     expect(unitBuildEnv(), isNull);
   });
 
   // ADR-0044 mục 3 bộ quy ước (phiếu XD-0088.tsutmylink): bản dựng phát hành MUST NOT gọi máy chủ thử.
-  // Máy chủ thử chỉ tới được qua `UnitEnv.staging`, chỉ sinh ở `unitBuildEnv` khi có `TMY_UNIT=staging`;
-  // các kịch bản dựng phát hành không bao giờ truyền cờ này.
-  test('bản dựng phát hành không bật chế độ Đơn vị, không tới máy chủ thử', () {
-    final kichBan = [
-      '../../.github/workflows/release.yml',
-      '../../.github/workflows/flutter.yml',
-      '../../packaging/windows/build.ps1',
-    ];
-    for (final p in kichBan) {
-      final s = File(p).readAsStringSync();
-      expect(s, isNot(contains('TMY_UNIT')), reason: p);
+  // Máy chủ thử chỉ tới được qua `UnitEnv.staging`, chỉ sinh ở `unitBuildEnv` khi có `TMY_UNIT=staging`; mọi lệnh dựng phát hành
+  // phải truyền đúng một cờ, giá trị `production` (thiếu cờ ⇒ bản phát hành mất chế độ Đơn vị mà không báo lỗi).
+  test('mọi lệnh dựng phát hành trỏ máy chủ chính thức, không tới máy chủ thử', () {
+    const soLenh = {
+      '../../.github/workflows/release.yml': 4,
+      '../../.github/workflows/flutter.yml': 3,
+      '../../packaging/windows/build.ps1': 0,
+    };
+    for (final MapEntry(key: p, value: so) in soLenh.entries) {
+      // Bỏ dòng chú thích, nối dòng lệnh ngắt bằng `\` (bash) hoặc dấu huyền (PowerShell).
+      final s = File(p)
+          .readAsLinesSync()
+          .where((d) => !d.trimLeft().startsWith('#'))
+          .join('\n')
+          .replaceAll(RegExp(r'[\\`]\n\s*'), ' ');
+      final lenh = s.split('\n').where(RegExp(r'^\s*(run: )?flutter build ').hasMatch).toList();
+      expect(lenh, hasLength(so), reason: p);
+      for (final d in lenh) {
+        expect(RegExp(r'TMY_UNIT=(\S+)').allMatches(d).map((m) => m[1]), ['production'], reason: '$p: $d');
+      }
+      expect('TMY_UNIT'.allMatches(s), hasLength(so), reason: '$p: cờ ngoài lệnh dựng');
       expect(s, isNot(contains('dart-define-from-file')), reason: p);
     }
     final sinh = '${Platform.pathSeparator}generated${Platform.pathSeparator}';

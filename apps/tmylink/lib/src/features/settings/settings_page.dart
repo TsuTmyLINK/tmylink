@@ -846,7 +846,7 @@ class _About extends StatelessWidget {
   }
 }
 
-/// Lối vào chế độ Đơn vị (chỉ bản dựng `TMY_UNIT=staging`, TT4).
+/// Lối vào chế độ Đơn vị (chỉ bản dựng có `TMY_UNIT`, TT4).
 class _UnitModeEntry extends StatefulWidget {
   const _UnitModeEntry({required this.unit, required this.role});
   final UnitRole role;

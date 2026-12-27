@@ -1911,14 +1911,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trackingExport => 'Xuất';
 
   @override
-  String get unitModeSection => 'Chế độ Đơn vị (thử nghiệm)';
+  String get unitModeSection => 'Chế độ Đơn vị';
 
   @override
   String get unitModeEntry => 'Kích hoạt tài khoản đơn vị';
 
   @override
-  String get unitModeEntryHelp =>
-      'Dùng mã hoặc mã QR quản trị đơn vị cấp. Bản thử nghiệm: chỉ máy chủ thử, dữ liệu giả.';
+  String get unitModeEntryHelp => 'Dùng mã hoặc mã QR quản trị đơn vị cấp.';
 
   @override
   String unitModeActiveEntry(String unitName) {

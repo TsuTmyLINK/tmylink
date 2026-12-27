@@ -3307,7 +3307,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitModeSection.
   ///
   /// In vi, this message translates to:
-  /// **'Chế độ Đơn vị (thử nghiệm)'**
+  /// **'Chế độ Đơn vị'**
   String get unitModeSection;
 
   /// No description provided for @unitModeEntry.
@@ -3319,7 +3319,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitModeEntryHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Dùng mã hoặc mã QR quản trị đơn vị cấp. Bản thử nghiệm: chỉ máy chủ thử, dữ liệu giả.'**
+  /// **'Dùng mã hoặc mã QR quản trị đơn vị cấp.'**
   String get unitModeEntryHelp;
 
   /// No description provided for @unitModeActiveEntry.
