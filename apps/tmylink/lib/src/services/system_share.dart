@@ -1,5 +1,5 @@
 // Cho lãnh đạo phụ trách xem trạng thái hệ thống của tôi (CN5B, ADR-0029): đồng ý riêng cho từng (tài khoản, máy), gửi gộp khi trạng thái
-// đổi hoặc 6 giờ một lần, xoá trên máy chủ khi tắt. Đồng ý và sổ gửi chỉ nằm trong cài đặt của máy, không đi TsuLink, không vào sao lưu.
+// đổi hoặc 6 giờ một lần, xoá trên máy chủ khi tắt. Đồng ý và sổ gửi chỉ nằm trong cài đặt của máy, không vào sao lưu.
 
 import 'dart:async';
 import 'dart:convert';

@@ -1,6 +1,6 @@
 [package]
 name = "tmylink-link"
-description = "Đồng bộ TsuLink của Tmy LINK: RowStore trên kho mã hoá của lõi (ADR-0008)"
+description = "Sao lưu, khôi phục .tsubak của Tmy LINK trên kho mã hoá của lõi (ADR-0010)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,12 +9,11 @@ publish.workspace = true
 
 [dependencies]
 tmylink-core.workspace = true
-tsulink.workspace = true
+tsubak.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]
 workspace = true

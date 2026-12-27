@@ -1127,8 +1127,10 @@ máy lãnh đạo; nhắc quá hạn đúng 07:30. **Mô hình**: Opus → Sonne
 > **Mốc B HOÃN 25/12/2026, làm ở lần phát hành đầu tiên có chế độ Đơn vị (sau cổng TT8)**: chế độ Đơn vị mới bật ở bản dựng staging, bản đang
 > phát hành (26.12.2301) chỉ có TsuLink để đồng bộ hai máy. Gỡ sớm thì bản vá kế tiếp làm người dùng mất đồng bộ mà chưa có gì thay thế.
 
-- [ ] Gỡ màn ghép đôi QR, crate `tmylink-link` phần `Node`, quyền mạng nội bộ Android, `local_network` trong `network-egress.json`; `.tsubak`
-  chỉ còn cho chế độ Trên máy; báo người dùng bản cũ trong ghi chú phát hành
+- [x] Mốc B (27/12/2026, PH1 mục 4): gỡ màn ghép đôi QR, crate `tmylink-link` phần `Node`, quyền mạng nội bộ Android, `local_network` trong
+  `network-egress.json`; `.tsubak` chỉ còn cho chế độ Trên máy; app tự xoá khoá thiết bị và danh sách ghép đôi của bản cũ khi mở kho
+- [ ] Báo người dùng bản cũ trong ghi chú phát hành (làm cùng PH1 mục 8): không còn đồng bộ hai máy qua Wi-Fi, dùng chế độ Đơn vị hoặc tệp
+  `.tsubak`. Câu chữ website còn nói tới đồng bộ mạng nội bộ sửa ở PH1 mục 5, vì bản đang phát hành vẫn có tính năng này
 
 **Nghiệm thu**: máy đang có dữ liệu TsuLink chuyển lên đơn vị không mất văn bản; app không còn mở cổng mạng nội bộ. **Mô hình**: Sonnet
 
@@ -1333,11 +1335,21 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
 - [ ] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4)
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
-- [ ] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử) - mã xong 27/12; còn gỡ TsuLink (TT7 mốc B)
+- [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8), chạy lại nghiệm thu staging (KP0), 👤 điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
 - [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; thí điểm một đơn vị (O8)
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
+
+Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
+- [ ] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ (nay đẩy thẻ `v*` vẫn dựng được)
+- [ ] `docs/certification/microsoft-store.md` còn khai không tài khoản, không máy chủ và có đồng bộ mạng nội bộ: viết lại (mục 5)
+- [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5)
+- [ ] `assetlinks.json` thêm vân tay Play App Signing
+- [ ] Thử bản phát hành Android trên máy thật (mục 7)
+- [ ] Hồ sơ đơn vị trên máy chưa ghi môi trường: máy thử staging cài đè bản production có thể kẹt "tạm ngưng" (rời đơn vị trước, hoặc lưu môi trường)
+- [ ] Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
+- [ ] `docs/security/{masvs-l2,asvs-l2,README}.md`: phần mở đầu còn ghi không tài khoản, không máy chủ
 
 **Nghiệm thu**: máy đang chạy `26.12.2301` hiện yêu cầu cập nhật, cập nhật xong tự mở lại và còn đủ dữ liệu. **Mô hình**: Opus
 
@@ -1360,7 +1372,7 @@ AppImage + `.deb`/`.rpm` qua kho `linux-packages`, Flatpak tuỳ chọn; secret 
 
 ### GĐ3 - Phase P14 - macOS + iOS - ⏸ DỪNG (ADR-0009, chờ chủ dự án chốt ngày)
 
-Theo `APPLE_CICD.md`; quyền mạng nội bộ cho TsuLink; Keychain; App Store Connect.
+Theo `APPLE_CICD.md`; Keychain; App Store Connect.
 
 ## Kế hoạch huy hiệu
 

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
-import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -24,7 +23,6 @@ class MainActivity : FlutterFragmentActivity() {
     // Hộp xác nhận màn khoá đang mở (khoá thiết bị hết hạn xác thực - `device_key.auth_required`).
     private var pendingAuth: MethodChannel.Result? = null
     private var authCancel: CancellationSignal? = null
-    private var multicast: WifiManager.MulticastLock? = null
     private val update by lazy { UpdateBridge(this) }
     private val guard by lazy { GuardBridge(this) }
     private val deviceKey by lazy { DeviceKey(this) }
@@ -58,28 +56,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Đồng bộ thiết bị (P7): Android lọc gói multicast khi không có khoá ⇒ không nghe được lời rao TsuLink. Chỉ giữ
-        // khoá khi màn "Đồng bộ thiết bị" mở (L4); rời màn hoặc huỷ activity ⇒ nhả.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tmylink/link")
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "acquireMulticast" -> {
-                        if (multicast == null) {
-                            val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                            multicast = wifi.createMulticastLock("tmylink-tsulink").apply {
-                                setReferenceCounted(false)
-                                acquire()
-                            }
-                        }
-                        result.success(true)
-                    }
-                    "releaseMulticast" -> {
-                        releaseMulticast()
-                        result.success(true)
-                    }
-                    else -> result.notImplemented()
-                }
-            }
         // Modal cập nhật/không chính thức (APP_INTEGRITY v2.8.0 mục 2.2, HD-0207): Quay lại chỉ đưa app xuống nền, không giữ
         // người dùng trong app và không đóng hẳn (mở lại vẫn thấy modal).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tmylink/window")
@@ -276,18 +252,12 @@ class MainActivity : FlutterFragmentActivity() {
         auth.success(ok)
     }
 
-    private fun releaseMulticast() {
-        multicast?.let { if (it.isHeld) it.release() }
-        multicast = null
-    }
-
     override fun onDestroy() {
         // Activity dựng lại khi hộp xác thực đang mở ⇒ trả `false`, không để Dart chờ mãi.
         authCancel?.cancel()
         finishAuth(false)
         files.cancel()
         cancelSave()
-        releaseMulticast()
         super.onDestroy()
     }
 }

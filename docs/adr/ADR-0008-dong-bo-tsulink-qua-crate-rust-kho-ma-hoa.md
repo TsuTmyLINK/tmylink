@@ -1,6 +1,9 @@
 # ADR-0008 - Đồng bộ TsuLink qua crate `tsulink` (Rust) với `RowStore` trên kho mã hoá của lõi
 
 - **Trạng thái**: **Chấp nhận - 02/12/2026** (chủ dự án duyệt trong phiên, đầu P7). Thay một phần ADR-0001 điểm "dùng sẵn `tsulink_dart`".
+- **ĐÃ THAY THẾ 27/12/2026** (PLAN TT7 mốc B): gỡ `tsulink`, `CoreRowStore`, cổng ghép đôi; dữ liệu công việc nhiều máy theo ADR-0022.
+  Lõi còn giữ cột `seq` và các hàm đọc/áp lô thay đổi (migration 0004, `tmylink-core::sync`): lược đồ đã phát hành, khôi phục `.tsubak`
+  dùng chung bộ kiểm lô. Phần `.tsubak` dùng thẳng crate `tsubak` (ADR-0010 còn hiệu lực).
 - **Liên quan**: ADR-0001 (kiến trúc), ADR-0004 mục 4 (HLC, LWW, bia mộ), tsulink ADR-0005 + THREAT_MODEL dòng 95,
   phiếu gửi tsulink `20261202-HD1` (`~/projects/tsulink/logs/handover/20261202-HD1_*`), bộ quy ước `LOCAL_SYNC.md` mục 6.
 

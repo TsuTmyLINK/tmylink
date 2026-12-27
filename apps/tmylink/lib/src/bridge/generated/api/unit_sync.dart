@@ -19,7 +19,7 @@ String? unitActivationCode({required String input}) =>
     RustLib.instance.api.crateApiUnitSyncUnitActivationCode(input: input);
 
 /// Tìm liên kết kích hoạt trong ảnh xám (kênh Y của khung camera) ⇒ mã đã chuẩn hoá. Không thấy ⇒ `None`. Giải mã bằng
-/// Rust thuần như ghép đôi (không SDK nhận dạng có mạng).
+/// Rust thuần (không SDK nhận dạng có mạng).
 Future<String?> unitQrScanLuma({
   required int width,
   required int height,

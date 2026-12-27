@@ -20,13 +20,11 @@
     app không gửi gì kèm.
   - (b) E5 - HEAD tới địa chỉ hệ thống do NGƯỜI DÙNG tự nhập/cài từ gói cấu hình đơn vị, chỉ khi người dùng bật giám sát (ADR-0007);
     đi thẳng từ máy tới hệ thống đó, không qua máy chủ TsuMIND.
-  - (c) E4 - đồng bộ trực tiếp giữa các thiết bị của chính người dùng trong mạng LAN, mTLS đầu-cuối (TsuLink), khoá chỉ trên các máy đã
-    ghép đôi; không máy chủ trung gian.
   - Máy chủ đơn vị `api-tmylink.tsumind.com` (HTTPS và WebSocket), chỉ khi người dùng đã kích hoạt chế độ Đơn vị: gửi nhận dữ liệu công việc theo phân quyền
     (`org_workspace`, ADR-0022). Loại dữ liệu: mục 2a.
 - **Quyền trong manifest gộp release** (đối chiếu 06/12 trước khi có flavor; từ P9 dùng `processPlayReleaseMainManifest`, minSdk 26, targetSdk 36): `INTERNET`,
-  `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE` (khám phá máy trong LAN, chỉ khi màn đồng bộ mở), `CAMERA` (quét QR ghép đôi,
-  giải mã Rust trên máy, không ML Kit, có hộp giải thích trước và lối nhập địa chỉ thủ công khi từ chối), `POST_NOTIFICATIONS` (nhắc việc,
+  `ACCESS_NETWORK_STATE`, `CAMERA` (quét mã QR kích hoạt đơn vị,
+  giải mã Rust trên máy, không ML Kit; từ chối thì gõ mã bằng tay), `POST_NOTIFICATIONS` (nhắc việc,
   tắt mặc định), `RECEIVE_BOOT_COMPLETED` + `WAKE_LOCK` (lập lại lịch nhắc/giám sát), `VIBRATE`, `USE_BIOMETRIC`/`USE_FINGERPRINT` (mở
   khoá app). Đã gỡ: `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE` (quyền suy ra từ camerax - DP-0010),
   `FOREGROUND_SERVICE*`. Nhập/xuất tệp qua bộ chọn tệp hệ thống (SAF).
@@ -96,7 +94,6 @@ Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày 
 - Định nghĩa: "'Collect' means transmitting data from your app off a user's device"; dữ liệu "only processed locally on the user's
   device and not sent off device does not need to be disclosed"; dữ liệu "unreadable by you or anyone other than the sender and
   recipient as a result of end-to-end encryption does not need to be disclosed".
-- (c) Đồng bộ LAN mTLS đầu-cuối giữa máy của chính người dùng ⇒ thuộc ngoại lệ đầu-cuối, không khai.
 - (a) GET bản kê: không gửi loại dữ liệu người dùng nào trong danh mục của form (chỉ tên app, phiên bản, kênh, nền tảng - thông tin app, không phải người dùng); máy chủ là trang tĩnh. **Kiểm lại ngày
   gửi**: website chính `tsumind.com` không ghi log định danh theo yêu cầu bản kê (hỏi phiên `tsumind` bằng phiếu nếu chưa có xác nhận) -
   nếu có lưu IP gắn định danh thì khai lại theo form.

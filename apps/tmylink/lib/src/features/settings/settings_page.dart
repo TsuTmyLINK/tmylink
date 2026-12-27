@@ -22,14 +22,13 @@ import '../directory/system_share_view.dart';
 import '../lock/biometric_text.dart';
 import '../lock/set_pin_dialog.dart';
 import '../packs/import_pack.dart';
-import '../sync/sync_page.dart';
 import '../unit/unit_activation_page.dart';
 import '../unit_work/unit_upload.dart';
 import '../unit_work/unit_work_model.dart';
 import '../update/update_lock.dart';
 import 'backup_section.dart';
 
-/// Màn Cài đặt: giao diện, khoá app, gói cấu hình đã cài, đồng bộ, sao lưu, giới thiệu.
+/// Màn Cài đặt: giao diện, khoá app, gói cấu hình đã cài, chế độ Đơn vị, sao lưu, giới thiệu.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, this.unitRole = UnitRole.unknown});
 
@@ -64,21 +63,6 @@ class SettingsPage extends StatelessWidget {
                   _Section(title: l.monitorSetting, children: const [_MonitorSettings()]),
                   _Section(title: l.unitSection, children: const [_UnitName()]),
                   _Section(title: l.settingsPacks, children: const [_PackList()]),
-                  if (scope.sync != null)
-                    _Section(
-                      title: l.syncTitle,
-                      children: [
-                        ListTile(
-                          leading: const Icon(Icons.devices),
-                          title: Text(l.syncSettingsEntry),
-                          subtitle: Text(l.syncOpenHelp),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .push(MaterialPageRoute<void>(builder: (_) => SyncPage(sync: scope.sync!))),
-                        ),
-                      ],
-                    ),
                   if (scope.platform.unit case final unit?)
                     _Section(
                       title: l.unitModeSection,

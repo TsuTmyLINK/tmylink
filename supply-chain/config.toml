@@ -67,10 +67,6 @@ criteria = "safe-to-deploy"
 version = "0.6.0"
 criteria = "safe-to-deploy"
 
-[[exemptions.arrayvec]]
-version = "0.7.9"
-criteria = "safe-to-deploy"
-
 [[exemptions.asn1-rs]]
 version = "0.7.2"
 criteria = "safe-to-deploy"
@@ -99,19 +95,15 @@ criteria = "safe-to-deploy"
 version = "1.5.1"
 criteria = "safe-to-deploy"
 
-[[exemptions.automerge]]
-version = "0.12.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.aws-lc-rs]]
 version = "1.19.0"
 criteria = "safe-to-deploy"
-notes = "tsulink 0.13 (HD-0038): nhà cung cấp mật mã TLS thay ring, AWS duy trì; chưa nguồn import nào rà"
+notes = "Nhà cung cấp mật mã TLS của rustls (giám sát, cập nhật, đồng bộ đơn vị) thay ring, AWS duy trì; chưa nguồn import nào rà"
 
 [[exemptions.aws-lc-sys]]
 version = "0.47.0"
 criteria = "safe-to-deploy"
-notes = "tsulink 0.13 (HD-0038): ràng buộc C của AWS-LC cho aws-lc-rs; chưa nguồn import nào rà. Bản Windows liên kết tệp .obj NASM dựng sẵn của crate (builder/prebuilt-nasm, tắt bằng feature disable-prebuilt-nasm) - chấp nhận theo lựa chọn của tsulink, phiếu XD-0041 gửi tsulink"
+notes = "Ràng buộc C của AWS-LC cho aws-lc-rs; chưa nguồn import nào rà. Bản Windows liên kết tệp .obj NASM dựng sẵn của crate (builder/prebuilt-nasm, tắt bằng feature disable-prebuilt-nasm) - chấp nhận từ HD-0038, phiếu XD-0041"
 
 [[exemptions.backtrace]]
 version = "0.3.77"
@@ -129,20 +121,12 @@ criteria = "safe-to-deploy"
 version = "0.11.0"
 criteria = "safe-to-deploy"
 
-[[exemptions.blake3]]
-version = "1.8.9"
-criteria = "safe-to-deploy"
-
 [[exemptions.block-buffer]]
 version = "0.10.4"
 criteria = "safe-to-deploy"
 
 [[exemptions.block-buffer]]
 version = "0.12.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.borsh]]
-version = "1.8.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.build-target]]
@@ -352,7 +336,7 @@ criteria = "safe-to-deploy"
 
 [[exemptions.either]]
 version = "1.19.0"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.env_filter]]
 version = "0.1.4"
@@ -389,11 +373,6 @@ criteria = "safe-to-deploy"
 [[exemptions.flutter_rust_bridge_macros]]
 version = "2.13.0"
 criteria = "safe-to-deploy"
-
-[[exemptions.font-types]]
-version = "0.12.7"
-criteria = "safe-to-deploy"
-notes = "VB3 moc B (ADR-0025): dung so dang ky PDF; phong dau vao la Inter dong goi trong app. Ra nhanh 25/12/2026: khong build.rs, khong mang, khong tien trinh con."
 
 [[exemptions.form_urlencoded]]
 version = "1.2.3"
@@ -462,10 +441,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.hermit-abi]]
 version = "0.5.3"
-criteria = "safe-to-deploy"
-
-[[exemptions.hexane]]
-version = "1.0.0-alpha.5"
 criteria = "safe-to-deploy"
 
 [[exemptions.http]]
@@ -540,10 +515,6 @@ criteria = "safe-to-deploy"
 version = "1.2.2"
 criteria = "safe-to-deploy"
 
-[[exemptions.if-addrs]]
-version = "0.15.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.indexmap]]
 version = "2.14.2"
 criteria = "safe-to-deploy"
@@ -554,10 +525,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.is_terminal_polyfill]]
 version = "1.70.2"
-criteria = "safe-to-deploy"
-
-[[exemptions.itertools]]
-version = "0.15.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.itoa]]
@@ -590,10 +557,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.lazy_static]]
 version = "1.5.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.leb128]]
-version = "0.2.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.libc]]
@@ -741,7 +704,7 @@ criteria = "safe-to-deploy"
 
 [[exemptions.qrcode]]
 version = "0.15.0"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.quick-xml]]
 version = "0.42.0"
@@ -757,12 +720,7 @@ criteria = "safe-to-deploy"
 
 [[exemptions.rcgen]]
 version = "0.14.12"
-criteria = "safe-to-deploy"
-
-[[exemptions.read-fonts]]
-version = "0.47.0"
-criteria = "safe-to-deploy"
-notes = "VB3 moc B (ADR-0025): dung so dang ky PDF; phong dau vao la Inter dong goi trong app. Ra nhanh 25/12/2026: khong build.rs, khong mang, khong tien trinh con."
+criteria = "safe-to-run"
 
 [[exemptions.redox_syscall]]
 version = "0.5.18"
@@ -910,21 +868,12 @@ criteria = "safe-to-deploy"
 version = "1.2.0"
 criteria = "safe-to-deploy"
 
-[[exemptions.skrifa]]
-version = "0.50.0"
-criteria = "safe-to-deploy"
-notes = "VB3 moc B (ADR-0025): dung so dang ky PDF; phong dau vao la Inter dong goi trong app. Ra nhanh 25/12/2026: khong build.rs, khong mang, khong tien trinh con."
-
 [[exemptions.slab]]
 version = "0.4.12"
 criteria = "safe-to-deploy"
 
 [[exemptions.smallvec]]
 version = "1.16.6"
-criteria = "safe-to-deploy"
-
-[[exemptions.smol_str]]
-version = "0.3.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.socket2]]
@@ -1031,10 +980,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.tracing]]
 version = "0.1.44"
-criteria = "safe-to-deploy"
-
-[[exemptions.tracing-attributes]]
-version = "0.1.31"
 criteria = "safe-to-deploy"
 
 [[exemptions.try-lock]]
@@ -1196,7 +1141,7 @@ criteria = "safe-to-deploy"
 
 [[exemptions.yasna]]
 version = "0.6.0"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.yoke]]
 version = "0.8.4"

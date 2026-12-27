@@ -140,6 +140,7 @@ void main() {
         'backup.damaged',
         'backup.wrong_password',
         'backup.weak_password',
+        'backup.failed',
         'sync.clock_drift',
       ]) {
         expect(describeErrorCode(l, code), isNot(l.errorUnknown), reason: '$locale $code');

@@ -322,7 +322,7 @@ fn hop_was_private(remote: Option<SocketAddr>, allow_loopback: bool) -> bool {
     remote.is_some_and(|a| ip_class(a.ip(), allow_loopback) == IpClass::Private)
 }
 
-/// Nhà cung cấp mật mã cho rustls: `aws-lc-rs` (cùng thư viện tsulink dùng - không mang hai thư viện mật mã). Từ rustls
+/// Nhà cung cấp mật mã cho rustls: `aws-lc-rs` (không mang hai thư viện mật mã). Từ rustls
 /// 0.23.48, `X25519MLKEM768` (hậu lượng tử) đứng đầu nhóm trao đổi khoá theo mặc định - tính năng `prefer-post-quantum` đã lỗi
 /// thời nên không bật; test `crypto_provider_uu_tien_hau_luong_tu` giữ thứ tự này. KN-0051: `ring` bị rustls 0.23.48 đánh dấu lỗi thời.
 pub(crate) fn crypto_provider() -> rustls::crypto::CryptoProvider {

@@ -17,8 +17,8 @@ tmylink-url = { path = "crates/tmylink-url" }
 tmylink-attachment = { path = "crates/tmylink-attachment" }
 tmylink-sync = { path = "crates/tmylink-sync", default-features = false }
 tmylink-khoa = { path = "crates/tmylink-khoa" }
-# P7 - đồng bộ thiết bị (ADR-0008, phiếu HD1R): ghim THẺ có chú thích v0.10.0 (commit 8afaf74, có `Node::open_with_store`).
-tsulink = { git = "https://github.com/tsumind-org/tsulink", tag = "v0.13.1" }
+# Khuôn sao lưu `.tsubak` (ADR-0010): chỉ lấy crate `tsubak` trong repo tsulink, không kéo phần mạng (gỡ 27/12/2026, TT7 mốc B).
+tsubak = { git = "https://github.com/tsumind-org/tsulink", tag = "v0.13.1" }
 # rusqlite 0.44 kéo libsqlite3-sys 0.41.0 - đúng bản đã vá ở third_party (ADR-0004). Nâng rusqlite mà bản vá lệch ⇒ `[patch]`
 # không được dùng, kho mất mã hoá: CI chặn bằng bước "Bản vá libsqlite3-sys được dùng" (rust.yml).
 rusqlite = { version = "0.44.0", features = ["bundled"] }

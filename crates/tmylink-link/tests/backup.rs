@@ -8,7 +8,7 @@ use tmylink_link::APP_ID;
 use tmylink_link::backup::{
     AUDIT_PATH, BackupError, entity_path, export_backup, inspect_backup, parse_backup, restore_backup,
 };
-use tsulink::tsubak::{self, Entry, Fault};
+use tsubak::{Entry, Fault};
 
 /// Mật khẩu giả cho test (đủ 10 ký tự sau NFKC).
 const PW: &str = "mat-khau-gia-test";
@@ -112,14 +112,14 @@ fn sai_mat_khau_va_mat_khau_yeu() {
     let (a, _, _) = kho_mau();
     assert!(matches!(
         export_backup(&a.store, Some("ngan"), NOW),
-        Err(BackupError::Link(tsulink::Error::WeakPassword))
+        Err(BackupError::Tsubak(tsubak::Error::WeakPassword))
     ));
     let (bytes, _) = export_backup(&a.store, Some(PW), NOW).unwrap();
     let mut b = kho();
     for pw in [Some("mat-khau-sai-hoan-toan"), None] {
         assert!(matches!(
             restore_backup(&mut b.store, &bytes, pw),
-            Err(BackupError::Link(tsulink::Error::WrongPassword))
+            Err(BackupError::Tsubak(tsubak::Error::WrongPassword))
         ));
     }
     assert!(snapshot(&b.store).iter().all(Vec::is_empty));
@@ -187,7 +187,7 @@ fn tu_choi_khac_luoc_do_sai_app_sai_khuon() {
     let other = tsubak::export("app-khac", local, &du_bang(&a.store), None, NOW).unwrap();
     assert!(matches!(
         inspect_backup(&other),
-        Err(BackupError::Link(tsulink::Error::Backup(Fault::WrongApp)))
+        Err(BackupError::Tsubak(tsubak::Error::Backup(Fault::WrongApp)))
     ));
 
     // Tệp lạ, thiếu bảng, bản ghi nằm sai bảng, JSON hỏng.
@@ -246,7 +246,7 @@ fn tep_bi_sua_khong_bao_gio_doi_du_lieu_im_lang() {
         let mut t = bytes.clone();
         t[i] ^= 0x55;
         match parse_backup(&t, None) {
-            Err(BackupError::Link(_) | BackupError::Format(_) | BackupError::SchemaMismatch { .. }) => {
+            Err(BackupError::Tsubak(_) | BackupError::Format(_) | BackupError::SchemaMismatch { .. }) => {
                 tu_choi += 1;
             }
             Err(e) => panic!("byte {i}: lỗi lạ {e:?}"),
@@ -270,7 +270,7 @@ fn tep_bi_sua_khong_bao_gio_doi_du_lieu_im_lang() {
     let mut b = kho();
     assert!(matches!(
         restore_backup(&mut b.store, &enc, Some(PW)),
-        Err(BackupError::Link(tsulink::Error::Backup(_)))
+        Err(BackupError::Tsubak(tsubak::Error::Backup(_)))
     ));
     assert!(snapshot(&b.store).iter().all(Vec::is_empty));
 }

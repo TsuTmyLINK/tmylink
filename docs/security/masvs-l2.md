@@ -5,8 +5,8 @@
 > **CHƯA ĐẠT** kèm Phase xử lý. Rà lại toàn bộ ở P11 (gia cố bảo mật) và trước v1.0.0 (P12, kiểm trên máy thật qua `adb`).
 > Mối đe doạ tương ứng: `docs/THREAT_MODEL.md`.
 
-Phạm vi: APK kênh `github` và AAB kênh `play` (ADR-0012), minSdk 26 (Android 8.0), targetSdk theo Flutter ghim. App không có tài
-khoản, không máy chủ nhận dữ liệu (ADR-0008 bộ quy ước) ⇒ các yêu cầu về phiên đăng nhập từ xa không áp dụng.
+Phạm vi: APK kênh `github` và AAB kênh `play` (ADR-0012), minSdk 26 (Android 8.0), targetSdk theo Flutter ghim. Chế độ Trên máy
+không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn vị có tài khoản và máy chủ đơn vị (ADR-0022, đối chiếu máy chủ ở `asvs-l2.md`).
 
 ## Tóm tắt
 
@@ -25,30 +25,30 @@ khoản, không máy chủ nhận dữ liệu (ADR-0008 bộ quy ước) ⇒ cá
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| STORAGE-1 | Lưu dữ liệu nhạy cảm an toàn | CSDL SQLCipher v4 (lõi Rust `tmylink-core`, test `store_encryption`); khoá 256 bit ngẫu nhiên trong `flutter_secure_storage` (Android Keystore) trước khi tạo CSDL (ADR-0006); danh sách thiết bị TsuLink mã hoá bằng khoá kho đồng bộ trong kho bí mật (ADR-0008 mục 6, HD-0020); nháp cập nhật chỉ trong bảng `meta` mã hoá (T26) | Đạt |
+| STORAGE-1 | Lưu dữ liệu nhạy cảm an toàn | CSDL SQLCipher v4 (lõi Rust `tmylink-core`, test `store_encryption`); khoá 256 bit ngẫu nhiên trong `flutter_secure_storage` (Android Keystore) trước khi tạo CSDL (ADR-0006); nháp cập nhật chỉ trong bảng `meta` mã hoá (T26) | Đạt |
 | STORAGE-2 | Chống rò dữ liệu nhạy cảm | `allowBackup="false"`, `fullBackupContent="false"`, `data_extraction_rules.xml` loại mọi miền cả sao lưu đám mây lẫn chuyển máy (`android/app/src/main/AndroidManifest.xml`, cả `src/github`); không `print`/`debugPrint` trong `lib/` (kiểm 08/12: 0 dòng); thông báo chỉ số đếm, `visibility: private` (T20); xuất tệp qua SAF `ACTION_CREATE_DOCUMENT`, không quyền bộ nhớ; tệp cập nhật chỉ trong `cacheDir/update` (đường dẫn chuẩn hoá trước khi cài) | Đạt |
 
 ## MASVS-CRYPTO
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| CRYPTO-1 | Mật mã mạnh, hiện hành | SQLCipher v4 (AES-256-CBC + HMAC-SHA512); `.tsubak` XChaCha20-Poly1305 + Argon2id 64 MiB/3 lượt (ADR-0010); PIN băm Argon2id 19 MiB/2 lượt trong lõi Rust (`crates/tmylink-ffi/src/api/pin.rs`, Dart gọi qua `app_lock.dart`); bản kê + mô tả gói Ed25519 `verify_strict` (T25); mTLS TsuLink (rustls). Mọi thuật toán dùng thư viện đã kiểm định (Rust; SQLCipher qua SQLite3MC là C), không tự viết | Đạt |
-| CRYPTO-2 | Quản lý khoá đúng | Khoá CSDL, khoá kho đồng bộ, danh tính thiết bị chỉ trong Android Keystore (qua `flutter_secure_storage`), không xuất ra tệp; khoá công khai bản kê ghim lúc dựng (không tải JWKS); khoá ký APK `tmylink-apk-2026` chỉ ở Environment `release`, mã dựng (Gradle, plugin) không thấy khoá - ký lại bằng `apksigner` ở job `ky-cap-nhat` rồi đối chiếu vân tay ghim `data/android/apk-signing-cert.sha256` (ADR-0012 mục 2.6) | Đạt |
+| CRYPTO-1 | Mật mã mạnh, hiện hành | SQLCipher v4 (AES-256-CBC + HMAC-SHA512); `.tsubak` XChaCha20-Poly1305 + Argon2id 64 MiB/3 lượt (ADR-0010); PIN băm Argon2id 19 MiB/2 lượt trong lõi Rust (`crates/tmylink-ffi/src/api/pin.rs`, Dart gọi qua `app_lock.dart`); bản kê + mô tả gói Ed25519 `verify_strict` (T25); TLS qua rustls. Mọi thuật toán dùng thư viện đã kiểm định (Rust; SQLCipher qua SQLite3MC là C), không tự viết | Đạt |
+| CRYPTO-2 | Quản lý khoá đúng | Khoá CSDL trong kho bí mật dùng Android Keystore (qua `flutter_secure_storage`), không xuất ra tệp; khoá thiết bị của chế độ Đơn vị là ES256 không xuất được trong Android Keystore/StrongBox (ADR-0022 W2); khoá công khai bản kê ghim lúc dựng (không tải JWKS); khoá ký APK `tmylink-apk-2026` chỉ ở Environment `release`, mã dựng (Gradle, plugin) không thấy khoá - ký lại bằng `apksigner` ở job `ky-cap-nhat` rồi đối chiếu vân tay ghim `data/android/apk-signing-cert.sha256` (ADR-0012 mục 2.6) | Đạt |
 
 ## MASVS-AUTH
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| AUTH-1 | Giao thức xác thực từ xa an toàn | Không có tài khoản/máy chủ (ADR-0008). Ghép đôi thiết bị: QR + so mã số, mTLS hai chiều với vân tay đã ghép (ADR-0009, tsulink) | Không áp dụng / Đạt cho ghép đôi |
-| AUTH-2 | Xác thực cục bộ an toàn | PIN do người dùng đặt, bộ kiểm Argon2id trong kho bí mật; khoá tạm sau nhiều lần sai (`PinLockedOut`); sinh trắc học `local_auth` chỉ mở khoá app, không thay PIN; khoá lại khi ở nền > 1 phút (`backgroundGrace`); màn đồng bộ đóng cổng khi app khoá (T23) | Đạt |
-| AUTH-3 | Xác thực thêm cho thao tác nhạy cảm | Đổi/tắt PIN yêu cầu PIN hiện tại; khôi phục `.tsubak` cần mật khẩu sao lưu; xoá danh sách thiết bị đã ghép có hộp xác nhận | Đạt |
+| AUTH-1 | Giao thức xác thực từ xa an toàn | Chế độ Trên máy: không tài khoản, không máy chủ. Chế độ Đơn vị: thách thức một lần ký bằng khoá thiết bị ES256 trong Android Keystore, phiên 10 phút (ADR-0022, THREAT_MODEL T53) | Đạt |
+| AUTH-2 | Xác thực cục bộ an toàn | PIN do người dùng đặt, bộ kiểm Argon2id trong kho bí mật; khoá tạm sau nhiều lần sai (`PinLockedOut`); sinh trắc học `local_auth` chỉ mở khoá app, không thay PIN; khoá lại khi ở nền > 1 phút (`backgroundGrace`) | Đạt |
+| AUTH-3 | Xác thực thêm cho thao tác nhạy cảm | Đổi/tắt PIN yêu cầu PIN hiện tại; khôi phục `.tsubak` cần mật khẩu sao lưu | Đạt |
 
 ## MASVS-NETWORK
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| NETWORK-1 | Kết nối an toàn | Chỉ lõi Rust gọi mạng (`network-egress.json`, cổng `check-network-egress.sh`): `https` + rustls; Android dùng kho gốc Mozilla `webpki-root-certs` (ADR-0007 mục 9); giám sát chỉ `HEAD`, chặn loopback/link-local/IP riêng trừ khi gói đã ký khai (T6); không `usesCleartextTraffic` (mặc định tắt từ targetSdk 28); LAN chỉ mTLS | Đạt |
-| NETWORK-2 | Ghim danh tính khi cần | Bản kê/mô tả gói: ghim khoá ký Ed25519 (nội dung tự xác thực, không phụ thuộc TLS); TsuLink: ghim vân tay thiết bị lúc ghép đôi; APK cập nhật: so chứng thư ký với app đang chạy (`UpdateRules.sameSigners`). Giám sát tới hệ thống của đơn vị: không ghim (địa chỉ do người dùng/gói chọn) - có chủ đích | Đạt |
+| NETWORK-1 | Kết nối an toàn | Chỉ lõi Rust gọi mạng (`network-egress.json`, cổng `check-network-egress.sh`): `https` + rustls; Android dùng kho gốc Mozilla `webpki-root-certs` (ADR-0007 mục 9); giám sát chỉ `HEAD`, chặn loopback/link-local/IP riêng trừ khi gói đã ký khai (T6); không `usesCleartextTraffic` (mặc định tắt từ targetSdk 28) | Đạt |
+| NETWORK-2 | Ghim danh tính khi cần | Bản kê/mô tả gói: ghim khoá ký Ed25519 (nội dung tự xác thực, không phụ thuộc TLS); APK cập nhật: so chứng thư ký với app đang chạy (`UpdateRules.sameSigners`). Giám sát tới hệ thống của đơn vị: không ghim (địa chỉ do người dùng/gói chọn) - có chủ đích | Đạt |
 
 ## MASVS-PLATFORM
 

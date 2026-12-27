@@ -6,7 +6,6 @@ import '../services/app_window.dart';
 import '../services/attachment_files.dart';
 import '../services/data_backup.dart';
 import '../services/device_guard.dart';
-import '../services/device_sync.dart';
 import '../services/key_storage.dart';
 import '../services/monitor_service.dart';
 import '../services/pack_picker.dart';
@@ -27,12 +26,9 @@ sealed class DirectoryOpenResult {
 }
 
 final class DirectoryReady extends DirectoryOpenResult {
-  const DirectoryReady(this.repository, this.documents, {this.sync, this.backup});
+  const DirectoryReady(this.repository, this.documents, {this.backup});
   final DirectoryRepository repository;
   final DocumentRepository documents;
-
-  /// Đồng bộ thiết bị (P7); `null` khi nền tảng không hỗ trợ (web, test).
-  final DeviceSync? sync;
 
   /// Sao lưu / khôi phục `.tsubak` (P7); `null` khi không có lõi Rust.
   final DataBackup? backup;

@@ -17,11 +17,11 @@
 │   ├─ Gói cấu hình .tmypack (Ed25519)   ├─ Nhập/xuất CSV/XLSX                  │
 │   └─ Giám sát truy cập (reqwest + rustls, ẩn danh, giới hạn tần suất)         │
 │        ▼                                                                      │
-│  TsuLink (tsulink_dart): ghép đôi QR, mTLS, đồng bộ delta, .tsubak            │
+│  Sao lưu .tsubak (tmylink-link) · đồng bộ đơn vị (tmylink-sync, ADR-0022)     │
 └───────────────┬───────────────────────────────────────────────────────────────┘
-                │ Wi-Fi nội bộ (không internet)            ▲ HTTPS ẩn danh
+                │ HTTPS + WebSocket, theo phân quyền       ▲ HTTPS ẩn danh
                 ▼                                          │ (giám sát, tải gói đã ký)
-        Thiết bị khác của cùng cán bộ           Hệ thống Bộ/tỉnh, tmylink.tsumind.com
+        Máy chủ đơn vị (chế độ Đơn vị)          Hệ thống Bộ/tỉnh, tmylink.tsumind.com
 ```
 
 ## 2. Luồng dữ liệu chính
@@ -29,7 +29,7 @@
 | Luồng | Đi đâu | Bảo vệ |
 | --- | --- | --- |
 | Sổ văn bản, nhắc việc | Chỉ trong CSDL trên thiết bị | SQLCipher v4 (AES-256 + HMAC từng trang, cả WAL), khoá app |
-| Đồng bộ | Thiết bị ↔ thiết bị cùng mạng | mTLS + ghim vân tay, delta HLC |
+| Đồng bộ (chỉ chế độ Đơn vị) | App ↔ `api-tmylink.tsumind.com` | TLS 1.3, phiên ràng buộc khoá thiết bị, máy chủ tính quyền (ADR-0022) |
 | Gói cấu hình | Đơn vị → tệp/QR/tệp tĩnh trên website → app | Chữ ký Ed25519, ghim khoá |
 | Giám sát | App → trang công khai của hệ thống | Không cookie, ≥ 5 phút/hệ thống |
 | Đăng nhập hệ thống | Trình duyệt hệ điều hành ↔ IdP (SSO/VNeID) | App không tham gia |
@@ -79,7 +79,7 @@ Lược đồ v7 (QT4, ADR-0019 mục 2.4): `tmylink-core::directory::apply` đ�
 đồng bộ, không sao lưu). Ghim/giám sát mục bản phát là `settings` `danhba.ghim.<mã>` / `danhba.giamsat.<mã>` (= liên kết lúc bật), chỉ ghi theo lựa chọn
 của người dùng. **Mọi chỗ đọc danh bạ dùng view `directory_systems`** (`Store::directory_*`), không đọc thẳng bảng `systems`.
 "Hệ thống của tôi" (ADR-0028) là `settings` `danhba.cuatoi.<mã>` (`1`/`0`, mọi loại mục), ghi từng thay đổi qua `Store::change_my_systems`, đọc qua `Store::my_systems`; đi theo
-TsuLink và `.tsubak`, không lên máy chủ đơn vị.
+`.tsubak`, không lên máy chủ đơn vị.
 `danhba_seen` giữ tên miền người dùng đã thấy của từng mục: khác tên miền hiện tại ⇒ `Store::moved_systems` ⇒ thẻ có dấu báo, mở phải xác nhận
 (`acknowledge_system` chỉ nhận đúng liên kết đã hiện trong hộp hỏi). Tên đơn vị của bảng theo dõi là `settings` `don_vi.ten` (đồng bộ), chưa đặt thì
 lấy từ gói cài gần nhất (`Store::unit_name`).
