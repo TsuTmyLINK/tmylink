@@ -1828,7 +1828,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitErrOtherBuild =>
-      'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại đúng bản đó để rời đơn vị, rồi kích hoạt ở bản này.';
+      'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại app rồi thử lại. Vẫn báo lỗi này thì mở đúng bản kia để rời đơn vị trước.';
 
   @override
   String get unitErrBadKey => 'Máy chủ không nhận khoá thiết bị của máy này. Thử lại; vẫn lỗi thì báo quản trị đơn vị.';

@@ -21,6 +21,9 @@ DU = {
     "dieu_kien": [{"ma": m, "noi_dung": "x", "dat": True, "ngay": "2027-01-02", "bang_chung": "docs/x.md"} for m in kd.BAT_BUOC],
 }
 
+# YAML nhận cả `"if":` và `if :`.
+KHOA_IF_JOB = r"""(?m)^    ["']?if["']?\s*:"""
+
 
 class KiemDieuKien(unittest.TestCase):
     def doi(self, **k):
@@ -54,18 +57,23 @@ class KiemDieuKien(unittest.TestCase):
         s = (HERE.parents[1] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
         jobs = re.split(r"(?m)^  (?=[^\s#])", s.split("\njobs:\n", 1)[1])
         jobs = {j.split(":", 1)[0]: j for j in jobs if j.strip()}
-        lenh = [d.strip() for d in jobs["version"].splitlines() if "kiem_dieu_kien.py" in d]
-        self.assertEqual(lenh, ["run: python3 -I packaging/tools/kiem_dieu_kien.py"])
-        buoc = next(b for b in re.split(r"(?m)^      - ", jobs["version"]) if "kiem_dieu_kien.py" in b)
-        self.assertNotRegex(buoc, r"(?m)^\s*if:")
-        self.assertNotRegex(jobs["version"], r"(?m)^    if:")
+        buoc = [b for b in re.split(r"(?m)^      - ", jobs["version"]) if "kiem_dieu_kien.py" in b]
+        self.assertEqual(len(buoc), 1)
+        # Bước cổng chỉ có tên và lệnh: thêm `if`, `shell`, `env`... đều có thể làm nó báo đạt mà không kiểm.
+        dong = [d.strip() for d in buoc[0].splitlines() if d.strip() and not d.strip().startswith("#")]
+        self.assertEqual(len(dong), 2, dong)
+        self.assertTrue(dong[0].startswith("name: "), dong)
+        self.assertEqual(dong[1], "run: python3 -I packaging/tools/kiem_dieu_kien.py")
+        self.assertNotRegex(jobs["version"], KHOA_IF_JOB)
         self.assertNotIn("continue-on-error", s)
+        # `defaults.run.shell` (cả workflow hoặc job) đổi trình chạy của mọi bước.
+        self.assertNotRegex(s, r"""(?m)^\s*["']?defaults["']?\s*:""")
         self.assertGreater(len(jobs), 3)
         for ten, j in jobs.items():
             if ten != "version":
                 self.assertRegex(j, r"(?m)^    needs:[^#\n]*\bversion\b", ten)
                 # `if:` cấp job có thể cho job chạy dù job `version` đỏ; cấp bước (dọn khoá tạm) thì không sao.
-                self.assertNotRegex(j, r"(?m)^    if:", ten)
+                self.assertNotRegex(j, KHOA_IF_JOB, ten)
 
 
 if __name__ == "__main__":
