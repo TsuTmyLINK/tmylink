@@ -1,8 +1,8 @@
 # Tmy LINK
 
 **Bàn làm việc số cho cán bộ, công chức UBND cấp xã/phường.** Mở đúng hệ thống văn phòng điện tử trong một chạm, biết ngay
-hệ thống nào đang sập hoặc chậm, theo dõi văn bản đến/đi và hạn xử lý, đồng bộ máy tính với điện thoại bằng mã QR. Dữ liệu
-nằm trên thiết bị của bạn, không qua máy chủ nào.
+hệ thống nào đang sập hoặc chậm, theo dõi văn bản đến/đi và hạn xử lý. Dùng một mình thì dữ liệu
+nằm trên thiết bị của bạn; dùng theo đơn vị thì các máy đồng bộ qua máy chủ của đơn vị, đúng phân quyền.
 
 > Trạng thái: **đang xây dựng** (Phase P0 - kế hoạch). Lộ trình: [`docs/PLAN.md`](docs/PLAN.md).
 > Trang liên kết cũ của xã Núi Cấm vẫn giữ nguyên trong repo này và sẽ chuyển vào `legacy/`.

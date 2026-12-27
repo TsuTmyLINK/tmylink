@@ -1,5 +1,6 @@
 //! Nguyên liệu đồng bộ (ADR-0004 mục 4): xuất thay đổi kể từ một HLC và áp thay đổi nhận được theo LWW.
-//! Đồng bộ thiết bị TsuLink đã gỡ 27/12/2026 (ADR-0008); khôi phục `.tsubak` còn dùng bộ kiểm và áp lô. Ở đây chỉ có phần dữ liệu, lặp lại không tạo bản sao (idempotent).
+//! Đồng bộ thiết bị TsuLink đã gỡ 27/12/2026 (ADR-0008); khôi phục `.tsubak` còn dùng bộ kiểm thay đổi và luật
+//! LWW ở đây. Chỉ có phần dữ liệu, lặp lại không tạo bản sao (idempotent).
 
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -218,46 +219,6 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
-    /// Ghi một lô phiên bản nhận về (bản ghi nội dung và dòng nhật ký xen nhau) trong MỘT giao dịch, đúng thứ tự lô -
-    /// kết quả như áp lần lượt từng mục (phiếu HD-0038, `RowStore::put_many` của tsulink). Trả `seq` trong `sync_log` của
-    /// từng mục ngay sau khi áp mục đó: mục bị bỏ qua (bản cục bộ mới hơn, nhật ký trùng HLC) mang `seq` hiện có; khoá lặp
-    /// lại trong lô thì mục sau đè mục trước và nhận `seq` mới hơn. Vì vậy `seq` trả về chỉ tăng nghiêm ngặt khi không mục nào
-    /// bị bỏ qua. Một mục không hợp lệ ⇒ huỷ cả lô, không ghi gì (mọi kiểm tra chạy trước khi mở giao dịch).
-    pub fn apply_log_batch(&mut self, items: &[LogRow]) -> Result<Vec<u64>> {
-        if items.len() > MAX_BATCH {
-            return Err(Error::InvalidChange("batch too large"));
-        }
-        for it in items {
-            if let LogRow::Audit(a) = it {
-                check_audit(std::slice::from_ref(a))?;
-            }
-        }
-        let prepared = self.prepare_changes(items.iter().filter_map(|it| match it {
-            LogRow::Record(c) => Some(c),
-            LogRow::Audit(_) => None,
-        }))?;
-        let mut prepared = prepared.into_iter();
-        let tx = self.conn.transaction()?;
-        let mut seqs = Vec::with_capacity(items.len());
-        for it in items {
-            let (table, key) = match it {
-                LogRow::Record(c) => {
-                    let p = prepared.next().ok_or(Error::InvalidChange("batch"))?;
-                    write_changes(&tx, std::slice::from_ref(&p))?;
-                    (c.entity.table(), c.id.as_str())
-                }
-                LogRow::Audit(a) => {
-                    write_audit(&tx, std::slice::from_ref(a))?;
-                    (AUDIT_TABLE, a.hlc.as_str())
-                }
-            };
-            seqs.push(seq_of(&tx, table, key)?.ok_or(Error::InvalidChange("sync_log"))?);
-        }
-        crate::store::meta_set(&tx, "hlc", &self.hlc.last().to_string())?;
-        tx.commit()?;
-        Ok(seqs)
-    }
-
     /// Hợp nhật ký nhận được (chỉ thêm, trùng HLC bỏ qua).
     pub fn apply_audit(&mut self, entries: &[AuditEntry]) -> Result<usize> {
         if entries.len() > MAX_BATCH {
@@ -403,7 +364,7 @@ fn read_change(r: &Row<'_>, e: Entity) -> Result<Change> {
     })
 }
 
-// ---- Nhật ký số thứ tự cho TsuLink (lược đồ v4, ADR-0008 mục 2.3) ----
+// ---- Nhật ký số thứ tự (từ thời TsuLink; bảng và trigger còn trong lược đồ v4, ADR-0008 mục 2.3) ----
 
 /// Tên bảng nhật ký thao tác khi đi qua đồng bộ (khoá = HLC, bất biến).
 pub const AUDIT_TABLE: &str = "audit_log";

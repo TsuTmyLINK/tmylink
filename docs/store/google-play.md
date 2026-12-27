@@ -94,7 +94,6 @@ Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày 
 - Định nghĩa: "'Collect' means transmitting data from your app off a user's device"; dữ liệu "only processed locally on the user's
   device and not sent off device does not need to be disclosed"; dữ liệu "unreadable by you or anyone other than the sender and
   recipient as a result of end-to-end encryption does not need to be disclosed".
-- (c) Đồng bộ LAN mTLS đầu-cuối giữa máy của chính người dùng ⇒ thuộc ngoại lệ đầu-cuối, không khai.
 - (a) GET bản kê: không gửi loại dữ liệu người dùng nào trong danh mục của form (chỉ tên app, phiên bản, kênh, nền tảng - thông tin app, không phải người dùng); máy chủ là trang tĩnh. **Kiểm lại ngày
   gửi**: website chính `tsumind.com` không ghi log định danh theo yêu cầu bản kê (hỏi phiên `tsumind` bằng phiếu nếu chưa có xác nhận) -
   nếu có lưu IP gắn định danh thì khai lại theo form.

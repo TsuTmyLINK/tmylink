@@ -1008,6 +1008,16 @@ mod tests {
         assert_eq!(unit_qr_scan_luma(10, 10, 10, vec![255; 50]), None);
         assert_eq!(unit_qr_scan_luma(16, 16, 16, vec![255; 256]), None);
         let (s, img) = super::super::qr::tests::ve_qr("https://tmylink.tsumind.com/kich-hoat#abcd-efgh-jkmn");
+        // Camera Android thường trả hàng dài hơn bề ngang ảnh: phần đệm (điểm đen) không được lẫn vào ảnh.
+        let dem: Vec<u8> = img
+            .chunks(s as usize)
+            .flat_map(|h| h.iter().copied().chain([0u8; 16]))
+            .collect();
+        assert_eq!(
+            unit_qr_scan_luma(s, s, s + 16, dem).as_deref(),
+            Some("ABCDEFGHJKMN")
+        );
+        assert_eq!(unit_qr_scan_luma(s, s, s - 1, img.clone()), None);
         assert_eq!(unit_qr_scan_luma(s, s, s, img).as_deref(), Some("ABCDEFGHJKMN"));
         // QR ghép đôi TsuLink của bản cũ hoặc trang khác ⇒ bỏ qua.
         let (s, img) = super::super::qr::tests::ve_qr("tsulink:1?app=tmylink&fp=AB");

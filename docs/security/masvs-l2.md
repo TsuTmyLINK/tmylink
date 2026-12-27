@@ -33,21 +33,21 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
 | CRYPTO-1 | Mật mã mạnh, hiện hành | SQLCipher v4 (AES-256-CBC + HMAC-SHA512); `.tsubak` XChaCha20-Poly1305 + Argon2id 64 MiB/3 lượt (ADR-0010); PIN băm Argon2id 19 MiB/2 lượt trong lõi Rust (`crates/tmylink-ffi/src/api/pin.rs`, Dart gọi qua `app_lock.dart`); bản kê + mô tả gói Ed25519 `verify_strict` (T25); TLS qua rustls. Mọi thuật toán dùng thư viện đã kiểm định (Rust; SQLCipher qua SQLite3MC là C), không tự viết | Đạt |
-| CRYPTO-2 | Quản lý khoá đúng | Khoá CSDL, khoá kho đồng bộ, danh tính thiết bị chỉ trong Android Keystore (qua `flutter_secure_storage`), không xuất ra tệp; khoá công khai bản kê ghim lúc dựng (không tải JWKS); khoá ký APK `tmylink-apk-2026` chỉ ở Environment `release`, mã dựng (Gradle, plugin) không thấy khoá - ký lại bằng `apksigner` ở job `ky-cap-nhat` rồi đối chiếu vân tay ghim `data/android/apk-signing-cert.sha256` (ADR-0012 mục 2.6) | Đạt |
+| CRYPTO-2 | Quản lý khoá đúng | Khoá CSDL trong kho bí mật dùng Android Keystore (qua `flutter_secure_storage`), không xuất ra tệp; khoá thiết bị của chế độ Đơn vị là ES256 không xuất được trong Android Keystore/StrongBox (ADR-0022 W2); khoá công khai bản kê ghim lúc dựng (không tải JWKS); khoá ký APK `tmylink-apk-2026` chỉ ở Environment `release`, mã dựng (Gradle, plugin) không thấy khoá - ký lại bằng `apksigner` ở job `ky-cap-nhat` rồi đối chiếu vân tay ghim `data/android/apk-signing-cert.sha256` (ADR-0012 mục 2.6) | Đạt |
 
 ## MASVS-AUTH
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
 | AUTH-1 | Giao thức xác thực từ xa an toàn | Chế độ Trên máy: không tài khoản, không máy chủ. Chế độ Đơn vị: thách thức một lần ký bằng khoá thiết bị ES256 trong Android Keystore, phiên 10 phút (ADR-0022, THREAT_MODEL T53) | Đạt |
-| AUTH-2 | Xác thực cục bộ an toàn | PIN do người dùng đặt, bộ kiểm Argon2id trong kho bí mật; khoá tạm sau nhiều lần sai (`PinLockedOut`); sinh trắc học `local_auth` chỉ mở khoá app, không thay PIN; khoá lại khi ở nền > 1 phút (`backgroundGrace`); màn đồng bộ đóng cổng khi app khoá (T23) | Đạt |
-| AUTH-3 | Xác thực thêm cho thao tác nhạy cảm | Đổi/tắt PIN yêu cầu PIN hiện tại; khôi phục `.tsubak` cần mật khẩu sao lưu; xoá danh sách thiết bị đã ghép có hộp xác nhận | Đạt |
+| AUTH-2 | Xác thực cục bộ an toàn | PIN do người dùng đặt, bộ kiểm Argon2id trong kho bí mật; khoá tạm sau nhiều lần sai (`PinLockedOut`); sinh trắc học `local_auth` chỉ mở khoá app, không thay PIN; khoá lại khi ở nền > 1 phút (`backgroundGrace`) | Đạt |
+| AUTH-3 | Xác thực thêm cho thao tác nhạy cảm | Đổi/tắt PIN yêu cầu PIN hiện tại; khôi phục `.tsubak` cần mật khẩu sao lưu | Đạt |
 
 ## MASVS-NETWORK
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| NETWORK-1 | Kết nối an toàn | Chỉ lõi Rust gọi mạng (`network-egress.json`, cổng `check-network-egress.sh`): `https` + rustls; Android dùng kho gốc Mozilla `webpki-root-certs` (ADR-0007 mục 9); giám sát chỉ `HEAD`, chặn loopback/link-local/IP riêng trừ khi gói đã ký khai (T6); không `usesCleartextTraffic` (mặc định tắt từ targetSdk 28); LAN chỉ mTLS | Đạt |
+| NETWORK-1 | Kết nối an toàn | Chỉ lõi Rust gọi mạng (`network-egress.json`, cổng `check-network-egress.sh`): `https` + rustls; Android dùng kho gốc Mozilla `webpki-root-certs` (ADR-0007 mục 9); giám sát chỉ `HEAD`, chặn loopback/link-local/IP riêng trừ khi gói đã ký khai (T6); không `usesCleartextTraffic` (mặc định tắt từ targetSdk 28) | Đạt |
 | NETWORK-2 | Ghim danh tính khi cần | Bản kê/mô tả gói: ghim khoá ký Ed25519 (nội dung tự xác thực, không phụ thuộc TLS); APK cập nhật: so chứng thư ký với app đang chạy (`UpdateRules.sameSigners`). Giám sát tới hệ thống của đơn vị: không ghim (địa chỉ do người dùng/gói chọn) - có chủ đích | Đạt |
 
 ## MASVS-PLATFORM
