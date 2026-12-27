@@ -93,6 +93,9 @@ jobs:
       - name: Kênh Play - TMY_CHANNEL vào đúng appChannel
         working-directory: apps/tmylink
         run: flutter test --dart-define=TMY_CHANNEL=play --dart-define=TMY_EXPECT_CHANNEL=play test/app_channel_test.dart
+      - name: Chế độ Đơn vị - TMY_UNIT tới đúng unitBuildEnv
+        working-directory: apps/tmylink
+        run: flutter test --dart-define=TMY_UNIT=production --dart-define=TMY_EXPECT_UNIT=production test/unit_env_define_test.dart
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: '17' }
       # Bộ đệm phụ thuộc Gradle: Maven Central trả 429 khi runner tải lại từ đầu mỗi lượt (08/12/2026). Chỉ ở workflow kiểm -
@@ -115,6 +118,11 @@ jobs:
           # Quyền cài gói CHỈ ở kênh github; bản Play không có (chính sách Play, DISTRIBUTION_TRUST 1.3 điểm 6).
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$aapt2" dump permissions "$apk" | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::APK github thiếu quyền cài gói"; exit 1; }
+          # Bí danh nhận liên kết kích hoạt phải BẬT trong manifest gộp (unitLinkEnabled đọc TMY_UNIT ở build.gradle.kts).
+          "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" > "$RUNNER_TEMP/manifest.txt"
+          grep -A4 'name(0x01010003)="[^"]*\.UnitActivationLink"' "$RUNNER_TEMP/manifest.txt" > "$RUNNER_TEMP/bi-danh.txt" \
+            || { echo "::error::APK thiếu bí danh UnitActivationLink"; exit 1; }
+          grep -q 'enabled(0x0101000e)=true' "$RUNNER_TEMP/bi-danh.txt" || { echo "::error::Bí danh UnitActivationLink chưa bật"; exit 1; }
           # Bản Play KHÔNG được có quyền cài gói (plugin có thể gộp quyền vào manifest).
           aab=build/app/outputs/bundle/playRelease/app-play-release.aab
           if unzip -p "$aab" base/manifest/AndroidManifest.xml | strings | grep -q REQUEST_INSTALL_PACKAGES; then
@@ -174,4 +182,5 @@ jobs:
         with:
           name: tmylink-windows-x64-goi
           path: out/
-          retention-days: 7
+          # Bản chưa ký, máy chủ chính thức, không qua cổng phát hành: chỉ giữ đủ để soi lỗi CI.
+          retention-days: 1

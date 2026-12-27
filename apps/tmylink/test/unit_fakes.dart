@@ -466,6 +466,7 @@ void seedUnit(FakeUnitEngine e) {
     fullName: 'Người Dùng Giả',
     unitName: 'UBND xã Giả Lập',
     hardwareKey: true,
+    env: UnitEnv.staging,
     confirmed: true,
   );
   storage.values[UnitSecretKeys.profile] = jsonEncode(profile.toJson());

@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "can_cu": "ADR-0044 mục 2.3 của bộ quy ước; ADR-0022; docs/PLAN.md Phase PH1",
+  "dieu_kien": [
+    {
+      "ma": "noi_luu_du_lieu",
+      "noi_dung": "Đã xác minh quy định về nơi lưu dữ liệu áp cho đơn vị sử dụng",
+      "ai_xac_nhan": "chủ dự án",
+      "dat": false,
+      "ngay": null,
+      "bang_chung": null
+    },
+    {
+      "ma": "ho_so_phap_ly",
+      "noi_dung": "Đã có hợp đồng xử lý dữ liệu với đơn vị, hồ sơ đánh giá tác động và hồ sơ chuyển dữ liệu ra nước ngoài",
+      "ai_xac_nhan": "chủ dự án",
+      "dat": false,
+      "ngay": null,
+      "bang_chung": null
+    },
+    {
+      "ma": "cong_bo_rieng_tu",
+      "noi_dung": "Trang /privacy, PRIVACY.md và tờ khai An toàn dữ liệu trên cửa hàng đã cập nhật",
+      "ai_xac_nhan": "agent, chủ dự án duyệt câu chữ (O5)",
+      "dat": false,
+      "ngay": null,
+      "bang_chung": null
+    },
+    {
+      "ma": "ra_doc_lap_w1_w8",
+      "noi_dung": "Đã rà độc lập W1-W8 theo mô hình đe doạ, không còn phát hiện mức cao",
+      "ai_xac_nhan": "lượt rà độc lập (TT8)",
+      "dat": false,
+      "ngay": null,
+      "bang_chung": null
+    }
+  ]
+}
