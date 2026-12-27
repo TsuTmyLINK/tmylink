@@ -323,7 +323,7 @@ void main() {
       expect(a.storage.values, that.storage.values);
       expect(a.keys.exists, isTrue);
       expect(a.calls, isEmpty);
-      await expectLater(a.unit.activate('ABCDEFGHJKMN'), throwsStateError);
+      await expectLater(a.unit.activate('ABCDEFGHJKMN'), throwsA(isA<UnitOtherBuildData>()));
     });
 
     test('kích hoạt bấm trong lúc đang dọn nốt ⇒ chờ dọn xong, khoá mới còn nguyên', () async {

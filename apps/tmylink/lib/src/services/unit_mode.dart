@@ -85,7 +85,7 @@ final class UnitProfile {
     final s = [j['device'], j['account'], j['unit'], j['fullName'], j['unitName']];
     if (s.any((x) => x is! String)) return null;
     // Hồ sơ trước 27/12/2026 không ghi máy chủ: khi đó chỉ có bản thử nội bộ, coi là staging. Ngoại lệ: bản dựng CI từ `39e6445` và
-    // `9a9c31d` đã chạy production mà chưa ghi - không phát cho ai, không dùng để kích hoạt (PLAN PH1).
+    // `9a9c31d` đã chạy production mà chưa ghi; phải xác nhận không máy nào kích hoạt bằng hai bản đó trước khi phát hành (PLAN PH1).
     final env = rust.UnitEnv.values.asNameMap()[j['env'] ?? rust.UnitEnv.staging.name];
     if (env == null) return null;
     return UnitProfile(
@@ -105,6 +105,11 @@ final class UnitProfile {
 /// chủ cần quản trị thu hồi rồi cấp mã mới.
 final class UnitSavedOnServerOnly implements Exception {
   const UnitSavedOnServerOnly();
+}
+
+/// Máy còn hồ sơ đơn vị của bản dựng dùng máy chủ khác (bản thử cài đè bản chính thức) ⇒ không kích hoạt chồng.
+final class UnitOtherBuildData implements Exception {
+  const UnitOtherBuildData();
 }
 
 /// Chưa bật khoá app (PIN) - chế độ Đơn vị bắt buộc (T53).
@@ -242,7 +247,10 @@ final class RustUnitActivator implements UnitActivator {
   Future<UnitProfile> activate(String code) => _serial(() => _activateOnce(code));
 
   Future<UnitProfile> _activateOnce(String code) async {
-    if (await storage.read(UnitSecretKeys.profile) != null) throw StateError('đã kích hoạt');
+    if (await storage.read(UnitSecretKeys.profile) != null) {
+      if ((await _stored())?.env case final e? when e != env) throw const UnitOtherBuildData();
+      throw StateError('đã kích hoạt');
+    }
     if (!await lockEnabled()) throw const UnitLockRequired();
     try {
       // Bản đệm cũ dở dang (lần kích hoạt trước hỏng, hoặc app bị giết giữa lúc dọn khi rời/thu hồi: hồ sơ đã xoá mà khoá còn - khoá
