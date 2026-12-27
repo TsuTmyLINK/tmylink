@@ -205,7 +205,7 @@
     "dang_ky_danh_thuc": {
       "doi_tuong": "thiet_bi",
       "cho_phep": { "lanh_dao": ["ban_than"], "truong_bo_phan": ["ban_than"], "van_thu": ["ban_than"], "cong_chuc": ["ban_than"], "quan_tri": ["ban_than"] },
-      "ghi_chu": "Thiết bị gửi mã FCM của chính nó."
+      "ghi_chu": "Thiết bị Android gửi mã FCM của chính nó, qua POST /v1/danh-thuc (dong-bo.md mục 5a), không qua /v1/lenh."
     },
     "bao_trang_thai_he_thong": {
       "doi_tuong": "trang_thai_he_thong",

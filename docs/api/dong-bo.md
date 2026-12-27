@@ -15,7 +15,7 @@ thời điểm là mili-giây Unix UTC. Mọi bản ghi có `version` (số nguy
 | `don_vi` | `id`, `ten`, `cau_hinh_nhac` | Một mỗi DO |
 | `bo_phan` | `id`, `ten`, `thu_tu`, `da_xoa` | Cơ cấu |
 | `tai_khoan` | `id`, `ho_ten`, `chuc_vu`, `bo_phan`, `vai_tro`, `phu_trach[]`, `trang_thai` (`hoat_dong`/`khoa`) | Không email, SĐT, CCCD |
-| `thiet_bi` | `id`, `tai_khoan`, `ten`, `nen_tang`, `khoa_cong_khai` (SPKI P-256), `khoa_phan_cung` (1/0/NULL, lời khai của máy lúc kích hoạt, chỉ hiện cho quản trị), `danh_thuc` (mã FCM, mã hoá), `trang_thai` | Tối đa 3 hoạt động mỗi tài khoản |
+| `thiet_bi` | `id`, `tai_khoan`, `ten`, `nen_tang`, `khoa_cong_khai` (SPKI P-256), `khoa_phan_cung` (1/0/NULL, lời khai của máy lúc kích hoạt, chỉ hiện cho quản trị), `danh_thuc` (bỏ, luôn trống: mã FCM ở mục 5a), `trang_thai` | Tối đa 3 hoạt động mỗi tài khoản |
 | `van_ban` | `chieu` (`den`/`di`), `so_ky_hieu`, `ngay_ban_hanh`, `ngay_den`, `co_quan_ban_hanh`, `trich_yeu`, `do_khan` (0 thường, 1 khẩn, 2 hoả tốc), `ghi_chu_so`; giao việc: `bo_phan_chu_tri`, `nguoi_chu_tri`, `bo_phan_phoi_hop[]`, `nguoi_phoi_hop[]`, `lanh_dao_chi_dao`, `y_kien_chi_dao`, `han_xu_ly`, `ket_qua_du_kien`, `chia_se[]`; tiến độ: `trang_thai` (`moi`/`dang_xu_ly`/`hoan_thanh`/`huy`), `tien_do_phan_tram`, `ghi_chu_tien_do`, `ngay_hoan_thanh`, `ket_qua`; `xoa_luc`, `nguoi_xoa` (thùng rác; `nguoi_xoa` chỉ ra ở `GET /v1/thung-rac`) | Không có trường độ mật (ADR-0022 mục 2.7) |
 | `gia_han` | `id`, `van_ban`, `nguoi_de_nghi`, `han_de_nghi`, `ly_do`, `trang_thai` (`cho`/`dong_y`/`tu_choi`), `nguoi_duyet` | Đi qua đồng bộ NHÚNG trong `van_ban.gia_han[]` (mục 4) |
 | `nhac` | `id`, `van_ban`, `nguoi_nhan`, `moc` (`truoc_3`/`truoc_1`/`dung_han`/`qua_han`/`tong_hop`), `ngay`, `da_toi`, `da_xem` | Máy chủ tạo |
@@ -202,10 +202,9 @@ theo văn bản - `quyen.json` `xem.gia_han`, nên thu hồi/chiếu/nén đi c�
 
 ## 5. Nhắc việc và đôn đốc
 
-Mốc A của TT5 (máy chủ) xong 23/12/2026: lịch nhắc, lệnh đôn đốc, biên nhận, `da_toi`. FCM (`dang_ky_danh_thuc`, cần O7) ở mốc C - tới lúc đó lệnh
-này trả `lenh_la`.
+Mốc A của TT5 (máy chủ) xong 23/12/2026: lịch nhắc, lệnh đôn đốc, biên nhận, `da_toi`. Đánh thức qua FCM: mục 5a.
 
-- **Lịch**: MỘT Alarm của DO cho hai lịch - sao lưu 02:30 và nhắc `gio` (mặc định 07:30), giờ Việt Nam (`UTC+7`, không giờ mùa hè); mốc kế
+- **Lịch**: MỘT Alarm của DO cho hai lịch - sao lưu 02:30 và nhắc `gio` (mặc định 07:30), giờ Việt Nam (`UTC+7`, không giờ mùa hè), cộng lượt đánh thức đang chờ (mục 5a); mốc kế
   của từng lịch lưu trong DO, Alarm đặt vào mốc sớm hơn. `cau_hinh_nhac` mặc định:
   `{"truoc_ngay": [3, 1], "gio": "07:30", "qua_han": "moi_ngay_lam_viec", "ngay_nghi": [6, 7], "ngay_le": [], "tong_hop_lanh_dao": true}`
   (`ngay_nghi` theo ISO: thứ hai = 1 ... chủ nhật = 7; `ngay_le` là danh sách `YYYY-MM-DD` đơn vị tự nhập; `truoc_ngay` ⊆ `[3, 1]`; `qua_han`
@@ -260,11 +259,26 @@ này trả `lenh_la`.
   khay mới dừng. Mặc định mở ẩn cùng Windows (tắt được). Một bản app mỗi phiên đăng nhập nên không tự giành kết nối (`4000`) với chính mình.
 - **Android chạy nền (TT5 mốc B3c)**: WorkManager khoảng 15 phút một lượt khi có mạng và pin không yếu (hệ điều hành có thể hoãn khi Doze): lấy
   phiên, mở WebSocket, nhận phần còn thiếu, hiện thông báo số đếm, gửi `da_toi`, đóng. App đang mở ⇒ lượt nền nhường kết nối của giao diện
-  (không tự gây `4000`). Máy đang khoá màn hình không ký được ⇒ bỏ lượt; "đã tới" vì vậy có thể trễ tới khi mở khoá máy (mốc C dùng FCM).
+  (không tự gây `4000`). Máy đang khoá màn hình không ký được ⇒ bỏ lượt; "đã tới" vì vậy có thể trễ tới khi mở khoá máy.
 - **"Chưa nhận"**: app của người đôn đốc tự hiện khi `toi_luc` còn trống sau 2 giờ kể từ `gui_luc` (không cần sự kiện riêng từ máy chủ).
-- **Giao khi app đóng (mốc C)**: người nhận không có phiên mở ⇒ gửi FCM tới từng thiết bị đã `dang_ky_danh_thuc`, thân chỉ
-  `{"t": "<mã ngẫu nhiên>"}` (không liên kết được với bản ghi). App thức dậy ⇒ lấy phiên ⇒ kéo `thay-doi` ⇒ hiện thông báo cục bộ (`private` trên
-  màn khoá) ⇒ gửi `da_toi`.
+- **Giao khi app đóng**: mục 5a.
+
+## 5a. Đánh thức app Android đang đóng (FCM, TT5 mốc C)
+
+Phần máy chủ xong 27/12/2026, chưa bật: cần secret `FCM_TAI_KHOAN` (O7) và phần app. Thiếu secret ⇒ máy chủ không lưu mã, không gửi; lượt nền 15 phút của app vẫn chạy.
+
+- **Đăng ký**: `POST /v1/danh-thuc` `{"v": 1, "ma": "<mã FCM>" | null}` (Bearer) ⇒ `{"v": 1}`. Mã của chính thiết bị đang gọi, `null` = bỏ. Chỉ thiết bị `android` (khác ⇒
+  `khong_du_quyen`); `ma` theo khuôn `[A-Za-z0-9_:-]{32,1024}`. App gửi mỗi lần mở, khi Google đổi mã và mỗi ngày một lần ở lượt nền; mã không đổi thì máy chủ chỉ ghi lại sau 30 ngày.
+  Tối đa 10 lần ghi mỗi ngày mỗi thiết bị (`qua_nhieu`, `Retry-After` 3 600). Không qua `/v1/lenh` (`lenh_la`), không ghi kiểm toán, không vào `thay_doi`.
+- **Lưu**: bảng `danh_thuc` của DO, AES-256-GCM, khoá dẫn xuất từ `KEK_TEP` riêng cho từng đơn vị, gắn mã đơn vị + mã thiết bị. Không vào bản sao lưu (khôi phục, xoay bỏ KEK cũ ⇒ app tự
+  đăng ký lại). Xoá ngay khi thu hồi thiết bị, khoá/xoá tài khoản, ngừng đơn vị, Google báo mã đã chết; bảo trì xoá mã quá 90 ngày không được báo lại.
+- **Khi nào gửi**: tạo nhắc hoặc đôn đốc ⇒ đánh dấu mọi máy Android của người nhận mà không có WebSocket sống (90 giây gần nhất có `ping` hoặc vừa mở), cùng giao dịch với bản ghi; Alarm nổ ngay để
+  gửi. Mỗi lượt tối đa 35 máy (gói Free: 50 yêu cầu ra ngoài mỗi lượt), 6 máy một lúc; còn nữa ⇒ Alarm kế nổ ngay. Lỗi tạm ⇒ thử lại sau 5 phút, bỏ sau 1 giờ. Có thể gửi lặp, không gửi sót im
+  lặng: app coi mã đánh thức chỉ là gợi ý kéo. Gửi lỗi không chặn sao lưu hay lịch nhắc.
+- **Gửi gì**: `{"t": "<128 bit ngẫu nhiên>"}`, ưu tiên cao, sống 24 giờ, một khoá gộp chung. Không tên, nội dung, mã bản ghi, mã đơn vị. Google vẫn biết máy nào được đánh thức và lúc nào.
+  Máy chủ chỉ gọi `oauth2.googleapis.com` và `fcm.googleapis.com`; `www.googleapis.com` trong `network-egress.json` (`neutral_hosts`) chỉ là tên quyền OAuth, không phải nơi kết nối.
+- **App nhận**: máy đang mở khoá ⇒ lấy phiên, kéo `thay-doi`, hiện thông báo số đếm như mục 5, gửi `da_toi`. Máy đang khoá màn hình không ký được ⇒ hiện thông báo chung, không số đếm ("Có nhắc
+  việc mới, mở khoá máy để xem"); "đã tới" vì vậy có thể trễ tới khi mở khoá.
 
 ## 6. Tệp
 
@@ -329,7 +343,8 @@ Thân lỗi: `{v, loi, chi_tiet?}`; `chi_tiet` là câu tiếng Việt cho ngư�
 | Mọi yêu cầu, theo IP: có phiên hợp lệ | 600 / phút |
 | Mọi yêu cầu, theo IP: không có phiên, phiên sai hoặc hết hạn | 60 / phút |
 | Thách thức + phiên, theo thiết bị | 30 / 10 phút |
-| Yêu cầu gửi lệnh + gửi trạng thái hệ thống, theo thiết bị | 120 / phút |
+| Yêu cầu gửi lệnh + gửi trạng thái hệ thống + đăng ký đánh thức, theo thiết bị | 120 / phút |
+| Ghi mã đánh thức (mục 5a) | 10 / ngày mỗi thiết bị |
 | Gửi trạng thái hệ thống (mục 3d) | 48 / ngày mỗi thiết bị, 3 000 / ngày cả đơn vị |
 | Số lệnh, theo thiết bị (đếm trong DO; vượt ⇒ cả lô `429`, không ghi gì) | 1 200 / phút, 3 000 / ngày; cả đơn vị 5 000 / ngày (ngày UTC, đổi lúc 07:00 giờ Việt Nam; ADR-0026); riêng lệnh và tệp bị từ chối 200 / phút, 2 000 / ngày, chạm mức này thì lệnh hợp lệ cũng phải chờ. `Retry-After` 60 giây, gửi lệnh vượt trần ngày thì 3 600 giây. App phải hoãn gửi nhưng vẫn mở WebSocket và nhận thay đổi, đồng thời báo người dùng việc đang nằm chờ |
 | Kéo thay đổi + ảnh chụp + mở WebSocket + đọc trạng thái hệ thống, theo thiết bị | 60 / phút |
