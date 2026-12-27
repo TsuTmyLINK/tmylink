@@ -182,4 +182,5 @@ jobs:
         with:
           name: tmylink-windows-x64-goi
           path: out/
-          retention-days: 7
+          # Bản chưa ký, máy chủ chính thức, không qua cổng phát hành: chỉ giữ đủ để soi lỗi CI.
+          retention-days: 1

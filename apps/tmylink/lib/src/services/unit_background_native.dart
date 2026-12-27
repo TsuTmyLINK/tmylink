@@ -93,6 +93,7 @@ Future<void> _runUnitTask() async {
       storage: storage,
       cachePath: cachePath,
       lockEnabled: () => AppLockController.readEnabled(storage),
+      background: true,
     ),
     keys: keys,
     storage: storage,

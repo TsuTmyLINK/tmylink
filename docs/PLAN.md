@@ -1347,6 +1347,12 @@ Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trư�
 - [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5)
 - [ ] `assetlinks.json` thêm vân tay Play App Signing
 - [ ] Thử bản phát hành Android trên máy thật (mục 7)
+- [ ] Trước khi duyệt Environment `release`: commit của thẻ phải chứa `packaging/tools/kiem_dieu_kien.py` (thẻ chạy workflow của chính commit đó;
+      `39e6445`, `9a9c31d` đã dựng production mà chưa có cổng) (rà PR #235)
+- [ ] Trước khi phát hành: xác nhận không máy nào kích hoạt bằng bản dựng từ `39e6445` hoặc `9a9c31d`; hồ sơ của chúng không ghi máy chủ nên bản
+      mới sẽ dọn như dữ liệu thử (rà PR #235)
+- [ ] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (rà PR #235)
+- [ ] Kiểm bí danh App Link và `TMY_UNIT` cả trên AAB `play` (rà PR #235)
 - [x] Hồ sơ đơn vị trên máy ghi môi trường máy chủ: bản chính thức cài đè bản thử thì tự dọn dữ liệu thử; chiều ngược lại không dùng và không xoá (27/12/2026)
 - [x] (27/12/2026) Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
 - [x] `docs/security/{masvs-l2,asvs-l2}.md`: phạm vi đã có máy chủ đơn vị, các chương máy chủ ghi "chờ rà TT8" (27/12/2026)

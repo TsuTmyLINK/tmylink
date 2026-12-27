@@ -90,12 +90,14 @@ final class FlakyStorage implements KeyStorage {
   Object? error,
   bool lock = true,
   UnitEnv env = UnitEnv.staging,
+  bool background = false,
 }) {
   final keys = FakeDeviceKeys();
   final storage = FlakyStorage();
   final calls = <String>[];
   final unit = RustUnitActivator(
     env: env,
+    background: background,
     keys: keys,
     storage: storage,
     cachePath: '/gia/don-vi/ban-dem.db',
@@ -293,6 +295,21 @@ void main() {
         await a.unit.finishInterruptedWipe();
         expect(await a.unit.current(), isNotNull);
       }
+    });
+
+    test('lượt nền không tự dọn hồ sơ bản thử, chỉ dọn nốt theo dấu đã có', () async {
+      final thu = _activator();
+      await thu.unit.activate('ABCDEFGHJKMN');
+      final a = _activator(env: UnitEnv.production, background: true);
+      a.storage.values.addAll(thu.storage.values);
+      a.keys.exists = true;
+      await a.unit.finishInterruptedWipe();
+      expect(a.storage.values, thu.storage.values);
+      expect(a.keys.exists, isTrue);
+      a.storage.values[UnitSecretKeys.wiping] = '1';
+      await a.unit.finishInterruptedWipe();
+      expect(a.storage.values, isEmpty);
+      expect(a.keys.exists, isFalse);
     });
 
     test('bản thử cài đè bản chính thức ⇒ không dùng, nhưng KHÔNG xoá dữ liệu thật và không kích hoạt chồng', () async {

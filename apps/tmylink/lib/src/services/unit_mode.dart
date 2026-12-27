@@ -84,7 +84,8 @@ final class UnitProfile {
     if (j is! Map || j['v'] != 1) return null;
     final s = [j['device'], j['account'], j['unit'], j['fullName'], j['unitName']];
     if (s.any((x) => x is! String)) return null;
-    // Hồ sơ trước 27/12/2026 không ghi máy chủ: khi đó chỉ có bản thử nội bộ, luôn là staging.
+    // Hồ sơ trước 27/12/2026 không ghi máy chủ: khi đó chỉ có bản thử nội bộ, coi là staging. Ngoại lệ: bản dựng CI từ `39e6445` và
+    // `9a9c31d` đã chạy production mà chưa ghi - không phát cho ai, không dùng để kích hoạt (PLAN PH1).
     final env = rust.UnitEnv.values.asNameMap()[j['env'] ?? rust.UnitEnv.staging.name];
     if (env == null) return null;
     return UnitProfile(
@@ -135,8 +136,8 @@ abstract interface class UnitActivator {
   Future<bool> hasLocalData();
 
   /// Dọn nốt khi lượt dọn trước (rời/thu hồi) bị cắt giữa chừng. Chỉ dựa vào dấu [UnitSecretKeys.wiping], KHÔNG suy từ việc hồ sơ đọc
-  /// ra rỗng: kho khoá lỗi tạm thời không được làm mất dữ liệu còn tốt. Bản chính thức cài đè bản thử ⇒ dọn cả dữ liệu thử (hồ sơ
-  /// đọc được và ghi rõ máy chủ thử).
+  /// ra rỗng: kho khoá lỗi tạm thời không được làm mất dữ liệu còn tốt. Bản chính thức cài đè bản thử ⇒ dọn cả dữ liệu thử
+  /// (hồ sơ đọc được, ghi máy chủ thử hoặc có từ trước khi ghi máy chủ); chỉ giao diện dọn, lượt nền thì không.
   Future<void> finishInterruptedWipe();
 
   /// Người dùng xác nhận họ tên + đơn vị.
@@ -159,6 +160,7 @@ final class RustUnitActivator implements UnitActivator {
     required this.storage,
     required this.cachePath,
     required this.lockEnabled,
+    this.background = false,
     UnitActivateFn? activateFn,
     Future<Uint8List> Function()? newDbKey,
     Future<void> Function(String path)? wipe,
@@ -175,6 +177,10 @@ final class RustUnitActivator implements UnitActivator {
 
   /// Khoá app (PIN) đang bật - kiểm lại ở đây, không chỉ ở giao diện.
   final Future<bool> Function() lockEnabled;
+
+  /// Lượt nền Android: isolate khác nên [_serial] không chặn được giao diện. Nếu nó tự ghi dấu dọn thì có thể xoá kích hoạt vừa tạo
+  /// ⇒ lượt nền chỉ dọn nốt theo dấu đã có, không tự bắt đầu dọn hồ sơ bản thử.
+  final bool background;
   final UnitActivateFn _activate;
   final Future<Uint8List> Function() _newDbKey;
   final Future<void> Function(String path) _wipe;
@@ -219,7 +225,8 @@ final class RustUnitActivator implements UnitActivator {
   Future<void> finishInterruptedWipe() => _serial(() async {
     if (await storage.read(UnitSecretKeys.wiping) != null) return _cleanup(resume: true);
     // Chiều ngược lại (bản thử cài đè bản chính thức) KHÔNG dọn: dữ liệu thật, có thể còn lệnh chưa gửi.
-    if (env == rust.UnitEnv.production && (await _stored())?.env == rust.UnitEnv.staging) await _cleanup();
+    if (background || env != rust.UnitEnv.production) return;
+    if ((await _stored())?.env == rust.UnitEnv.staging) await _cleanup();
   });
 
   @override

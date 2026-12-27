@@ -14,7 +14,7 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 | --- | --- | --- |
 | STORAGE | Đạt | - |
 | CRYPTO | Đạt | - |
-| AUTH | Đạt phần cục bộ; chế độ Đơn vị xem AUTH-1 | - |
+| AUTH | Đạt phần cục bộ; chế độ Đơn vị chờ rà | AUTH-1: rà độc lập máy chủ (TT8) |
 | NETWORK | Đạt | - |
 | PLATFORM | Đạt | - |
 | CODE | Đạt | Kiểm lại targetSdk theo hạn Play ngày gửi (Phase `⏰ Play Console`) |
@@ -39,7 +39,7 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| AUTH-1 | Giao thức xác thực từ xa an toàn | Chế độ Trên máy: không tài khoản, không máy chủ. Chế độ Đơn vị: thách thức một lần ký bằng khoá thiết bị ES256 trong Android Keystore, phiên 10 phút (ADR-0022, THREAT_MODEL T53) | Đạt |
+| AUTH-1 | Giao thức xác thực từ xa an toàn | Chế độ Trên máy: không tài khoản, không máy chủ. Chế độ Đơn vị: thách thức một lần ký bằng khoá thiết bị ES256 trong Android Keystore, phiên 10 phút (ADR-0022, THREAT_MODEL T53) | Trên máy: đạt. Đơn vị: chờ rà TT8 |
 | AUTH-2 | Xác thực cục bộ an toàn | PIN do người dùng đặt, bộ kiểm Argon2id trong kho bí mật; khoá tạm sau nhiều lần sai (`PinLockedOut`); sinh trắc học `local_auth` chỉ mở khoá app, không thay PIN; khoá lại khi ở nền > 1 phút (`backgroundGrace`) | Đạt |
 | AUTH-3 | Xác thực thêm cho thao tác nhạy cảm | Đổi/tắt PIN yêu cầu PIN hiện tại; khôi phục `.tsubak` cần mật khẩu sao lưu | Đạt |
 
@@ -54,7 +54,7 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
-| PLATFORM-1 | IPC an toàn | Thành phần do app khai: chỉ `MainActivity` `exported="true"` (launcher, không intent-filter dữ liệu, không deep link), mọi receiver `exported="false"` (`InstallResultReceiver`, `PackageReplacedReceiver`, receiver nhắc việc), activity trung chuyển `InstallResultActivity` cũng vậy; thành phần thư viện xuất ra trong manifest gộp (`SystemJobService` của WorkManager, `DiagnosticsReceiver`, `ProfileInstallReceiver`) đều đòi quyền hệ thống `BIND_JOB_SERVICE`/`DUMP` (rà 08/12); `PendingIntent` cài đặt gắn `setPackage` và tên lớp tường minh (cho phép mở activity phía bên tạo chỉ để hiện màn xác nhận cài, LO-0041), `PendingIntent` của thông báo "Đã cập nhật" bất biến (`FLAG_IMMUTABLE`); không `ContentProvider` xuất ra; `<queries>` chỉ `https` VIEW + Custom Tabs + PROCESS_TEXT. Kênh MethodChannel nội bộ (`com.tsumind.tmylink/*`) không mở ra app khác | Đạt |
+| PLATFORM-1 | IPC an toàn | Thành phần do app khai: `MainActivity` `exported="true"` (launcher) và bí danh `UnitActivationLink` `exported="true"`, chỉ nhận App Link đã xác minh `https://tmylink.tsumind.com/kich-hoat` (mã nằm sau `#`, chỉ điền sẵn vào ô nhập sau khi kiểm khuôn; T53, T55), mọi receiver `exported="false"` (`InstallResultReceiver`, `PackageReplacedReceiver`, receiver nhắc việc), activity trung chuyển `InstallResultActivity` cũng vậy; thành phần thư viện xuất ra trong manifest gộp (`SystemJobService` của WorkManager, `DiagnosticsReceiver`, `ProfileInstallReceiver`) đều đòi quyền hệ thống `BIND_JOB_SERVICE`/`DUMP` (rà 08/12); `PendingIntent` cài đặt gắn `setPackage` và tên lớp tường minh (cho phép mở activity phía bên tạo chỉ để hiện màn xác nhận cài, LO-0041), `PendingIntent` của thông báo "Đã cập nhật" bất biến (`FLAG_IMMUTABLE`); không `ContentProvider` xuất ra; `<queries>` chỉ `https` VIEW + Custom Tabs + PROCESS_TEXT. Kênh MethodChannel nội bộ (`com.tsumind.tmylink/*`) không mở ra app khác | Đạt |
 | PLATFORM-2 | WebView an toàn | Không dùng WebView (mở hệ thống bằng trình duyệt của máy / Custom Tabs, chỉ `https`) | Không áp dụng |
 | PLATFORM-3 | Giao diện không làm lộ dữ liệu | Khoá app khi mở và khi quay lại sau > 1 phút ở nền; thông báo chỉ số đếm; `FLAG_SECURE` BẬT mặc định ngay ở `onCreate` (`GuardBridge.kt`, P11 - chủ dự án chốt 09/12/2026): chặn chụp/ghi màn hình, che ảnh danh sách app gần đây. Người dùng cho phép chụp ở Cài đặt qua hộp cảnh báo + PIN hiện tại khi có khoá app (`device_guard_test.dart`) | Đạt |
 
@@ -65,16 +65,16 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 | CODE-1 | Nền tảng cập nhật | minSdk 26; targetSdk theo Flutter ghim (36 khi đối chiếu 06/12) | Đạt (kiểm lại ngày gửi Play) |
 | CODE-2 | Cơ chế bắt buộc cập nhật | Cổng phiên bản có chữ ký + modal khoá (`APP_INTEGRITY.md` 2, test `update_gate_test.dart`); cập nhật một chạm: `github` qua `PackageInstaller` (so tên gói, `versionCode` lớn hơn, cùng chứng thư - `UpdateRules`, test JVM `UpdateRulesTest`), `play` qua In-App Updates `IMMEDIATE` (ADR-0012) | Đạt |
 | CODE-3 | Chỉ thành phần không lỗ hổng đã biết | Phụ thuộc ghim (Cargo.lock, pubspec.lock, Gradle phiên bản cố định); `cargo deny`/quét trong `rust.yml`; Dependabot; lõi Rust an toàn bộ nhớ, không C/C++ mới | Đạt |
-| CODE-4 | Kiểm mọi đầu vào không tin cậy | Lõi Rust kiểm gói `.tmypack` (Ed25519), CSV/XLSX (T21), `.tsubak` (T24), bản kê (T25), QR (`rqrr`, kiểm kích thước, T23), bản ghi đồng bộ (T22); fuzz `table_read`, `backup_parse`, `manifest_verify` | Đạt |
+| CODE-4 | Kiểm mọi đầu vào không tin cậy | Lõi Rust kiểm gói `.tmypack` (Ed25519), CSV/XLSX (T21), `.tsubak` (T24), bản kê (T25), QR (`rqrr`, kiểm kích thước, T23), thông điệp máy chủ đơn vị (T66); fuzz `table_read`, `backup_parse`, `manifest_verify`, `sync_message` | Đạt |
 
 ## MASVS-PRIVACY
 
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
 | PRIVACY-1 | Tối thiểu quyền + truy cập dữ liệu | Quyền theo kênh ở `docs/store/google-play.md` mục 1a; `CAMERA` chỉ khi bấm quét (có giải thích trước), `POST_NOTIFICATIONS` tắt mặc định; gỡ `RECORD_AUDIO`, quyền bộ nhớ, `FOREGROUND_SERVICE*`; `REQUEST_INSTALL_PACKAGES` chỉ bản `github` | Đạt |
-| PRIVACY-2 | Không định danh/theo dõi | Không tài khoản, không ID quảng cáo, không telemetry/báo lỗi qua mạng, không SDK bên thứ ba có mạng (bản `play` chỉ thêm `app-update` của Google cho In-App Updates); header bản kê chỉ tên app/phiên bản/kênh/nền tảng | Đạt |
+| PRIVACY-2 | Không định danh/theo dõi | Chế độ Trên máy: không tài khoản. Chế độ Đơn vị: tài khoản do đơn vị cấp, chỉ để phân quyền. Không ID quảng cáo, không telemetry/báo lỗi qua mạng, không SDK bên thứ ba có mạng (bản `play` chỉ thêm `app-update` của Google cho In-App Updates); header bản kê chỉ tên app/phiên bản/kênh/nền tảng | Đạt |
 | PRIVACY-3 | Minh bạch | Trang `privacy` + `bao-mat` của website, hộp giải thích trước mỗi quyền nhạy cảm | Đạt |
-| PRIVACY-4 | Người dùng kiểm soát dữ liệu | Xuất CSV/XLSX, `.tsubak`, xoá bằng gỡ app; giám sát tắt mặc định, tắt được từng hệ thống | Đạt |
+| PRIVACY-4 | Người dùng kiểm soát dữ liệu | Xuất CSV/XLSX, `.tsubak`; dữ liệu trên máy xoá bằng gỡ app, dữ liệu đơn vị trên máy chủ xoá qua quản trị đơn vị (`/rieng-tu-don-vi/`); giám sát tắt mặc định, tắt được từng hệ thống | Đạt |
 
 ## MASVS-RESILIENCE (hồ sơ R - ngoài L2, tham khảo)
 

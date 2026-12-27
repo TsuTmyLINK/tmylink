@@ -52,14 +52,18 @@ class KiemDieuKien(unittest.TestCase):
 
     def test_release_goi_cong_o_job_dau_va_moi_job_cho_job_do(self):
         s = (HERE.parents[1] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        jobs = re.split(r"(?m)^  (?=[a-z][\w-]*:\s*$)", s.split("\njobs:\n", 1)[1])
+        jobs = re.split(r"(?m)^  (?=[^\s#])", s.split("\njobs:\n", 1)[1])
         jobs = {j.split(":", 1)[0]: j for j in jobs if j.strip()}
         lenh = [d.strip() for d in jobs["version"].splitlines() if "kiem_dieu_kien.py" in d]
         self.assertEqual(lenh, ["run: python3 -I packaging/tools/kiem_dieu_kien.py"])
+        buoc = next(b for b in re.split(r"(?m)^      - ", jobs["version"]) if "kiem_dieu_kien.py" in b)
+        self.assertNotRegex(buoc, r"(?m)^\s+if:")
+        self.assertNotRegex(jobs["version"], r"(?m)^    if:")
         self.assertNotIn("continue-on-error", s)
+        self.assertGreater(len(jobs), 3)
         for ten, j in jobs.items():
             if ten != "version":
-                self.assertRegex(j, r"(?m)^    needs: .*\bversion\b", ten)
+                self.assertRegex(j, r"(?m)^    needs:[^#\n]*\bversion\b", ten)
                 # `if:` cấp job có thể cho job chạy dù job `version` đỏ; cấp bước (dọn khoá tạm) thì không sao.
                 self.assertNotRegex(j, r"(?m)^    if:", ten)
 

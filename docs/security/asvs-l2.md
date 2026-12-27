@@ -10,7 +10,7 @@
 | Chương ASVS 5.0 | Phạm vi | Kết quả |
 | --- | --- | --- |
 | V1 Mã hoá đầu ra, làm sạch | App (xuất CSV/XLSX, mở URL), website | Đạt |
-| V2 Kiểm đầu vào, logic nghiệp vụ | App (gói, bảng tính, đồng bộ, sao lưu, bản kê) | Đạt |
+| V2 Kiểm đầu vào, logic nghiệp vụ | App (gói, bảng tính, sao lưu, bản kê, thông điệp máy chủ đơn vị) | Đạt phần app; máy chủ chờ rà TT8 |
 | V3 Bảo mật phía trình duyệt | Website | Đạt |
 | V4 API, web service | Máy chủ đơn vị | Có biện pháp, chờ rà TT8 |
 | V5 Xử lý tệp | App | Đạt |
@@ -19,12 +19,12 @@
 | V8 Phân quyền | Máy chủ đơn vị (chế độ Trên máy: một người dùng mỗi thiết bị) | Có biện pháp, chờ rà TT8 |
 | V9 Token tự chứa | App (bản kê JWS, mô tả gói) | Đạt |
 | V10 OAuth/OIDC | - | Không áp dụng |
-| V11 Mật mã | App | Đạt |
-| V12 Truyền thông an toàn | App, website | Đạt |
+| V11 Mật mã | App | Đạt phần app; máy chủ chờ rà TT8 |
+| V12 Truyền thông an toàn | App, website | Đạt phần app, website; máy chủ chờ rà TT8 |
 | V13 Cấu hình | Repo, CI, bản dựng | Đạt |
-| V14 Bảo vệ dữ liệu | App | Đạt |
+| V14 Bảo vệ dữ liệu | App | Đạt phần app; máy chủ chờ rà TT8 |
 | V15 Mã an toàn, kiến trúc, phụ thuộc | Repo | Đạt (sau P11 M6) |
-| V16 Nhật ký, xử lý lỗi | App | Đạt |
+| V16 Nhật ký, xử lý lỗi | App | Đạt phần app; máy chủ chờ rà TT8 |
 | V17 WebRTC | - | Không áp dụng |
 
 ## Chi tiết
