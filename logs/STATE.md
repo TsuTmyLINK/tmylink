@@ -25,7 +25,7 @@
 - **27/12 - PH1 ĐANG LÀM** (phiếu `BG-0029`). Mục 2: CHƯA phát bản danh bạ nào (08:35 `/v1/danhba.bin` trả 404); lượt chạy `phat-danh-ba.mjs` hết giờ chờ 👤 bấm Approve ở thẻ 1. Chạy lại khi chủ dự án
   ngồi máy: `node ~/.local/share/tsumind/cong-cu-access/phat-danh-ba.mjs`, kiểm URL còn 404 trước. Mục 4: bản phát hành dựng với `TMY_UNIT=production` (máy chủ chính thức); thiếu cờ thì chế độ
   Đơn vị tắt, test đòi đủ cờ ở mọi lệnh dựng (PR #233 đã gộp). Đã gỡ TsuLink (TT7 mốc B): app không mở cổng mạng nội bộ, bỏ quyền multicast, tự dọn khoá và danh sách ghép
-  đôi của bản cũ; `.tsubak` dùng thẳng crate `tsubak`. PR #235 (cổng điều kiện, hồ sơ ghi máy chủ) đã gộp; website ở PR nháp #236, CHỈ gộp lúc phát hành (cổng chỗ giữ cố ý đỏ). Cổng phát hành: `release.yml` dừng cho tới khi `data/phat-hanh/dieu-kien-don-vi.json` ghi đạt đủ 4 điều kiện
+  đôi của bản cũ; `.tsubak` dùng thẳng crate `tsubak`. PR #235 (cổng điều kiện, hồ sơ ghi máy chủ) và #237 đã gộp; website ở PR nháp #236, CHỈ gộp lúc phát hành (cổng chỗ giữ cố ý đỏ). Cổng phát hành: `release.yml` dừng cho tới khi `data/phat-hanh/dieu-kien-don-vi.json` ghi đạt đủ 4 điều kiện
   ADR-0044 mục 2.3 (nay chưa mục nào đạt; hai mục đầu là việc 👤). Việc rà tìm ra phải xong trước khi phát hành: danh sách cuối Phase PH1. **Kế**: Firebase (mục 3).
 - **27/12 - CN6 ĐANG LÀM**: lượt deploy cũ chờ duyệt không còn chặn lượt mới (`api.yml`, `admin.yml`); tờ khai An toàn dữ liệu Play theo mã (LO-0081 đóng). Nghiệm thu production ĐẠT
   (27/12): bước `truoc` và `sau`, tệp 30 MiB gửi 5,5 giây, khôi phục từ bản sao lưu 02:30 có chuyển, dữ liệu và tệp đúng từng byte. "Đơn vị thử nghiệm" còn trên production để thử app; xong thì ngừng theo

@@ -3169,7 +3169,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitErrOtherBuild.
   ///
   /// In vi, this message translates to:
-  /// **'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại đúng bản đó để rời đơn vị, rồi kích hoạt ở bản này.'**
+  /// **'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại app rồi thử lại. Vẫn báo lỗi này thì mở đúng bản kia để rời đơn vị trước.'**
   String get unitErrOtherBuild;
 
   /// No description provided for @unitErrBadKey.
