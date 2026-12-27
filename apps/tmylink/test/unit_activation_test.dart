@@ -89,12 +89,13 @@ final class FlakyStorage implements KeyStorage {
 ({RustUnitActivator unit, FakeDeviceKeys keys, FlakyStorage storage, List<String> calls}) _activator({
   Object? error,
   bool lock = true,
+  UnitEnv env = UnitEnv.staging,
 }) {
   final keys = FakeDeviceKeys();
   final storage = FlakyStorage();
   final calls = <String>[];
   final unit = RustUnitActivator(
-    env: UnitEnv.staging,
+    env: env,
     keys: keys,
     storage: storage,
     cachePath: '/gia/don-vi/ban-dem.db',
@@ -153,6 +154,7 @@ final class FakeUnit implements UnitActivator {
       fullName: 'Nguyễn Văn Giả',
       unitName: 'UBND xã Giả Lập',
       hardwareKey: true,
+      env: UnitEnv.staging,
     );
   }
 
@@ -273,6 +275,40 @@ void main() {
       expect(a.keys.exists, isTrue);
     });
 
+    test('bản chính thức cài đè bản thử ⇒ không dùng hồ sơ thử, dọn sạch rồi kích hoạt lại được', () async {
+      for (final cu in [false, true]) {
+        final thu = _activator();
+        await thu.unit.activate('ABCDEFGHJKMN');
+        final hoSo = jsonDecode(thu.storage.values[UnitSecretKeys.profile]!) as Map<String, Object?>;
+        expect(hoSo['env'], 'staging');
+        if (cu) hoSo.remove('env'); // hồ sơ của bản thử trước khi có trường này
+        final a = _activator(env: UnitEnv.production);
+        a.storage.values.addAll({...thu.storage.values, UnitSecretKeys.profile: jsonEncode(hoSo)});
+        a.keys.exists = true;
+        expect(await a.unit.current(), isNull);
+        await a.unit.finishInterruptedWipe();
+        expect(a.storage.values, isEmpty);
+        expect(a.keys.exists, isFalse);
+        expect((await a.unit.activate('ABCDEFGHJKMN')).env, UnitEnv.production);
+        await a.unit.finishInterruptedWipe();
+        expect(await a.unit.current(), isNotNull);
+      }
+    });
+
+    test('bản thử cài đè bản chính thức ⇒ không dùng, nhưng KHÔNG xoá dữ liệu thật và không kích hoạt chồng', () async {
+      final that = _activator(env: UnitEnv.production);
+      await that.unit.activate('ABCDEFGHJKMN');
+      final a = _activator();
+      a.storage.values.addAll(that.storage.values);
+      a.keys.exists = true;
+      expect(await a.unit.current(), isNull);
+      await a.unit.finishInterruptedWipe();
+      expect(a.storage.values, that.storage.values);
+      expect(a.keys.exists, isTrue);
+      expect(a.calls, isEmpty);
+      await expectLater(a.unit.activate('ABCDEFGHJKMN'), throwsStateError);
+    });
+
     test('kích hoạt bấm trong lúc đang dọn nốt ⇒ chờ dọn xong, khoá mới còn nguyên', () async {
       final a = _activator();
       a.storage.values[UnitSecretKeys.wiping] = '1';
@@ -322,24 +358,40 @@ void main() {
   // Máy chủ thử chỉ tới được qua `UnitEnv.staging`, chỉ sinh ở `unitBuildEnv` khi có `TMY_UNIT=staging`; mọi lệnh dựng phát hành
   // phải truyền đúng một cờ, giá trị `production` (thiếu cờ ⇒ bản phát hành mất chế độ Đơn vị mà không báo lỗi).
   test('mọi lệnh dựng phát hành trỏ máy chủ chính thức, không tới máy chủ thử', () {
-    const soLenh = {
-      '../../.github/workflows/release.yml': 4,
-      '../../.github/workflows/flutter.yml': 3,
-      '../../packaging/windows/build.ps1': 0,
-    };
-    for (final MapEntry(key: p, value: so) in soLenh.entries) {
+    const soLenh = {'release.yml': 4, 'flutter.yml': 3};
+    // Mọi workflow và script đóng gói, để lệnh dựng thêm ở tệp mới cũng bị đếm (mặc định 0).
+    final tep =
+        [
+              for (final d in ['../../.github', '../../packaging', '../../scripts'])
+                ...Directory(d).listSync(recursive: true).whereType<File>().map((f) => f.path),
+              // `check-standards.sh` đồng bộ từ bộ quy ước, chỉ chứa mẫu grep của lệnh dựng.
+            ]
+            .where((p) => RegExp(r'\.(ya?ml|ps1|sh|py|mjs|cmd|bat)$').hasMatch(p) && !p.endsWith('check-standards.sh'))
+            .toList();
+    expect(tep.where((p) => soLenh.keys.any(p.endsWith)), hasLength(soLenh.length));
+    for (final p in tep) {
+      final so = soLenh.entries.where((e) => p.endsWith(e.key)).firstOrNull?.value ?? 0;
       // Bỏ dòng chú thích, nối dòng lệnh ngắt bằng `\` (bash) hoặc dấu huyền (PowerShell).
       final s = File(p)
           .readAsLinesSync()
           .where((d) => !d.trimLeft().startsWith('#'))
           .join('\n')
           .replaceAll(RegExp(r'[\\`]\n\s*'), ' ');
-      final lenh = s.split('\n').where(RegExp(r'^\s*(run: )?flutter build ').hasMatch).toList();
+      // Bắt cả `& flutter build`, `X=y flutter build`, `flutter.bat build`, hai lệnh một dòng; bỏ chuỗi báo lỗi của `throw`.
+      final lenh = s
+          .replaceAll(RegExp(r'throw "[^"]*"'), '')
+          .split(RegExp(r'\n|;|&&|\|\|'))
+          .where(RegExp(r'\bflutter(\.bat)?["\x27]?\s+build\s').hasMatch)
+          .toList();
       expect(lenh, hasLength(so), reason: p);
       for (final d in lenh) {
         expect(RegExp(r'TMY_UNIT=(\S+)').allMatches(d).map((m) => m[1]), ['production'], reason: '$p: $d');
       }
-      expect('TMY_UNIT'.allMatches(s), hasLength(so), reason: '$p: cờ ngoài lệnh dựng');
+      expect(
+        'TMY_UNIT='.allMatches(s.replaceAll(RegExp(r'.*flutter test .*'), '')),
+        hasLength(so),
+        reason: '$p: cờ ngoài lệnh dựng',
+      );
       expect(s, isNot(contains('dart-define-from-file')), reason: p);
     }
     final sinh = '${Platform.pathSeparator}generated${Platform.pathSeparator}';

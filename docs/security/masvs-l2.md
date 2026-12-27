@@ -14,7 +14,7 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 | --- | --- | --- |
 | STORAGE | Đạt | - |
 | CRYPTO | Đạt | - |
-| AUTH | Đạt (chỉ xác thực cục bộ) | - |
+| AUTH | Đạt phần cục bộ; chế độ Đơn vị xem AUTH-1 | - |
 | NETWORK | Đạt | - |
 | PLATFORM | Đạt | - |
 | CODE | Đạt | Kiểm lại targetSdk theo hạn Play ngày gửi (Phase `⏰ Play Console`) |

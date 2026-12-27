@@ -1,8 +1,8 @@
 # Đối chiếu OWASP ASVS 5.0 mức L2 (phần áp dụng) - Tmy LINK
 
-> Lập 09/12/2026 (P11 M4) theo mã trên nhánh `phase-p11/gia-co-bao-mat`. ASVS viết cho ứng dụng web có máy chủ; Tmy LINK là app
-> chạy trên thiết bị (lõi Rust + Flutter, không tài khoản, không máy chủ nhận dữ liệu - ADR-0008 bộ quy ước) và website tĩnh
-> `tmylink.tsumind.com`. Bảng ghi theo **chương**, mỗi dòng chỉ ra mã thật làm bằng chứng; chương không áp dụng ghi lý do.
+> Lập 09/12/2026 (P11 M4) theo mã trên nhánh `phase-p11/gia-co-bao-mat`. Phạm vi: app chạy trên thiết bị (lõi Rust + Flutter), website tĩnh
+> `tmylink.tsumind.com` và, bổ sung 27/12/2026, máy chủ của chế độ Đơn vị (`server/`, ADR-0022). Chế độ Trên máy không có tài khoản và
+> không gửi dữ liệu lên máy chủ. Các dòng "máy chủ đơn vị" mới chỉ nêu biện pháp và bằng chứng trong mã, **chưa được rà độc lập toàn hệ (TT8)**. Bảng ghi theo **chương**, mỗi dòng chỉ ra mã thật làm bằng chứng; chương không áp dụng ghi lý do.
 > Phần Android chi tiết: `docs/security/masvs-l2.md`. Mối đe doạ: `docs/THREAT_MODEL.md`.
 
 ## Tóm tắt
@@ -12,11 +12,11 @@
 | V1 Mã hoá đầu ra, làm sạch | App (xuất CSV/XLSX, mở URL), website | Đạt |
 | V2 Kiểm đầu vào, logic nghiệp vụ | App (gói, bảng tính, đồng bộ, sao lưu, bản kê) | Đạt |
 | V3 Bảo mật phía trình duyệt | Website | Đạt |
-| V4 API, web service | - | Không áp dụng (không có API) |
+| V4 API, web service | Máy chủ đơn vị | Có biện pháp, chờ rà TT8 |
 | V5 Xử lý tệp | App | Đạt |
-| V6 Xác thực | App (khoá PIN cục bộ) | Đạt (phần cục bộ) |
-| V7 Phiên | - | Không áp dụng (không phiên máy chủ) |
-| V8 Phân quyền | - | Không áp dụng (một người dùng mỗi thiết bị) |
+| V6 Xác thực | App (khoá PIN cục bộ); máy chủ đơn vị (khoá thiết bị) | Đạt phần cục bộ; máy chủ chờ rà TT8 |
+| V7 Phiên | Máy chủ đơn vị | Có biện pháp, chờ rà TT8 |
+| V8 Phân quyền | Máy chủ đơn vị (chế độ Trên máy: một người dùng mỗi thiết bị) | Có biện pháp, chờ rà TT8 |
 | V9 Token tự chứa | App (bản kê JWS, mô tả gói) | Đạt |
 | V10 OAuth/OIDC | - | Không áp dụng |
 | V11 Mật mã | App | Đạt |
@@ -32,10 +32,13 @@
 | Chương | Yêu cầu chính (L1-L2) | Bằng chứng |
 | --- | --- | --- |
 | V1 | Mã hoá theo ngữ cảnh; chống chèn công thức bảng tính; không tự dựng câu lệnh | Xuất CSV thêm `'` trước `= + - @ TAB CR`, XLSX chỉ ghi chuỗi (T21, `crates/tmylink-core` `tabular`); SQL chỉ tham số hoá (rusqlite); URL mở bằng `safeHttpsUri` (chỉ `https`, có host, không `userinfo` - T8); website Astro tĩnh, không chèn HTML động |
-| V2 | Kiểm đầu vào theo danh sách cho phép, giới hạn kích thước/số lượng; logic chống lạm dụng | Gói `.tmypack`: kiểm 1 MiB, chữ ký trước khi phân tích, trường lạ bị từ chối (T2, T5); đồng bộ: kiểm cả lô, tối đa 5.000 thay đổi, lệch giờ <= 1 giờ (T15, T22); giám sát: tối thiểu 5 phút/hệ thống thi hành trong lõi, tối đa 4 lượt đồng thời (T6) |
+| V2 | Kiểm đầu vào theo danh sách cho phép, giới hạn kích thước/số lượng; logic chống lạm dụng | Gói `.tmypack`: kiểm 1 MiB, chữ ký trước khi phân tích, trường lạ bị từ chối (T2, T5); khôi phục `.tsubak`: kiểm mọi thay đổi trước khi ghi, trần 256 MiB (T15); thông điệp máy chủ đơn vị: bộ đọc chặt, có fuzz (T66); giám sát: tối thiểu 5 phút/hệ thống thi hành trong lõi, tối đa 4 lượt đồng thời (T6) |
 | V3 | CSP chặt, HSTS, chống nhúng khung, không tài nguyên bên thứ ba | `site/public/_headers`: `default-src 'none'`, không `unsafe-inline`, `frame-ancestors 'none'`, HSTS preload, COOP/CORP, `Permissions-Policy`; không cookie, không biểu mẫu (`form-action 'none'`) |
+| V4 | Kiểm khuôn yêu cầu, giới hạn tần suất, không lộ chi tiết lỗi | Máy chủ đơn vị: kiểm khuôn từng lệnh, `idempotency_key`, `base_version` (T61); giới hạn theo thiết bị, tài khoản, đơn vị (T59); đường thử `/thu/*` chỉ mở ở staging (T62). Test `server/test/` |
 | V5 | Giới hạn kích thước, chống bom zip/đường dẫn, không thực thi nội dung tệp | CSV/XLSX: 16 MiB, giải nén <= 128 MiB, cột/dòng có trần, không chạy công thức/macro (T21); `.tsubak`: 256 MiB, chuẩn hoá đường dẫn, AEAD (T24); APK cập nhật chỉ trong `cacheDir/update` (T27); fuzz 5 đích (M5) |
 | V6 | Mật khẩu/PIN lưu bằng hàm băm chậm có muối; chống dò; xác thực lại cho thao tác nhạy cảm | PIN: Argon2id trong lõi Rust, bộ kiểm ở kho bí mật hệ điều hành; 5 lần sai ⇒ chờ tăng dần tới 1 giờ, bộ đếm trong kho bí mật (T19); tắt khoá/đổi PIN/cho phép chụp màn hình (P11) đòi PIN hiện tại; `.tsubak` mật khẩu >= 10 ký tự, Argon2id 64 MiB |
+| V7 | Phiên ngắn, ràng buộc, thu hồi được | Phiên 10 phút (`HAN_PHIEN_MS`) gắn khoá thiết bị ES256 không xuất được, máy chủ chỉ giữ băm; thu hồi chặn ngay và đóng WebSocket (T53) |
+| V8 | Quyền xét ở máy chủ, mặc định từ chối, cách ly đơn vị | `server/src/quyen.ts` theo `docs/api/quyen.json`, xét từng bản ghi và trường; `ma-tran-quyen.test.ts` sinh mọi tổ hợp (T52); mỗi đơn vị một Durable Object (T55) |
 | V9 | Kiểm chữ ký bằng khoá ghim, thuật toán cố định, kiểm hạn | Bản kê: JWS tách Ed25519 `verify_strict`, `alg` chỉ `EdDSA`, từ chối `crit`, cửa sổ <= 7 ngày, chống phát lại `issued_at` (T25) |
 | V11 | Thuật toán hiện hành, thư viện đã kiểm định, CSPRNG, quản lý khoá | SQLCipher v4 (AES-256 + HMAC-SHA512), XChaCha20-Poly1305, Ed25519, Argon2id - thư viện Rust; khoá 256 bit ngẫu nhiên trong Keystore/DPAPI; khoá ký chỉ ở Environment `release` (T28). Kiểm chéo định dạng SQLCipher: P11 M6 |
 | V12 | TLS mọi kết nối, không hạ cấp | Lõi chỉ `https` + rustls; website HSTS + `upgrade-insecure-requests` |

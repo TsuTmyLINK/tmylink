@@ -206,9 +206,14 @@ nên **không nhận văn bản mật, tối mật, tuyệt mật**, kể cả k
 
 Bản dựng phát hành không gọi máy chủ thử (cập nhật 27/12/2026, PH1 mục 4): máy chủ chọn lúc dựng bằng `TMY_UNIT`, `unitBuildEnv` đọc
 `production` ⇒ `UnitEnv.production`, `staging` ⇒ `UnitEnv.staging`, thiếu cờ hoặc giá trị lạ ⇒ chế độ Đơn vị tắt. Test
-`apps/tmylink/test/unit_activation_test.dart` đòi mọi lệnh dựng ở `release.yml` và `flutter.yml` truyền đúng một cờ `TMY_UNIT=production`
+`apps/tmylink/test/unit_activation_test.dart` quét mọi workflow và script đóng gói, đòi mỗi lệnh dựng truyền đúng một cờ `TMY_UNIT=production`
 (cấm `--dart-define-from-file`) và `lib/src` (trừ mã sinh từ FFI) không nhắc máy chủ thử. Tên máy chủ thử vẫn có trong
 `crates/tmylink-sync/src/mang.rs` và mã sinh FFI, nhưng chỉ chọn được qua `unitBuildEnv`.
+Hồ sơ đơn vị trên máy ghi máy chủ đã kích hoạt (hồ sơ cũ không ghi là máy chủ thử): bản chính thức cài đè bản thử thì dọn dữ liệu thử để
+kích hoạt lại; bản thử cài đè bản chính thức thì không dùng và không xoá dữ liệu thật.
+
+Cổng phát hành (27/12/2026): job đầu của `release.yml` chạy `packaging/tools/kiem_dieu_kien.py`, dừng mọi bản (kể cả bản thử nghiệm) khi
+`data/phat-hanh/dieu-kien-don-vi.json` chưa ghi đủ bốn điều kiện ADR-0044 bộ quy ước mục 2.3 là đạt, kèm ngày và bằng chứng.
 
 ## 3. Ngoại lệ cần ở bộ quy ước (phiếu `XD` gửi `tsumind-standards`) - ✅ đã ban hành ở ADR-0044 bộ quy ước (23/12/2026)
 

@@ -68,6 +68,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.v }}
         run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$VERSION"
+      # Mọi bản dựng ở đây có chế độ Đơn vị (TMY_UNIT=production) ⇒ phải đủ điều kiện trước, kể cả bản thử nghiệm.
+      - name: Cổng điều kiện phát hành chế độ Đơn vị (ADR-0044 mục 2.3 bộ quy ước)
+        run: python3 -I packaging/tools/kiem_dieu_kien.py
 
   cong-ci:
     name: Cổng - quy ước + gitleaks

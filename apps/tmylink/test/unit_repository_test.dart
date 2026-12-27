@@ -217,6 +217,7 @@ const _profile = UnitProfile(
   fullName: 'Nguyễn Văn Giả',
   unitName: 'UBND xã Giả Lập',
   hardwareKey: true,
+  env: UnitEnv.staging,
 );
 
 const _auth = (title: 'Xác thực', reason: 'Để tiếp tục đồng bộ');
