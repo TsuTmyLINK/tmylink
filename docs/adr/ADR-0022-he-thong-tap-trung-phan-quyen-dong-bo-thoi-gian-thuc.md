@@ -204,10 +204,11 @@ nên **không nhận văn bản mật, tối mật, tuyệt mật**, kể cả k
 | W7 | Máy chủ từ chối `nghi_van_ban_mat` (`server/src/van-ban.ts`); app chặn tệp có dấu mật (`tmylink-core`) và hiện lỗi máy chủ; không cấu hình nào mở | - (`unit_sensitive.dart` chặn ngay ở ô nhập - TT8) |
 | W8 | Công tắc chế độ + chip trạng thái (TT4 mốc D); dữ liệu Trên máy không tự lên máy chủ | Chọn từng mục để đưa lên - TT7 (chuyển dữ liệu cũ) |
 
-Bản dựng phát hành không gọi máy chủ thử: máy chủ thử chỉ tới được qua `UnitEnv.staging`, chỉ sinh khi dựng với `TMY_UNIT=staging`;
-test `apps/tmylink/test/unit_activation_test.dart` kiểm kịch bản dựng phát hành không truyền cờ này (kể cả `--dart-define-from-file`) và
-`lib/src` (trừ mã sinh từ FFI) không nhắc máy chủ thử. Tên máy chủ thử vẫn có trong `crates/tmylink-sync/src/mang.rs` và mã sinh FFI, nhưng chỉ
-chọn được qua `unitBuildEnv`.
+Bản dựng phát hành không gọi máy chủ thử (cập nhật 27/12/2026, PH1 mục 4): máy chủ chọn lúc dựng bằng `TMY_UNIT`, `unitBuildEnv` đọc
+`production` ⇒ `UnitEnv.production`, `staging` ⇒ `UnitEnv.staging`, thiếu cờ hoặc giá trị lạ ⇒ chế độ Đơn vị tắt. Test
+`apps/tmylink/test/unit_activation_test.dart` đòi mọi lệnh dựng ở `release.yml` và `flutter.yml` truyền đúng một cờ `TMY_UNIT=production`
+(cấm `--dart-define-from-file`) và `lib/src` (trừ mã sinh từ FFI) không nhắc máy chủ thử. Tên máy chủ thử vẫn có trong
+`crates/tmylink-sync/src/mang.rs` và mã sinh FFI, nhưng chỉ chọn được qua `unitBuildEnv`.
 
 ## 3. Ngoại lệ cần ở bộ quy ước (phiếu `XD` gửi `tsumind-standards`) - ✅ đã ban hành ở ADR-0044 bộ quy ước (23/12/2026)
 

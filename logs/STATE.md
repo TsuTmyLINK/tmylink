@@ -22,6 +22,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- **27/12 - PH1 ĐANG LÀM** (phiếu `BG-0029`). Mục 2: CHƯA phát bản danh bạ nào (07:27 `danhba.bin` trả 404); lượt chạy `phat-danh-ba.mjs` hết giờ chờ 👤 bấm Approve ở thẻ 1. Chạy lại khi chủ dự án
+  ngồi máy: `node ~/.local/share/tsumind/cong-cu-access/phat-danh-ba.mjs`, kiểm URL còn 404 trước. Mục 4: bản phát hành dựng với `TMY_UNIT=production` (máy chủ chính thức); thiếu cờ thì chế độ
+  Đơn vị tắt, test đòi đủ cờ ở mọi lệnh dựng. **Kế**: gỡ TsuLink (TT7 mốc B), rồi Firebase (mục 3).
 - **27/12 - CN6 ĐANG LÀM**: lượt deploy cũ chờ duyệt không còn chặn lượt mới (`api.yml`, `admin.yml`); tờ khai An toàn dữ liệu Play theo mã (LO-0081 đóng). Nghiệm thu production ĐẠT
   (27/12): bước `truoc` và `sau`, tệp 30 MiB gửi 5,5 giây, khôi phục từ bản sao lưu 02:30 có chuyển, dữ liệu và tệp đúng từng byte. "Đơn vị thử nghiệm" còn trên production để thử app; xong thì ngừng theo
   `API-HA-TANG.md` mục 5a. Đăng nhập lại sau 15 phút ĐẠT trên trình duyệt (ADR-0020 mục 2.6). Bẫy: Google chặn đăng nhập trong trình duyệt do script mở; dùng `cloudflared access login`, bị

@@ -8,10 +8,13 @@ import '../bridge/generated/api/unit_sync.dart' as rust;
 import 'device_key.dart';
 import 'key_storage.dart';
 
-/// Chế độ Đơn vị (ADR-0022) CHỈ bật ở bản dựng `--dart-define=TMY_UNIT=staging` (máy chủ thử, dữ liệu giả) tới khi phiếu
-/// bộ quy ước `XD-0088` trả lời (miền API production + `network-egress.json`). Bản phát hành: `null` ⇒ ẩn mọi lối vào.
-rust.UnitEnv? unitBuildEnv([String flag = const String.fromEnvironment('TMY_UNIT')]) =>
-    flag == 'staging' ? rust.UnitEnv.staging : null;
+/// Máy chủ của chế độ Đơn vị (ADR-0022), chọn lúc dựng bằng `--dart-define=TMY_UNIT=<giá trị>`: `production` ở mọi bản phát hành,
+/// `staging` chỉ cho bản thử nội bộ (dữ liệu giả). Thiếu cờ hoặc giá trị lạ ⇒ `null`: ẩn mọi lối vào, không gọi máy chủ nào.
+rust.UnitEnv? unitBuildEnv([String flag = const String.fromEnvironment('TMY_UNIT')]) => switch (flag) {
+  'production' => rust.UnitEnv.production,
+  'staging' => rust.UnitEnv.staging,
+  _ => null,
+};
 
 /// Tên khoá trong kho bí mật của chế độ Đơn vị (tách hẳn khỏi kho chế độ Trên máy).
 abstract final class UnitSecretKeys {

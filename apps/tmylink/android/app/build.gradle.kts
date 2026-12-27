@@ -28,9 +28,9 @@ android {
         // (Flutter cộng 1000 × ABI ⇒ bản arm64 và universal lệch mã) - release.yml dựng riêng từng tệp.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Chế độ Đơn vị (TT4) CHỈ ở bản dựng `--dart-define=TMY_UNIT=staging` (chờ phiếu XD-0088): App Link `kich-hoat` bật theo
-        // cùng cờ để bản phát hành không nhận liên kết mà app chưa xử lý. Flutter truyền dart-define cho Gradle dạng base64.
-        manifestPlaceholders["unitLinkEnabled"] = (dartDefines()["TMY_UNIT"] == "staging").toString()
+        // App Link `kich-hoat` của chế độ Đơn vị (TT4) bật theo cùng cờ `TMY_UNIT` với `unitBuildEnv` (unit_mode.dart): bản dựng không
+        // có chế độ này thì không nhận liên kết mà app không xử lý. Flutter truyền dart-define cho Gradle dạng base64.
+        manifestPlaceholders["unitLinkEnabled"] = (dartDefines()["TMY_UNIT"] in setOf("production", "staging")).toString()
     }
 
     // Kênh phát hành (ADR-0012 mục 2.1): `github` (APK, PackageInstaller, quyền REQUEST_INSTALL_PACKAGES chỉ ở src/github) và `play`

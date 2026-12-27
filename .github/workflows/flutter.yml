@@ -108,8 +108,8 @@ jobs:
         working-directory: apps/tmylink
         run: |
           set -euo pipefail
-          flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=TMY_CHANNEL=github
-          flutter build appbundle --release --flavor play --target-platform android-arm64 --dart-define=TMY_CHANNEL=play
+          flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production
+          flutter build appbundle --release --flavor play --target-platform android-arm64 --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production
           apk=build/app/outputs/flutter-apk/app-github-release.apk
           unzip -l "$apk" | grep -q 'lib/arm64-v8a/libtmylink_ffi.so' || { echo "::error::APK thiếu lõi Rust"; exit 1; }
           # Quyền cài gói CHỈ ở kênh github; bản Play không có (chính sách Play, DISTRIBUTION_TRUST 1.3 điểm 6).
@@ -149,7 +149,7 @@ jobs:
       - name: Build Windows (release, lõi Rust qua cargokit)
         working-directory: apps/tmylink
         # --build-number=0 ⇒ FileVersion 'YY.M.DDNN.0' (VERSIONING.md 2.2) giống hệt bản phát hành.
-        run: flutter build windows --release --build-name=${{ env.TMY_V }} --build-number=0
+        run: flutter build windows --release --build-name=${{ env.TMY_V }} --build-number=0 --dart-define=TMY_UNIT=production
       - name: Đóng gói (NSIS theo người dùng, portable, MSIX thử) và kiểm thông tin phiên bản .exe
         shell: pwsh
         # MSIX ở PR đóng từ CÙNG bản dựng (kênh github) chỉ để makeappx kiểm manifest; bản nộp Store dựng TMY_CHANNEL=msstore (release.yml).

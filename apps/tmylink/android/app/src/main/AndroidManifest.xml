@@ -55,7 +55,7 @@
             </intent-filter>
         </activity>
         <!-- App Link kích hoạt chế độ Đơn vị (TT4): `https://tmylink.tsumind.com/kich-hoat#<MÃ>` mở thẳng app (xác minh bằng
-             site/public/.well-known/assetlinks.json). Bí danh chỉ bật ở bản dựng TMY_UNIT=staging (`unitLinkEnabled`, build.gradle.kts).
+             site/public/.well-known/assetlinks.json). Bí danh chỉ bật ở bản dựng có TMY_UNIT (`unitLinkEnabled`, build.gradle.kts).
              Mã nằm sau `#` nên không tới máy chủ website; app đọc liên kết qua kênh `com.tsumind.tmylink/unit_link`. -->
         <activity-alias
             android:name=".UnitActivationLink"

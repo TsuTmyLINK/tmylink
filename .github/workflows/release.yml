@@ -113,7 +113,7 @@ jobs:
           $rel = 'build/windows/x64/runner/Release'
           foreach ($kenh in 'github', 'msstore') {
             flutter build windows --release --build-name=$env:BASE --build-number=0 `
-              --dart-define=TMY_APP_VERSION=$env:BASE --dart-define=TMY_CHANNEL=$kenh
+              --dart-define=TMY_APP_VERSION=$env:BASE --dart-define=TMY_CHANNEL=$kenh --dart-define=TMY_UNIT=production
             if ($LASTEXITCODE -ne 0) { throw "flutter build windows ($kenh) lỗi" }
             $dst = Join-Path $env:RUNNER_TEMP "rel-$kenh"
             Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $dst
@@ -171,12 +171,13 @@ jobs:
           mkdir -p ../../out-android
           # Ký hiệu gỡ lỗi Dart ra ngoài repo, không lên Release (APP_INTEGRITY 5.2).
           chung=(--release --build-name="$BASE" --dart-define=TMY_APP_VERSION="$BASE" --split-debug-info="$RUNNER_TEMP/ky-hieu")
-          flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --target-platform android-arm64
+          flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
+            --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-arm64.apk"
-          flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github \
+          flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
             --target-platform android-arm64,android-arm,android-x64
           cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-universal.apk"
-          flutter build appbundle "${chung[@]}" --flavor play --dart-define=TMY_CHANNEL=play \
+          flutter build appbundle "${chung[@]}" --flavor play --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production \
             --target-platform android-arm64,android-arm,android-x64
           cp build/app/outputs/bundle/playRelease/app-play-release.aab "../../out-android/tsutmylink_${V}_android-universal.aab"
           ls -l ../../out-android
