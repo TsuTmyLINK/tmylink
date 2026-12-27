@@ -1,5 +1,5 @@
 //! Sao lưu `.tsubak` (P7, ADR-0010, `LOCAL_SYNC.md` mục 9): mọi bản ghi đồng bộ của kho lõi đóng trong MỘT tệp do
-//! người dùng chọn nơi lưu, mã hoá mặc định BẬT (`tsulink::tsubak`: XChaCha20-Poly1305 secretstream, Argon2id).
+//! người dùng chọn nơi lưu, mã hoá mặc định BẬT (crate `tsubak`: XChaCha20-Poly1305 secretstream, Argon2id).
 //!
 //! - Nội dung (định dạng mở, đọc được bằng mọi trình giải nén khi người dùng chủ động tắt mã hoá):
 //!   `data/<bảng>.json` = mảng [`Change`] của từng bảng nội dung (gồm bia mộ, tăng dần theo HLC) và
@@ -15,7 +15,7 @@ use std::collections::BTreeSet;
 
 use tmylink_core::store::SCHEMA_VERSION;
 use tmylink_core::{AuditEntry, Change, Entity, Store};
-use tsulink::tsubak::{self, Entry};
+use tsubak::Entry;
 
 use crate::APP_ID;
 
@@ -31,8 +31,8 @@ pub fn entity_path(entity: Entity) -> String {
 /// Lỗi sao lưu/khôi phục.
 #[derive(Debug)]
 pub enum BackupError {
-    /// Lỗi khuôn `.tsubak` / mật khẩu (từ tsulink).
-    Link(tsulink::Error),
+    /// Lỗi khuôn `.tsubak` / mật khẩu.
+    Tsubak(tsubak::Error),
     /// Lỗi kho lõi (CSDL, bản ghi không hợp lệ, lệch đồng hồ...).
     Core(tmylink_core::Error),
     /// Bản sao lưu của phiên bản lược đồ khác.
@@ -49,7 +49,7 @@ pub enum BackupError {
 impl std::fmt::Display for BackupError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Link(e) => write!(f, "{e}"),
+            Self::Tsubak(e) => write!(f, "{e}"),
             Self::Core(e) => write!(f, "{e}"),
             Self::SchemaMismatch { backup, local } => {
                 write!(f, "bản sao lưu lược đồ {backup}, app lược đồ {local}")
@@ -61,17 +61,9 @@ impl std::fmt::Display for BackupError {
 
 impl std::error::Error for BackupError {}
 
-impl From<tsulink::Error> for BackupError {
-    fn from(e: tsulink::Error) -> Self {
-        Self::Link(e)
-    }
-}
-
-/// tsulink 0.11 tách crate `tsubak` (lỗi riêng); đổi về `tsulink::Error` để giữ nguyên mã `code()`/`detail()` và
-/// cách FFI ánh xạ lỗi sao lưu.
 impl From<tsubak::Error> for BackupError {
     fn from(e: tsubak::Error) -> Self {
-        Self::Link(e.into())
+        Self::Tsubak(e)
     }
 }
 
@@ -97,7 +89,7 @@ pub struct ExportSummary {
 }
 
 /// Tạo `.tsubak` trong bộ nhớ từ kho. `password` = `None` ⇒ KHÔNG mã hoá (chỉ khi người dùng chủ động tắt);
-/// mật khẩu ngắn hơn [`tsubak::MIN_PASSWORD_LENGTH`] ký tự ⇒ `tsulink::Error::WeakPassword`. `now` = giây Unix.
+/// mật khẩu ngắn hơn [`tsubak::MIN_PASSWORD_LENGTH`] ký tự ⇒ `tsubak::Error::WeakPassword`. `now` = giây Unix.
 pub fn export_backup(
     store: &Store,
     password: Option<&str>,
@@ -139,7 +131,7 @@ pub struct BackupInfo {
 pub fn inspect_backup(bytes: &[u8]) -> Result<BackupInfo, BackupError> {
     let info = tsubak::inspect(bytes)?;
     if info.app != APP_ID {
-        return Err(tsulink::Error::Backup(tsubak::Fault::WrongApp).into());
+        return Err(tsubak::Error::Backup(tsubak::Fault::WrongApp).into());
     }
     if let Some(v) = info.schema_version {
         check_schema(v)?;

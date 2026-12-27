@@ -5,7 +5,6 @@ import 'data/directory_repository.dart';
 import 'data/document_repository.dart';
 import 'services/app_lock.dart';
 import 'services/data_backup.dart';
-import 'services/device_sync.dart';
 import 'services/monitor_service.dart';
 import 'services/reminders.dart';
 import 'services/settings_store.dart';
@@ -28,7 +27,6 @@ class AppScope extends InheritedWidget {
     required this.reminders,
     required this.monitor,
     required this.systemShare,
-    this.sync,
     this.backup,
     required this.updates,
     required this.systemDirectory,
@@ -59,9 +57,6 @@ class AppScope extends InheritedWidget {
   /// Cho lãnh đạo xem trạng thái hệ thống (ADR-0029); khung chính đặt khi máy ở chế độ Đơn vị.
   final SystemShareSlot systemShare;
 
-  /// Đồng bộ thiết bị TsuLink (P7); `null` trên web/test ⇒ ẩn mục đồng bộ.
-  final DeviceSync? sync;
-
   /// Sao lưu / khôi phục `.tsubak` (P7); `null` trên web/test không có lõi Rust ⇒ ẩn mục sao lưu.
   final DataBackup? backup;
 
@@ -74,7 +69,7 @@ class AppScope extends InheritedWidget {
   /// Biểu mẫu đang sửa dở - modal cập nhật ghi nháp trước khi chạy bộ cài (`APP_INTEGRITY.md` 2.7 bước 4).
   final UnsavedWork unsaved;
 
-  /// Sau khôi phục hoặc đồng bộ: ghép mục gói vừa tới với Danh bạ hệ thống rồi báo các màn tải lại.
+  /// Sau khôi phục bản sao lưu: ghép mục gói vừa tới với Danh bạ hệ thống rồi báo các màn tải lại.
   Future<void> directoryReplaced() async {
     try {
       await repository.applySystemDirectory();
@@ -102,7 +97,6 @@ class AppScope extends InheritedWidget {
       reminders != old.reminders ||
       monitor != old.monitor ||
       systemShare != old.systemShare ||
-      sync != old.sync ||
       backup != old.backup ||
       updates != old.updates ||
       systemDirectory != old.systemDirectory ||

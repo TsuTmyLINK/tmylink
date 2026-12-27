@@ -522,10 +522,10 @@ pub fn unit_activation_code(input: String) -> Option<String> {
 }
 
 /// Tìm liên kết kích hoạt trong ảnh xám (kênh Y của khung camera) ⇒ mã đã chuẩn hoá. Không thấy ⇒ `None`. Giải mã bằng
-/// Rust thuần như ghép đôi (không SDK nhận dạng có mạng).
+/// Rust thuần (không SDK nhận dạng có mạng).
 #[must_use]
 pub fn unit_qr_scan_luma(width: u32, height: u32, row_stride: u32, luma: Vec<u8>) -> Option<String> {
-    super::link::quet_qr(width, height, row_stride, &luma, |s| {
+    super::qr::quet_qr(width, height, row_stride, &luma, |s| {
         unit_activation_code(s.to_owned()).is_some()
     })
     .and_then(unit_activation_code)
@@ -1007,13 +1007,12 @@ mod tests {
         assert_eq!(unit_qr_scan_luma(0, 10, 10, vec![0; 100]), None);
         assert_eq!(unit_qr_scan_luma(10, 10, 10, vec![255; 50]), None);
         assert_eq!(unit_qr_scan_luma(16, 16, 16, vec![255; 256]), None);
-        let (s, img) =
-            super::super::link::tests::ve_qr("https://tmylink.tsumind.com/kich-hoat#abcd-efgh-jkmn");
+        let (s, img) = super::super::qr::tests::ve_qr("https://tmylink.tsumind.com/kich-hoat#abcd-efgh-jkmn");
         assert_eq!(unit_qr_scan_luma(s, s, s, img).as_deref(), Some("ABCDEFGHJKMN"));
-        // QR ghép đôi TsuLink hoặc trang khác ⇒ bỏ qua.
-        let (s, img) = super::super::link::tests::ve_qr("tsulink:1?app=tmylink&fp=AB");
+        // QR ghép đôi TsuLink của bản cũ hoặc trang khác ⇒ bỏ qua.
+        let (s, img) = super::super::qr::tests::ve_qr("tsulink:1?app=tmylink&fp=AB");
         assert_eq!(unit_qr_scan_luma(s, s, s, img), None);
-        let (s, img) = super::super::link::tests::ve_qr("https://evil.vn/kich-hoat#ABCDEFGHJKMN");
+        let (s, img) = super::super::qr::tests::ve_qr("https://evil.vn/kich-hoat#ABCDEFGHJKMN");
         assert_eq!(unit_qr_scan_luma(s, s, s, img), None);
     }
 

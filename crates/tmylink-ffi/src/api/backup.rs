@@ -9,7 +9,7 @@
 use zeroize::Zeroizing;
 
 use tmylink_link::backup::{self, BackupError};
-use tsulink::tsubak::Fault;
+use tsubak::Fault;
 
 use super::directory::DirectoryHandle;
 use super::error::{ApiError, ApiResult};
@@ -20,18 +20,18 @@ pub const MAX_BACKUP_BYTES: u64 = 256 * 1024 * 1024;
 
 impl From<BackupError> for ApiError {
     fn from(e: BackupError) -> Self {
-        use tsulink::Error as L;
+        use tsubak::Error as L;
         let (code, detail) = match e {
-            BackupError::Link(L::Backup(f)) => match f {
+            BackupError::Tsubak(L::Backup(f)) => match f {
                 Fault::NotTsubak => ("backup.not_tsubak", "tệp không phải bản sao lưu .tsubak"),
                 Fault::UnsupportedVersion => ("backup.newer_format", "bản sao lưu của phiên bản app mới hơn"),
                 Fault::WrongApp => ("backup.wrong_app", "bản sao lưu của ứng dụng khác"),
                 Fault::TooLarge => ("backup.too_large", "bản sao lưu quá lớn"),
                 _ => ("backup.damaged", "bản sao lưu hỏng hoặc đã bị sửa"),
             },
-            BackupError::Link(L::WrongPassword) => ("backup.wrong_password", "mật khẩu sao lưu không đúng"),
-            BackupError::Link(L::WeakPassword) => ("backup.weak_password", "mật khẩu sao lưu quá ngắn"),
-            BackupError::Link(other) => return other.into(),
+            BackupError::Tsubak(L::WrongPassword) => ("backup.wrong_password", "mật khẩu sao lưu không đúng"),
+            BackupError::Tsubak(L::WeakPassword) => ("backup.weak_password", "mật khẩu sao lưu quá ngắn"),
+            BackupError::Tsubak(_) => ("backup.failed", "không tạo hoặc mở được bản sao lưu"),
             BackupError::SchemaMismatch { backup, local } if backup > local => {
                 ("backup.schema_newer", "bản sao lưu của phiên bản app mới hơn")
             }
@@ -117,8 +117,7 @@ impl DirectoryHandle {
         })
     }
 
-    /// Khôi phục: hợp mọi bản ghi theo LWW trong MỘT giao dịch - lỗi ⇒ kho không đổi. Bản ghi được ghi lại sẽ tới
-    /// các thiết bị đã ghép đôi ở lần đồng bộ kế.
+    /// Khôi phục: hợp mọi bản ghi theo LWW trong MỘT giao dịch - lỗi ⇒ kho không đổi.
     pub fn backup_restore(&self, bytes: Vec<u8>, password: Option<String>) -> ApiResult<RestoreResult> {
         check_size(&bytes)?;
         let password = password.map(Zeroizing::new);

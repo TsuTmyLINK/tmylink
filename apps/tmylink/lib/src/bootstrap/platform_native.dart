@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,7 +22,7 @@ import '../services/attachment_files.dart';
 import '../services/data_backup.dart';
 import '../services/device_guard.dart';
 import '../services/device_key.dart';
-import '../services/device_sync.dart';
+import '../services/device_sync_cleanup.dart';
 import '../services/key_storage.dart';
 import '../services/monitor_background_native.dart';
 import '../services/monitor_service.dart';
@@ -176,14 +177,15 @@ final class _NativeBindings implements PlatformBindings {
 
   String get _linkDir => '${File(_path).parent.path}${Platform.pathSeparator}tsulink';
 
-  DirectoryReady _ready(DirectoryHandle h) => DirectoryReady(
-    RustDirectoryRepository(h, systemDirectoryDir: systemDirectory.dir),
-    RustDocumentRepository(h),
-    // Kho đồng bộ (danh sách thiết bị đã ghép đôi, mã hoá bằng khoá kho - HD-0020) cạnh kho; khoá kho + danh tính thiết
-    // bị trong kho bí mật.
-    sync: RustDeviceSync(h, storage, _linkDir),
-    backup: RustDataBackup(h),
-  );
+  DirectoryReady _ready(DirectoryHandle h) {
+    // Bản cũ có đồng bộ thiết bị TsuLink: dọn khoá riêng + danh sách thiết bị còn lại. Không chờ, không cản việc mở kho.
+    unawaited(removeDeviceSyncData(storage, Directory(_linkDir)));
+    return DirectoryReady(
+      RustDirectoryRepository(h, systemDirectoryDir: systemDirectory.dir),
+      RustDocumentRepository(h),
+      backup: RustDataBackup(h),
+    );
+  }
 
   Future<DirectoryOpenResult> _create() async {
     // Ghi khoá vào kho bí mật TRƯỚC khi tạo kho: ghi lỗi thì chưa có dữ liệu nào bị mã hoá bằng khoá mất.
@@ -205,10 +207,6 @@ final class _NativeBindings implements PlatformBindings {
         if (f.existsSync()) await f.delete();
       }
       await storage.delete(SecretKeys.dbKey);
-      // Kho đồng bộ cũ đi cùng kho vừa xoá: bỏ cả thư mục lẫn khoá kho - nếu không, kho mã hoá mồ côi chặn mở đồng bộ.
-      final link = Directory(_linkDir);
-      if (link.existsSync()) await link.delete(recursive: true);
-      await storage.delete(SecretKeys.linkStorageKey);
       return await _create();
     } on Object catch (e) {
       return DirectoryFailed(e);

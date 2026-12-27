@@ -23,19 +23,20 @@ argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
 subtle = "2.6.1"
 zeroize.workspace = true
 getrandom.workspace = true
-# Đồng bộ thiết bị (P7, ADR-0008): `Node` TsuLink trên kho mã hoá của lõi.
+# Sao lưu `.tsubak` (P7, ADR-0010).
 tmylink-link.workspace = true
-tsulink.workspace = true
+tsubak.workspace = true
 # Chế độ Đơn vị (ADR-0022, TT3): bộ máy đồng bộ + lớp mạng thật (HTTPS + WebSocket).
 tmylink-sync = { workspace = true, features = ["mang"] }
 # Khoá thiết bị Windows (CNG/TPM) cho chế độ Đơn vị (TT4); ngoài Windows mọi hàm trả `KhongHoTro`.
 tmylink-khoa.workspace = true
 serde_json.workspace = true
-# Mã QR ghép đôi: vẽ (ma trận, Dart tự tô) + quét từ khung camera bằng Rust thuần - KHÔNG ML Kit (ADR-0009).
-qrcode = { version = "0.15.0", default-features = false }
+# Quét mã QR kích hoạt đơn vị từ khung camera bằng Rust thuần - KHÔNG ML Kit (ADR-0009 mục 3).
 rqrr = { version = "0.11.0", default-features = false }
 
 [dev-dependencies]
+# Vẽ mã QR thử cho test bộ quét.
+qrcode = { version = "0.15.0", default-features = false }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util"] }
 tempfile.workspace = true
 sha2.workspace = true

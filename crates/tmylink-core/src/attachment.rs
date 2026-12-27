@@ -1,5 +1,5 @@
 //! Tệp đính kèm của văn bản (ADR-0016, THREAT_MODEL T37): nội dung nằm TRONG kho SQLCipher (bảng `attachment_blobs`),
-//! không có bản rõ trên đĩa. DK1: chỉ trên máy này - không đồng bộ TsuLink, không vào `.tsubak`, không ghi nhật ký thao
+//! không có bản rõ trên đĩa. DK1: chỉ trên máy này - không vào `.tsubak`, không ghi nhật ký thao
 //! tác (nhật ký đi sang máy khác).
 //!
 //! Lõi tự kiểm mọi thứ, không tin giao diện (ADR-0017): danh sách trắng 7 loại tệp với trần cỡ riêng, nội dung khớp đuôi

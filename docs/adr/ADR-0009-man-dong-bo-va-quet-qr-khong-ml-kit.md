@@ -1,6 +1,8 @@
 # ADR-0009 - Màn "Đồng bộ thiết bị" tự dựng + quét mã QR bằng camera và Rust thuần (không ML Kit)
 
 - **Trạng thái**: Chấp nhận - 03/12/2026 (P7 mục 2). Không làm yếu bảo mật; chọn phương án ít mạng/ít quyền hơn.
+- **ĐÃ THAY THẾ 27/12/2026** (PLAN TT7 mốc B): màn "Đồng bộ thiết bị" và quyền multicast đã gỡ. **Mục 3 còn hiệu lực** (quét QR
+  bằng `camera` + `rqrr`, không ML Kit) cho mã kích hoạt đơn vị (`features/unit/scan_qr_page.dart`).
 - **Liên quan**: ADR-0008 (đồng bộ TsuLink trên kho mã hoá), bộ quy ước `LOCAL_SYNC.md` (L1-L7, mục 3, 6, 8),
   ADR-0008 bộ quy ước (dữ liệu tuyệt đối ở thiết bị - không SDK bên thứ ba có mạng), THREAT_MODEL T23.
 

@@ -606,7 +606,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String docsDeleteBody(String name) {
-    return 'Văn bản \"$name\" sẽ bị xoá khỏi sổ, kể cả trên các thiết bị đồng bộ.';
+    return 'Văn bản \"$name\" sẽ bị xoá khỏi sổ.';
   }
 
   @override
@@ -1287,237 +1287,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Gói xin quyền một dải địa chỉ nội bộ quá rộng (rộng hơn /24 hoặc /64) nên bị từ chối. Liên hệ đơn vị phát hành.';
 
   @override
-  String get syncTitle => 'Đồng bộ thiết bị';
+  String get scanCameraDenied => 'Chưa có quyền camera. Cho phép trong Cài đặt của máy, hoặc gõ mã kích hoạt.';
 
   @override
-  String get syncSettingsEntry => 'Đồng bộ với máy khác';
-
-  @override
-  String get syncOpenHelp =>
-      'Đồng bộ danh bạ, sổ văn bản giữa máy tính và điện thoại trong cùng mạng Wi-Fi - không qua internet.';
-
-  @override
-  String get syncPrivacyTitle => 'Dữ liệu đi thẳng giữa hai thiết bị';
-
-  @override
-  String get syncPrivacyBody =>
-      'Chỉ trong cùng mạng nội bộ, mã hoá hai chiều, chỉ với máy đã ghép đôi; không qua internet hay máy chủ nào. Cổng đồng bộ chỉ mở khi màn này đang mở và tự đóng sau 10 phút không dùng.';
-
-  @override
-  String get syncStarting => 'Đang mở cổng đồng bộ…';
-
-  @override
-  String get syncOpenNow => 'Đang sẵn sàng đồng bộ - mở màn này trên máy kia';
-
-  @override
-  String get syncClosedNow => 'Cổng đồng bộ đang đóng';
-
-  @override
-  String get syncIdleClosed => 'Đã đóng cổng sau 10 phút không có thiết bị nào nối tới.';
-
-  @override
-  String get syncReopen => 'Mở lại';
-
-  @override
-  String syncThisDevice(String name, String fingerprint) {
-    return 'Máy này: $name · $fingerprint';
-  }
-
-  @override
-  String get syncPairNew => 'Ghép đôi thiết bị mới';
-
-  @override
-  String get syncShowQr => 'Hiện mã QR';
-
-  @override
-  String get syncScanQr => 'Quét mã QR';
-
-  @override
-  String get syncEnterAddress => 'Nhập địa chỉ, so mã số';
-
-  @override
-  String get syncPairedDevices => 'Thiết bị đã ghép đôi';
-
-  @override
-  String get syncNoDevices => 'Chưa ghép đôi thiết bị nào.';
-
-  @override
-  String get syncNearby => 'đang ở gần';
-
-  @override
-  String get syncNotNearby => 'chưa thấy trong mạng';
-
-  @override
-  String get syncNeverSynced => 'chưa đồng bộ lần nào';
-
-  @override
-  String syncLastSynced(String time) {
-    return 'đồng bộ lúc $time';
-  }
-
-  @override
-  String get syncNow => 'Đồng bộ';
-
-  @override
-  String syncUpToDate(String name) {
-    return 'Đã khớp với $name - không có thay đổi mới.';
-  }
-
-  @override
-  String syncDone(String name, int count) {
-    return 'Đã đồng bộ với $name: nhận $count thay đổi.';
-  }
-
-  @override
-  String syncPaired(String name) {
-    return 'Đã ghép đôi với $name. Bấm \"Đồng bộ\" khi máy đó mở màn này.';
-  }
-
-  @override
-  String get syncRemove => 'Gỡ ghép đôi';
-
-  @override
-  String syncRemoveTitle(String name) {
-    return 'Gỡ ghép đôi với $name?';
-  }
-
-  @override
-  String get syncRemoveBody =>
-      'Máy đó sẽ không đồng bộ được với máy này nữa cho tới khi ghép đôi lại. Dữ liệu trên cả hai máy giữ nguyên.';
-
-  @override
-  String get syncFirewallTitle => 'Cho phép trong mạng riêng';
-
-  @override
-  String get syncFirewallBody =>
-      'Để máy kia nối tới, app mở một cổng trong mạng nội bộ khi màn này mở. Windows có thể hỏi quyền tường lửa: chỉ chọn \"Mạng riêng\" (Private networks), KHÔNG chọn mạng công cộng. App không nhận kết nối từ internet.';
-
-  @override
-  String get syncCameraTitle => 'Dùng camera để quét mã';
-
-  @override
-  String get syncCameraBody =>
-      'App cần camera chỉ để đọc mã QR trên màn hình máy kia. Ảnh chỉ xử lý trong bộ nhớ máy này, không lưu, không gửi đi. Không ghi âm.';
-
-  @override
-  String get syncCameraDenied =>
-      'Chưa có quyền camera. Cho phép trong Cài đặt của máy, hoặc dùng \"Nhập địa chỉ, so mã số\".';
-
-  @override
-  String get syncCameraNone => 'Không mở được camera. Dùng \"Nhập địa chỉ, so mã số\".';
-
-  @override
-  String get syncScanHelp => 'Hướng camera vào mã QR trên màn \"Đồng bộ thiết bị\" của máy kia.';
-
-  @override
-  String get syncQrHelp => 'Trên máy kia, mở Đồng bộ thiết bị → Quét mã QR.';
-
-  @override
-  String get syncQrSemantics => 'Mã QR ghép đôi';
-
-  @override
-  String syncQrExpiresIn(int seconds) {
-    return 'Mã hết hạn sau $seconds giây';
-  }
-
-  @override
-  String get syncQrRenew => 'Tạo mã mới';
-
-  @override
-  String syncAddressHint(String addresses) {
-    return 'Máy không có camera: chọn \"So mã số\" rồi nhập $addresses trên máy kia.';
-  }
-
-  @override
-  String get syncUseSas => 'So mã số';
-
-  @override
-  String get syncUseQr => 'Dùng mã QR';
-
-  @override
-  String get syncSasTitle => 'Ghép đôi bằng so mã số';
-
-  @override
-  String get syncSasHostHelp => 'Trên máy kia, chọn \"Nhập địa chỉ, so mã số\" rồi nhập một trong các địa chỉ:';
-
-  @override
-  String get syncSasJoinHelp => 'Nhập địa chỉ hiện trên máy kia (Hiện mã QR → So mã số).';
-
-  @override
-  String get syncAddressLabel => 'Địa chỉ (IP:cổng)';
-
-  @override
-  String get syncConnect => 'Kết nối';
-
-  @override
-  String syncSasCompare(String name) {
-    return 'So mã dưới đây với mã trên $name. Chỉ bấm \"Khớp\" khi hai mã GIỐNG HỆT nhau.';
-  }
-
-  @override
-  String syncSasCodeSemantics(String digits) {
-    return 'Mã so: $digits';
-  }
-
-  @override
-  String get syncSasMatch => 'Khớp';
-
-  @override
-  String get syncSasMismatch => 'Không khớp';
-
-  @override
-  String get syncPairing => 'Đang ghép đôi…';
-
-  @override
-  String get syncErrBadQr => 'Mã QR không phải mã ghép đôi của Tmy LINK.';
-
-  @override
-  String get syncErrPublic => 'Chỉ đồng bộ trong mạng nội bộ - địa chỉ này thuộc internet nên bị từ chối.';
-
-  @override
-  String get syncErrExpired => 'Mã ghép đôi đã hết hạn. Tạo mã mới trên máy kia.';
-
-  @override
-  String get syncErrNoNetwork => 'Máy này chưa nối mạng nội bộ (Wi-Fi/LAN).';
-
-  @override
-  String get syncErrConnect =>
-      'Không nối được tới máy kia. Kiểm tra hai máy cùng Wi-Fi, màn Đồng bộ thiết bị đang mở, và tường lửa cho phép mạng riêng.';
-
-  @override
-  String get syncErrLocked => 'Sai quá nhiều lần - ghép đôi tạm khoá 10 phút.';
-
-  @override
-  String get syncErrRejected => 'Ghép đôi bị từ chối, hoặc máy kia đã gỡ ghép đôi với máy này.';
-
-  @override
-  String get syncErrSchema => 'Hai máy khác phiên bản dữ liệu - cập nhật app trên cả hai máy rồi thử lại.';
-
-  @override
-  String get syncErrClock => 'Đồng hồ hai máy lệch quá 1 giờ - chỉnh giờ rồi đồng bộ lại.';
-
-  @override
-  String get syncErrAddress => 'Địa chỉ phải có dạng IP:cổng, ví dụ 192.168.1.20:41234.';
-
-  @override
-  String get syncErrIdentity => 'Không dùng được danh tính thiết bị trong kho bí mật của máy.';
-
-  @override
-  String get syncErrCorrupt => 'Dữ liệu nhận về không hợp lệ nên đã bị bỏ qua.';
-
-  @override
-  String get syncErrStorageKey =>
-      'Khoá kho đồng bộ trên máy này không khớp nên không đọc được danh sách thiết bị đã ghép đôi. Hãy xoá danh sách thiết bị đã ghép đôi rồi ghép đôi lại.';
-
-  @override
-  String get syncResetPairings => 'Xoá danh sách thiết bị đã ghép';
-
-  @override
-  String get syncResetPairingsTitle => 'Xoá danh sách thiết bị đã ghép đôi?';
-
-  @override
-  String get syncResetPairingsBody =>
-      'Máy này sẽ quên mọi thiết bị đã ghép đôi; bạn cần ghép đôi lại từng thiết bị. Danh bạ, sổ văn bản và dữ liệu khác trên máy giữ nguyên.';
+  String get scanCameraNone => 'Không mở được camera. Hãy gõ mã kích hoạt.';
 
   @override
   String get backupTitle => 'Sao lưu dữ liệu';
@@ -1587,7 +1360,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupRestoreBody =>
-      'Bản ghi trong tệp sẽ được gộp vào máy này. Bản nào trên máy mới hơn được giữ nguyên; bản ghi đã xoá không sống lại. Thiết bị đã ghép đôi nhận các thay đổi ở lần đồng bộ kế.';
+      'Bản ghi trong tệp sẽ được gộp vào máy này. Bản nào trên máy mới hơn được giữ nguyên; bản ghi đã xoá không sống lại.';
 
   @override
   String get backupRestoreAction => 'Khôi phục';
@@ -1620,6 +1393,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errorBackupWeakPassword => 'Mật khẩu cần ít nhất 10 ký tự.';
+
+  @override
+  String get errorBackupFailed => 'Không tạo hoặc mở được bản sao lưu. Dữ liệu trên máy không đổi.';
+
+  @override
+  String get errorBackupClock =>
+      'Bản sao lưu có mốc thời gian muộn hơn đồng hồ máy này quá 1 giờ. Chỉnh lại ngày giờ của máy rồi khôi phục lại.';
 
   @override
   String get updateRequiredTitle => 'Cần cập nhật ứng dụng';
@@ -1794,7 +1574,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get attachmentWarnBody =>
-      'Không đính kèm văn bản mật, tối mật, tuyệt mật. Tệp được mã hoá trong kho của app và chỉ lưu trên máy này: không đồng bộ sang thiết bị khác, chưa có trong bản sao lưu .tsubak.';
+      'Không đính kèm văn bản mật, tối mật, tuyệt mật. Tệp được mã hoá trong kho của app và chỉ lưu trên máy này, chưa có trong bản sao lưu .tsubak.';
 
   @override
   String get attachmentWarnContinue => 'Chọn tệp';

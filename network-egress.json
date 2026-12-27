@@ -11,7 +11,7 @@
     "play",
     "msstore"
   ],
-  "local_network": true,
+  "local_network": false,
   "allow_open_in_browser": [
     "play.google.com",
     "tmylink.tsumind.com"

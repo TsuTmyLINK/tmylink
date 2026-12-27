@@ -1,5 +1,5 @@
 //! Nguyên liệu đồng bộ (ADR-0004 mục 4): xuất thay đổi kể từ một HLC và áp thay đổi nhận được theo LWW.
-//! Giao thức truyền (TsuLink, mTLS) thuộc P7; ở đây chỉ có phần dữ liệu, lặp lại không tạo bản sao (idempotent).
+//! Đồng bộ thiết bị TsuLink đã gỡ 27/12/2026 (ADR-0008); khôi phục `.tsubak` còn dùng bộ kiểm và áp lô. Ở đây chỉ có phần dữ liệu, lặp lại không tạo bản sao (idempotent).
 
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -168,7 +168,7 @@ impl Store {
     /// không bị làm sống lại) và hợp `audit` (chỉ thêm) trong MỘT giao dịch, không giới hạn [`MAX_BATCH`]. Kiểm toàn
     /// bộ trước khi ghi: một mục hỏng ⇒ không ghi gì. Mã nút của kho này giữ nguyên (ADR-0004 mục 4.7) nên các ghi sau
     /// khôi phục không trùng HLC với thiết bị đã tạo bản sao lưu. Bản ghi được ghi lại đi vào nhật ký đồng bộ như mọi
-    /// lần ghi khác (thiết bị đã ghép đôi nhận ở lần đồng bộ kế). Trả (kết quả hợp bản ghi, số dòng nhật ký mới).
+    /// lần ghi khác. Trả (kết quả hợp bản ghi, số dòng nhật ký mới).
     pub fn restore(&mut self, changes: &[Change], audit: &[AuditEntry]) -> Result<(ApplyReport, usize)> {
         check_audit(audit)?;
         let prepared = self.prepare_changes(changes)?;

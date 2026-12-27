@@ -12,8 +12,8 @@ import '../../services/unit_mode.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../lock/set_pin_dialog.dart';
-import '../sync/pair_dialogs.dart';
 import '../unit_work/unit_status.dart' show unitLeaveText;
+import 'scan_qr_page.dart';
 
 /// Câu báo lỗi kích hoạt cho người dùng (mã máy chủ: `docs/api/dong-bo.md` mục 2).
 String unitErrorText(AppLocalizations l, Object e) {

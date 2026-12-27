@@ -55,8 +55,7 @@ abstract class DirectoryHandle implements RustOpaqueInterface {
   /// báo). Mật khẩu < 10 ký tự ⇒ `backup.weak_password`. Argon2id mất vài giây - Dart hiện vòng chờ.
   Future<BackupFile> backupExport({String? password});
 
-  /// Khôi phục: hợp mọi bản ghi theo LWW trong MỘT giao dịch - lỗi ⇒ kho không đổi. Bản ghi được ghi lại sẽ tới
-  /// các thiết bị đã ghép đôi ở lần đồng bộ kế.
+  /// Khôi phục: hợp mọi bản ghi theo LWW trong MỘT giao dịch - lỗi ⇒ kho không đổi.
   Future<RestoreResult> backupRestore({required List<int> bytes, String? password});
 
   /// Thêm / bớt hệ thống của tôi (chỉ gửi phần thay đổi). Trả về số mục đổi.

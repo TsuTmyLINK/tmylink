@@ -56,14 +56,8 @@ abstract final class SecretKeys {
   static const pinFailures = 'tmylink.pin_failures.v1';
   static const pinLockedUntil = 'tmylink.pin_locked_until.v1';
 
-  /// Danh tính thiết bị TsuLink (P7, ADR-0008 mục 4): chứng thư DER + khoá riêng P-256 PKCS#8 (base64). Mất ⇒ sinh
-  /// danh tính mới, các máy đã ghép đôi phải ghép lại.
-  static const linkCert = 'tmylink.link_cert.v1';
-  static const linkKey = 'tmylink.link_key.v1';
-
-  /// Khoá kho đồng bộ TsuLink 32 byte (base64, HD-0020, tsulink ADR-0007): mã hoá danh sách thiết bị đã ghép đôi trong
-  /// thư mục `tsulink/`. Mất ⇒ phải ghép đôi lại (dữ liệu nghiệp vụ ở kho SQLCipher không ảnh hưởng).
-  static const linkStorageKey = 'tmylink.link_storage_key.v1';
+  /// Khoá của đồng bộ thiết bị TsuLink ở bản cũ (đã gỡ, TT7 mốc B): chỉ còn để dọn (`device_sync_cleanup.dart`), KHÔNG dùng lại tên.
+  static const deviceSyncLegacy = ['tmylink.link_cert.v1', 'tmylink.link_key.v1', 'tmylink.link_storage_key.v1'];
 }
 
 /// Web không có kho bí mật đáng tin.
