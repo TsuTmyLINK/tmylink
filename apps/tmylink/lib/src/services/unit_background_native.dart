@@ -112,6 +112,8 @@ Future<void> _runUnitTask() async {
   );
   switch (result) {
     case UnitBackgroundResult.inactive || UnitBackgroundResult.revoked:
+      // Giao diện có thể vừa kích hoạt xong trong lúc lượt này bị treo ⇒ đọc lại, đừng huỷ lịch vừa đăng ký.
+      if ((await repo.activator.current())?.confirmed ?? false) return;
       // Bản tạm đã giải mã của tệp đơn vị không ở lại máy tới lần mở app sau.
       await const SystemAttachmentFiles().purge();
       await Workmanager().cancelByUniqueName(_uniqueName);

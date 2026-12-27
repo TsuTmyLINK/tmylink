@@ -57,7 +57,7 @@ class KiemDieuKien(unittest.TestCase):
         lenh = [d.strip() for d in jobs["version"].splitlines() if "kiem_dieu_kien.py" in d]
         self.assertEqual(lenh, ["run: python3 -I packaging/tools/kiem_dieu_kien.py"])
         buoc = next(b for b in re.split(r"(?m)^      - ", jobs["version"]) if "kiem_dieu_kien.py" in b)
-        self.assertNotRegex(buoc, r"(?m)^\s+if:")
+        self.assertNotRegex(buoc, r"(?m)^\s*if:")
         self.assertNotRegex(jobs["version"], r"(?m)^    if:")
         self.assertNotIn("continue-on-error", s)
         self.assertGreater(len(jobs), 3)

@@ -3166,6 +3166,12 @@ abstract class AppLocalizations {
   /// **'Máy chủ đã nhận kích hoạt nhưng máy này không lưu được. Nhờ quản trị đơn vị thu hồi thiết bị này rồi cấp mã mới.'**
   String get unitErrSavedServerOnly;
 
+  /// No description provided for @unitErrOtherBuild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại đúng bản đó để rời đơn vị, rồi kích hoạt ở bản này.'**
+  String get unitErrOtherBuild;
+
   /// No description provided for @unitErrBadKey.
   ///
   /// In vi, this message translates to:

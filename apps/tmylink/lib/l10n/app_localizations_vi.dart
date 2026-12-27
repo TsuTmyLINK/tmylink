@@ -1827,6 +1827,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Máy chủ đã nhận kích hoạt nhưng máy này không lưu được. Nhờ quản trị đơn vị thu hồi thiết bị này rồi cấp mã mới.';
 
   @override
+  String get unitErrOtherBuild =>
+      'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại đúng bản đó để rời đơn vị, rồi kích hoạt ở bản này.';
+
+  @override
   String get unitErrBadKey => 'Máy chủ không nhận khoá thiết bị của máy này. Thử lại; vẫn lỗi thì báo quản trị đơn vị.';
 
   @override

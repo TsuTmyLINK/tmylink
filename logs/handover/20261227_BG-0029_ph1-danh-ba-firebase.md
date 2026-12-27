@@ -71,4 +71,11 @@ PH1 mục 4 tới 8. Mục 4 (bật chế độ Đơn vị, gỡ TsuLink) không
 
 ## Kết quả
 
-(phiên nhận điền)
+Tới 27/12/2026, chưa đóng:
+
+- Mục 1: không đổi, chờ LO-0049 (👤) và XD-0101.
+- Mục 2: CHƯA phát danh bạ. Chờ 👤 bấm Approve hai lần khi ngồi máy.
+- Mục 3: chờ 👤 chọn tài khoản Google cho Firebase.
+- Mục 4: xong (PR #233, #234, #235).
+- Mục 5: website viết xong ở PR nháp #236, chỉ gộp lúc phát hành; hồ sơ Microsoft Store đã viết lại; còn O5 và phần FCM.
+- Mục 6-8: chưa làm.

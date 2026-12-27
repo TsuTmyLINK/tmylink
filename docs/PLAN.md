@@ -1344,14 +1344,14 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
 - [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; cả 4 điều kiện đang chưa đạt)
 - [x] `docs/certification/microsoft-store.md` viết lại theo chế độ Đơn vị, bỏ đồng bộ mạng nội bộ (27/12/2026)
-- [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5)
+- [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5). Nội dung đã viết ở PR nháp #236, **chỉ gộp lúc phát hành**; thêm FCM thì sửa tiếp `/privacy`
 - [ ] `assetlinks.json` thêm vân tay Play App Signing
 - [ ] Thử bản phát hành Android trên máy thật (mục 7)
 - [ ] Trước khi duyệt Environment `release`: commit của thẻ phải chứa `packaging/tools/kiem_dieu_kien.py` (thẻ chạy workflow của chính commit đó;
       `39e6445`, `9a9c31d` đã dựng production mà chưa có cổng) (rà PR #235)
 - [ ] Trước khi phát hành: xác nhận không máy nào kích hoạt bằng bản dựng từ `39e6445` hoặc `9a9c31d`; hồ sơ của chúng không ghi máy chủ nên bản
       mới sẽ dọn như dữ liệu thử (rà PR #235)
-- [ ] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (rà PR #235)
+- [x] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (27/12/2026)
 - [ ] Kiểm bí danh App Link và `TMY_UNIT` cả trên AAB `play` (rà PR #235)
 - [x] Hồ sơ đơn vị trên máy ghi môi trường máy chủ: bản chính thức cài đè bản thử thì tự dọn dữ liệu thử; chiều ngược lại không dùng và không xoá (27/12/2026)
 - [x] (27/12/2026) Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp

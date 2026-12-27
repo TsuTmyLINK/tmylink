@@ -24,6 +24,7 @@ String unitErrorText(AppLocalizations l, Object e) {
     };
   }
   if (e is UnitLockRequired) return l.unitNeedLockBody;
+  if (e is UnitOtherBuildData) return l.unitErrOtherBuild;
   if (e is UnitSavedOnServerOnly) return l.unitErrSavedServerOnly;
   if (e is ApiError) {
     if (e.code == 'unit.mang') return l.unitErrNetwork;
