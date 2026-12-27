@@ -9,16 +9,18 @@ import { NEN_TANG, NHAN_TRANG_THAI, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi
 const L = 'vi';
 
 const T = {
-  nhan: 'Miễn phí · chạy trên máy · Windows và Android',
+  nhan: 'Miễn phí · Windows và Android',
   h1: 'Mọi hệ thống, văn bản và hạn xử lý trên một bàn làm việc.',
-  phu: 'Bàn làm việc số cho cán bộ xã, phường: mở đúng hệ thống trong một phím bấm, biết ngay hệ thống nào đang sập, theo dõi văn bản đến, đi và hạn xử lý. Dữ liệu chỉ nằm trên thiết bị của bạn.',
+  phu: 'Bàn làm việc số cho cán bộ xã, phường: mở đúng hệ thống trong một phím bấm, biết ngay hệ thống nào đang sập, theo dõi văn bản đến, đi và hạn xử lý. Dùng một mình thì dữ liệu chỉ nằm trên máy của bạn; cả đơn vị cùng làm thì bật chế độ Đơn vị.',
   xemNgay: 'Xem một ngày làm việc',
   tai: 'Tải về',
-  ghiChu: 'Không tài khoản, không đăng ký, không gửi dữ liệu đi đâu. Không dùng cho văn bản mật.',
+  ghiChu: 'Cài xong dùng ngay, không cần đăng ký. Không dùng cho văn bản mật.',
   lichTrinh: 'Hôm nay',
   ngayH2: 'Một ngày làm việc cùng Tmy LINK',
   ngayP: 'Cán bộ, xã và dữ liệu đều là giả (mọi hệ thống có đuôi .example), nhưng mỗi màn hình dưới đây là app thật.',
-  camKetH2: 'Dữ liệu của bạn ở lại trên máy của bạn',
+  camKetH2: 'Bạn biết dữ liệu nằm ở đâu',
+  donViH2: 'Cả đơn vị cùng làm trên một sổ văn bản',
+  donViP: 'Chế độ Đơn vị là tuỳ chọn, dành cho đơn vị đã thoả thuận với TsuMIND. Quản trị đơn vị cấp mã kích hoạt cho từng người. Ở chế độ này, văn bản và việc được giao lưu trên máy chủ để mọi người cùng làm.',
   taiH2: 'Nền tảng',
   // Theo bản chụp kênh cài (NEN_TANG) - không chép tay trạng thái.
   taiP: ((co, sap) => (co.length ? `${co.join(', ')}: có bản tải trên trang Tải về.` : 'Chưa có bản phát hành công khai.')
@@ -26,7 +28,7 @@ const T = {
     NEN_TANG.filter((n) => n.trangThai === 'co').map((n) => n.ten), NEN_TANG.filter((n) => n.trangThai === 'sap-co').map((n) => n.ten)),
   mayNay: 'Máy bạn đang dùng',
   hoiDapH2: 'Câu hỏi thường gặp',
-  heSinhThai: 'thuộc hệ sinh thái TsuMIND: các công cụ miễn phí, dữ liệu ở trên thiết bị của bạn.',
+  heSinhThai: 'thuộc hệ sinh thái TsuMIND: các công cụ miễn phí cho công việc hằng ngày.',
   heSinhThaiNut: 'Xem sản phẩm khác',
   huongDan: 'Xem hướng dẫn',
 };
@@ -48,25 +50,33 @@ const gio = [
     p: 'Sổ văn bản ghi số, nơi ban hành, trích yếu, người xử lý, trạng thái và hạn. Nhắc việc là thông báo ngay trên Windows và Android. Nhập, xuất Excel hoặc CSV.',
     ds: ['Tìm theo trích yếu, có dấu hay không dấu', 'Dòng có dấu hiệu văn bản mật bị loại khi nhập'],
     anh: 'bieu-mau', video: 'van-ban', alt: 'Biểu mẫu thêm văn bản đến với các ô số, nơi ban hành, trích yếu, người xử lý, trạng thái và hạn xử lý', chuThich: '' },
-  { id: 'g1700', gio: '17:00', nhan: 'Về nhà', tieuDe: 'Điện thoại có đủ dữ liệu, không qua internet',
-    p: 'Ghép đôi một lần bằng cách quét mã QR trên máy tính. Từ đó hai máy đồng bộ thẳng với nhau qua Wi-Fi cơ quan, mã hoá TLS 1.3 hai chiều: không máy chủ, không đám mây, không trung gian. Sao lưu ra tệp .tsubak mã hoá do bạn giữ.',
-    ds: ['Ghép đôi bằng mã QR hoặc so mã số ngắn', 'Tệp sao lưu mã hoá, khôi phục lúc nào cũng được'],
+  { id: 'g1700', gio: '17:00', nhan: 'Sao lưu', tieuDe: 'Hết ngày, sao lưu ra một tệp bạn giữ',
+    p: 'Danh bạ, sổ văn bản, nhắc việc và ghi chú nằm gọn trong một tệp .tsubak mã hoá bằng mật khẩu bạn đặt. Chép tệp sang điện thoại rồi khôi phục là có đủ dữ liệu ở đó.',
+    ds: ['Khôi phục không ghi đè bản ghi mới hơn trên máy', 'Quên mật khẩu thì không ai mở được tệp'],
     anh: 'tong-quan-dark', dt: 'dt-so-van-ban', alt: 'Màn Tổng quan trên máy tính ở giao diện tối', altDt: 'Cùng sổ văn bản trên điện thoại Android', chuThich: '' },
 ];
 
 const camKet = [
-  ['Không tài khoản', 'Không phải đăng ký gì. App chạy trọn vẹn khi không có mạng.'],
+  ['Dùng một mình: trên máy', 'Không tài khoản, không gửi danh bạ riêng, sổ văn bản hay nhắc việc đi đâu. Không có mạng vẫn dùng được.'],
+  ['Chế độ Đơn vị: trên máy chủ', 'Chỉ khi bạn kích hoạt bằng mã của đơn vị. Máy chủ đặt ngoài Việt Nam, ai xem được gì theo phân quyền.'],
   ['Không theo dõi', 'Không thống kê, không gửi báo lỗi qua mạng, không SDK bên thứ ba.'],
   ['Mã hoá khi lưu', 'Cơ sở dữ liệu SQLCipher, khoá cất trong kho bảo mật của hệ điều hành.'],
-  ['Chỉ đồng bộ trực tiếp', 'Máy với máy qua mạng nội bộ, không bao giờ qua máy chủ.'],
+];
+
+const donVi = [
+  ['Giao việc, theo dõi hạn', 'Lãnh đạo giao văn bản cho người xử lý và thấy việc nào sắp tới hạn, việc nào đã quá hạn.'],
+  ['Đúng người, đúng quyền', 'Mỗi người chỉ thấy văn bản mình được xem. Máy chủ kiểm quyền ở từng thao tác.'],
+  ['Mất mạng vẫn ghi được', 'Thao tác giữ trên máy và tự gửi khi có mạng lại.'],
+  ['Mất máy thì thu hồi', 'Quản trị đơn vị thu hồi là máy đó mất quyền ngay, và tự xoá dữ liệu đơn vị khi app được mở và có mạng.'],
 ];
 
 const hoiDap = [
   ['App có mất phí không?', 'Không. Tmy LINK miễn phí cho mọi xã, phường; không quảng cáo, không thu phí tính năng.'],
   ['App có lưu mật khẩu không?', 'Không. App mở hệ thống trong trình duyệt của máy, bạn đăng nhập qua SSO, VNeID hoặc passkey như bình thường.'],
   ['Có dùng cho văn bản mật được không?', 'Không. Không nhập thông tin mật vào app. Khi nhập tệp, dòng có dấu hiệu văn bản mật bị loại.'],
-  ['Danh bạ hệ thống lấy ở đâu?', 'Từ gói cấu hình (tệp .tmypack) do đơn vị phát hành và ký số. Gói mẫu để thử ở trang Gói cấu hình.'],
-  ['App có cần internet không?', 'Chỉ khi mở chính các hệ thống đó, khi bạn bật giám sát, và khi kiểm tra bản cập nhật có chữ ký.'],
+  ['Danh bạ hệ thống lấy ở đâu?', 'Danh bạ hệ thống do Tmy LINK phát hành, ký số và tự cập nhật. Bạn thêm được hệ thống riêng, hoặc nhập gói cấu hình .tmypack do đơn vị ký.'],
+  ['Đơn vị tôi muốn dùng chung thì làm thế nào?', 'Đơn vị cần thoả thuận với TsuMIND trước, vì dữ liệu khi đó nằm trên máy chủ. Trang Quyền riêng tư ở chế độ Đơn vị ghi rõ dữ liệu nào được lưu, ở đâu và ai xem được.'],
+  ['App có cần internet không?', 'Cần khi mở chính các hệ thống đó, khi bạn bật giám sát, khi kiểm tra bản cập nhật và danh bạ mới. Chế độ Đơn vị cần mạng để nhận việc mới; mất mạng vẫn xem và ghi được.'],
 ];
 
 const ld = JSON.stringify({
@@ -154,6 +164,14 @@ const taiVe = '/tai-ve/';
     <h2 id="cam-ket-h2">{T.camKetH2}</h2>
     <p class="muc__dan">Chi tiết: <a href="/bao-mat/">bảo mật</a> và <a href="/privacy/">quyền riêng tư</a>.</p>
     <ul class="cam-ket">{camKet.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ul>
+  </div>
+</section>
+
+<section class="muc" id="don-vi" aria-labelledby="don-vi-h2">
+  <div class="khung">
+    <h2 id="don-vi-h2">{T.donViH2}</h2>
+    <p class="muc__dan">{T.donViP} Xem <a href="/rieng-tu-don-vi/">dữ liệu nào được lưu và ai xem được</a>.</p>
+    <ul class="cam-ket">{donVi.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ul>
   </div>
 </section>
 

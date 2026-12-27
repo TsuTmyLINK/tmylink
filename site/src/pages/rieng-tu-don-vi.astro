@@ -1,5 +1,5 @@
 ---
-// Thông báo xử lý dữ liệu cho người dùng chế độ Đơn vị (TT8, ADR-0022). Trang /privacy/ chỉ nói về bản công khai (không máy chủ).
+// Thông báo xử lý dữ liệu cho người dùng chế độ Đơn vị (TT8, ADR-0022). Trang /privacy/ nói về cách dùng trên máy.
 // Chỉ ghi điều mã làm THẬT: đối chiếu docs/DATA_MAP.md, docs/api/quyen.json và Điều 2-5 của mẫu thoả thuận ở docs/phap-ly/ khi sửa.
 import Trang from '../layouts/Trang.astro';
 import { TRANG_CHU } from '../lib/noi-dung';
@@ -19,10 +19,9 @@ const duLieu = [
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Quyền riêng tư ở chế độ Đơn vị</h1>
-      <p class="van-ban__ngay">Cập nhật 26/12/2026</p>
+      <p class="van-ban__ngay">Cập nhật @@NGAY@@</p>
       <div class="chu-y">
-        <p><b>Chế độ Đơn vị đang thử nghiệm.</b></p>
-        <p>Bản tải công khai chưa có chế độ này. Trong thời gian thử chỉ dùng dữ liệu giả.</p>
+        <p><b>Trang này chỉ dành cho người có tài khoản đơn vị.</b></p>
         <p>Dùng app không có tài khoản đơn vị thì xem trang <a href="/privacy/">Quyền riêng tư</a>: dữ liệu chỉ nằm trên máy của bạn.</p>
       </div>
       <p>Ở chế độ Đơn vị, văn bản và việc được giao nằm trên máy chủ để mọi người trong đơn vị cùng làm. Đơn vị của bạn quyết định nhập gì, ai được xem và khi nào xoá.
