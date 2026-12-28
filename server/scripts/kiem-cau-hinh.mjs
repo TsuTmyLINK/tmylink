@@ -40,6 +40,7 @@ for (const [ten, c] of Object.entries(moiTruong)) {
   if (v.TEN_MIEN !== mienDung) loi.push(`${ten}: vars.TEN_MIEN phải là ${mienDung}`);
   // Khoá thử là secret của staging; KHÔNG BAO GIỜ khai ở vars (lộ trong cấu hình) và không có ở production.
   if ('KEK_TEP' in v) loi.push(`${ten}: KEK_TEP không được nằm trong vars (chỉ secret)`);
+  if ('FCM_TAI_KHOAN' in v) loi.push(`${ten}: FCM_TAI_KHOAN không được nằm trong vars (chỉ secret)`);
   if ('BO_TRAN_NGAY' in v) loi.push(`${ten}: BO_TRAN_NGAY chỉ dành cho máy phát triển (chay-cuc-bo.sh)`);
   if ('KHOA_THU' in v) loi.push(`${ten}: KHOA_THU không được nằm trong vars (chỉ secret staging)`);
   if (!('SAO_LUU_NGUOI_NHAN' in v)) loi.push(`${ten}: thiếu vars.SAO_LUU_NGUOI_NHAN (khoá công khai age)`);

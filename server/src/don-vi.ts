@@ -6,6 +6,21 @@ import { type Env, boTranNgay } from './env';
 import type { Lenh } from './lenh';
 import { BANG_SAO_LUU, LUOC_DO, apLuocDo, dungLaiLuocDo, phienBanLuocDo, taoMeta } from './luoc-do';
 import type { MaLoi } from './phan-hoi';
+import {
+  CHO_THU_LAI_MS,
+  GHI_LAI_MS,
+  GIU_MA_MS,
+  GUI_MOI_LUOT,
+  GUI_SONG_SONG,
+  HAN_CHO_MS,
+  type KetQuaDanhThuc,
+  LoiFcm,
+  MayGuiFcm,
+  TRAN_GHI_NGAY,
+  WS_IM_MS,
+  bocMa,
+  moMa,
+} from './danh-thuc';
 import { type BocDek, LoiKhoa, bocDek, docKek, moBocDek, taoDek } from './khoa-du-lieu';
 import { BamBan, type DauBan, type O, docBan, dongBang, dongDau, dongHet, dongO } from './ban-sao-luu';
 import { type KetQuaSaoLuu, lanSaoLuuKe, maHoaLuong, nenGzip, ngayVietNam, taiNhieuPhan } from './sao-luu';
@@ -343,6 +358,7 @@ export class DonVi extends DurableObject<Env> {
   // Test hạ xuống để dừng giữa chừng với dữ liệu nhỏ.
   tranNapNgay = TRAN_NAP_NGAY;
   private readonly sql: SqlStorage;
+  private readonly fcm = new MayGuiFcm();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -471,7 +487,7 @@ export class DonVi extends DurableObject<Env> {
     return docCauHinhNhac(this.sql.exec<{ c: string }>('SELECT cau_hinh_nhac AS c FROM don_vi').toArray()[0]?.c);
   }
 
-  // MỘT Alarm cho hai lịch: sao lưu 02:30 và nhắc việc `gio` (07:30), giờ Việt Nam. Mốc kế của từng lịch lưu ở `_meta` (của bản DO, không vào
+  // MỘT Alarm cho hai lịch: sao lưu 02:30 và nhắc việc `gio` (07:30), giờ Việt Nam, cộng lượt đánh thức đang chờ (`danh_thuc_ke`, chỉ có khi cần). Mốc kế của từng lịch lưu ở `_meta` (của bản DO, không vào
   // sao lưu); Alarm đặt vào mốc SỚM hơn. DO từ trước TT5 chỉ có Alarm sao lưu và chưa có mốc ⇒ mốc sao lưu = Alarm đang đặt; không thấy Alarm
   // (`getAlarm()` trả null trong lúc chính Alarm đang chạy - lần thức đầu sau deploy có thể là Alarm 02:30) ⇒ tới hạn NGAY: thừa nhiều nhất một
   // lượt sao lưu, không bao giờ bỏ lỡ (rà độc lập PR #159). Đơn vị MỚI (khởi tạo, nạp sao lưu) ⇒ `moi`: mốc là lần 02:30 kế tiếp.
@@ -489,7 +505,7 @@ export class DonVi extends DurableObject<Env> {
       this.ghiMeta('nhac_ke', nh);
     }
     // Đã ngừng thì mốc nhắc đứng yên trong quá khứ: tính cả nó là Alarm nổ ngay mỗi lần kho thức dậy.
-    const ke = this.metaSo('ngung_luc') === null ? Math.min(sl, nh) : sl;
+    const ke = this.metaSo('ngung_luc') === null ? Math.min(sl, nh, this.metaSo('danh_thuc_ke') ?? Infinity) : sl;
     if (dangDat === null || dangDat > ke) await this.ctx.storage.setAlarm(ke);
   }
 
@@ -518,6 +534,8 @@ export class DonVi extends DurableObject<Env> {
     if (tu === null || dv === null) return this.ctx.storage.deleteAlarm();
     // Kho bị bỏ không còn ai đọc, và Alarm kế có thể tới 30 ngày sau: bỏ hết ngay, không chờ hạn 7 ngày.
     this.sql.exec('DELETE FROM trang_thai_he_thong');
+    this.sql.exec('DELETE FROM danh_thuc');
+    this.sql.exec("DELETE FROM _meta WHERE khoa = 'danh_thuc_ke'");
     let r: { do_ten: string; xoa_luc: number | null; co_ban: number } | null = null;
     try {
       r = await this.env.DB.prepare("SELECT do_ten, xoa_luc, EXISTS (SELECT 1 FROM sao_luu s WHERE s.don_vi = d.id AND s.ket_qua = 'dat' AND s.luc > ? AND s.seq >= ?) AS co_ban FROM don_vi d WHERE d.id = ?")
@@ -699,6 +717,7 @@ export class DonVi extends DurableObject<Env> {
     let boQua = false;
     try {
       const bay = Date.now();
+      if ((this.metaSo('danh_thuc_ke') ?? Infinity) <= bay) await this.guiDanhThuc(bay);
       // Thiếu mốc sao lưu (DO trước TT5, Alarm cũ vừa nổ) ⇒ coi như tới hạn.
       if ((this.metaSo('sao_luu_ke') ?? 0) <= bay) {
         this.ghiMeta('sao_luu_ke', lanSaoLuuKe(bay));
@@ -732,7 +751,7 @@ export class DonVi extends DurableObject<Env> {
         const sl = this.metaSo('sao_luu_ke') ?? lanSaoLuuKe(bay);
         const nh = this.metaSo('nhac_ke') ?? lanNhacKe(bay, this.cauHinhNhac().gio);
         if (this.metaSo('nhac_ke') === null) this.ghiMeta('nhac_ke', nh);
-        await this.ctx.storage.setAlarm(Math.min(sl, nh));
+        await this.ctx.storage.setAlarm(Math.min(sl, nh, this.metaSo('danh_thuc_ke') ?? Infinity));
       }
     }
   }
@@ -744,6 +763,7 @@ export class DonVi extends DurableObject<Env> {
     if (dv === null) return;
     // Đứng đầu và không phụ thuộc gì: lỗi ở việc khác không được giữ dữ liệu này quá hạn.
     this.donTrangThaiHt(luc);
+    this.sql.exec('DELETE FROM danh_thuc WHERE luc <= ? OR (boc IS NULL AND luc <= ?)', luc - GIU_MA_MS, luc - NGAY_MS);
     try {
       this.donNhatKy(luc);
       this.ctx.storage.transactionSync(() => this.nenThayDoi(luc));
@@ -881,15 +901,18 @@ export class DonVi extends DurableObject<Env> {
     return { ok: true, nguoi: ra };
   }
 
-  // Gọi sau MỌI lần sửa thiết bị, tài khoản (một chỗ, để đường thu hồi thêm sau này không sót): máy bị thu hồi, tài khoản bị khoá hay không còn vai trò được
+  // Gọi sau MỌI lần sửa thiết bị, tài khoản (một chỗ, để đường thu hồi thêm sau này không sót): máy bị thu hồi, tài khoản bị khoá ⇒ bỏ cả mã đánh thức;
+  // tài khoản bị khoá hay không còn vai trò được
   // gửi ⇒ xoá ngay.
   private boTrangThaiHt(loai: string, sau: Dong): void {
     const id = sv(sau['id']);
     if (loai === 'thiet_bi' && sau['trang_thai'] !== 'hoat_dong') {
       this.sql.exec('DELETE FROM trang_thai_he_thong WHERE thiet_bi = ?', id);
       this.sql.exec('DELETE FROM _meta WHERE khoa = ?', `dem_ht:${id}`);
+      this.sql.exec('DELETE FROM danh_thuc WHERE thiet_bi = ?', id);
     }
     if (loai !== 'tai_khoan') return;
+    if (sau['trang_thai'] !== 'hoat_dong') this.sql.exec('DELETE FROM danh_thuc WHERE thiet_bi IN (SELECT id FROM thiet_bi WHERE tai_khoan = ?)', id);
     const n: Nguoi = { id, vai_tro: sau['vai_tro'] as VaiTro, bo_phan: null, phu_trach: [] };
     if (sau['trang_thai'] !== 'hoat_dong' || !duocLam('bao_trang_thai_he_thong', n, { chu: id })) this.sql.exec('DELETE FROM trang_thai_he_thong WHERE tai_khoan = ?', id);
   }
@@ -898,6 +921,144 @@ export class DonVi extends DurableObject<Env> {
     // Bộ đếm `<ngày>,<số lần>` của ngày cũ không còn dùng để tính trần.
     this.sql.exec("DELETE FROM _meta WHERE khoa >= 'dem_ht:' AND khoa < 'dem_ht;' AND CAST(gia_tri AS INTEGER) < ?", Math.floor(luc / NGAY_MS));
     return this.sql.exec('DELETE FROM trang_thai_he_thong WHERE luc <= ?', luc - GIU_TRANG_THAI_MS).rowsWritten;
+  }
+
+  // ---------- đánh thức app Android đang đóng (TT5 mốc C, dong-bo.md mục 5a) ----------
+
+  // Mã FCM của chính máy gọi. Không ghi kiểm toán, `thay_doi`; app gửi lại mỗi ngày nên mất dòng này không mất gì.
+  async dangKyDanhThuc(thietBi: string, ma: string | null): Promise<KetQuaDanhThuc> {
+    const tuChoi = (): KetQuaDanhThuc | null => {
+      const nguoi = this.nguoiCuaThietBi(thietBi);
+      if (nguoi === null) return { ok: false, loi: this.vangMat() };
+      if (this.dangNiemPhong()) return { ok: false, loi: 'tam_ngung' };
+      const android = this.docDong('thiet_bi', thietBi)?.['nen_tang'] === 'android';
+      return android && duocLam('dang_ky_danh_thuc', nguoi, { chu: nguoi.id }) ? null : { ok: false, loi: 'khong_du_quyen' };
+    };
+    const truoc = tuChoi();
+    if (truoc !== null) return truoc;
+    const doc = (): { kek: number | null; boc: string | null; luc: number; lan: number } | undefined =>
+      this.sql.exec<{ kek: number | null; boc: string | null; luc: number; lan: number }>('SELECT kek, boc, luc, lan FROM danh_thuc WHERE thiet_bi = ?', thietBi).toArray()[0];
+    if (ma === null) {
+      // Bỏ thì luôn được; giữ dòng để đếm lần ghi trong ngày.
+      this.boMaDanhThuc(thietBi, null);
+      return { ok: true };
+    }
+    // Máy chủ chưa gửi được thì không giữ mã.
+    if (!this.coFcm()) return { ok: true };
+    const dv = this.idDonVi() ?? '';
+    let moi: Awaited<ReturnType<typeof bocMa>>;
+    try {
+      moi = await bocMa(this.env.KEK_TEP, dv, thietBi, ma);
+      const cu = doc();
+      if (cu !== undefined && cu.boc !== null && cu.kek === moi.kek && cu.luc > Date.now() - GHI_LAI_MS && (await moMa(this.env.KEK_TEP, dv, thietBi, { kek: cu.kek, boc: cu.boc })) === ma) return { ok: true };
+    } catch (e) {
+      if (!(e instanceof LoiKhoa)) throw e;
+      console.error(JSON.stringify({ su_kien: 'khoa_danh_thuc_loi', don_vi: dv, loi: e.message }));
+      return { ok: false, loi: 'tam_ngung' };
+    }
+    // Trong lúc mã hoá, máy có thể vừa bị thu hồi: ghi lúc này là để lại mã của máy đã thu hồi.
+    const sau = tuChoi();
+    if (sau !== null) return sau;
+    const bay = Date.now();
+    const cu = doc();
+    const lan = cu !== undefined && Math.floor(cu.luc / NGAY_MS) === Math.floor(bay / NGAY_MS) ? cu.lan : 0;
+    if (lan >= TRAN_GHI_NGAY) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
+    this.sql.exec(
+      'INSERT INTO danh_thuc (thiet_bi, kek, boc, luc, lan) VALUES (?, ?, ?, ?, ?) ON CONFLICT (thiet_bi) DO UPDATE SET kek = excluded.kek, boc = excluded.boc, luc = excluded.luc, lan = excluded.lan, sau = NULL',
+      thietBi,
+      moi.kek,
+      moi.boc,
+      bay,
+      lan + 1,
+    );
+    return { ok: true };
+  }
+
+  private coFcm(): boolean {
+    return this.env.FCM_TAI_KHOAN !== undefined && this.env.FCM_TAI_KHOAN !== '';
+  }
+
+  // `boc`: chỉ bỏ đúng mã đã thử gửi (app có thể vừa báo mã mới); null ⇒ mã nào cũng bỏ.
+  private boMaDanhThuc(thietBi: string, boc: string | null): void {
+    this.sql.exec('UPDATE danh_thuc SET kek = NULL, boc = NULL, cho = NULL, sau = NULL WHERE thiet_bi = ?1 AND boc IS NOT NULL AND (?2 IS NULL OR boc = ?2)', thietBi, boc);
+  }
+
+  // Máy có kết nối cho thấy dấu sống SAU `tu`. Kết nối hết phiên không tính: `dayMot` sẽ đóng nó mà không gửi gì, trong khi DO vẫn tự trả `ping`.
+  private songSau(thietBi: string, tu: number): boolean {
+    return this.ctx.getWebSockets(thietBi).some((ws) => {
+      const a = docGan(ws.deserializeAttachment());
+      if (a === null || ws.readyState !== WebSocket.OPEN || a.het < Date.now()) return false;
+      return Math.max(this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0, a.mo) > tu;
+    });
+  }
+
+  // Mốc Alarm của lượt gửi kế: máy chờ sớm nhất, không trước `khongTruoc`. Không còn máy chờ ⇒ bỏ mốc.
+  private datMocDanhThuc(khongTruoc = 0): void {
+    const ke = this.sql.exec<{ ke: number | null }>('SELECT MIN(COALESCE(sau, cho)) AS ke FROM danh_thuc WHERE cho IS NOT NULL AND boc IS NOT NULL').one().ke;
+    if (ke === null) this.sql.exec("DELETE FROM _meta WHERE khoa = 'danh_thuc_ke'");
+    else this.ghiMeta('danh_thuc_ke', Math.max(ke, khongTruoc));
+  }
+
+  // Ghi việc cần đánh thức, CÙNG giao dịch với bản ghi nhắc/đôn đốc. Bên gọi đặt lại Alarm sau giao dịch.
+  // Máy có vẻ đang nối thì chờ thêm WS_IM_MS rồi mới xét: có thể nó vừa mất sóng mà kết nối chưa đóng.
+  private xepDanhThuc(nguoi: ReadonlySet<string>): void {
+    if (nguoi.size === 0 || !this.coFcm()) return;
+    const bay = Date.now();
+    let co = false;
+    const may = this.sql
+      .exec<{ id: string; tai_khoan: string }>("SELECT t.id, t.tai_khoan FROM danh_thuc d JOIN thiet_bi t ON t.id = d.thiet_bi WHERE d.boc IS NOT NULL AND t.trang_thai = 'hoat_dong'")
+      .toArray();
+    for (const m of may) {
+      if (!nguoi.has(m.tai_khoan)) continue;
+      this.sql.exec('UPDATE danh_thuc SET cho = ?, sau = ? WHERE thiet_bi = ?', bay, this.songSau(m.id, bay - WS_IM_MS) ? bay + WS_IM_MS : null, m.id);
+      co = true;
+    }
+    if (co) this.datMocDanhThuc();
+  }
+
+  // Một lượt gửi trong Alarm. Không ném lỗi: sao lưu và nhắc việc chạy ngay sau đó.
+  private async guiDanhThuc(bay: number): Promise<void> {
+    const dv = this.idDonVi() ?? '';
+    const tk = this.env.FCM_TAI_KHOAN ?? '';
+    // Đơn vị đã chuyển sang DO khác: app đăng ký lại ở đó.
+    if (this.docNiemPhong()?.da_chuyen === true) this.sql.exec('DELETE FROM danh_thuc');
+    let nghi = false;
+    try {
+      this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE cho <= ?', tk === '' ? bay : bay - HAN_CHO_MS);
+      const ds: { thiet_bi: string; kek: number; boc: string; cho: number }[] = [];
+      // Máy chưa thử (`sau` NULL) đứng trước máy vừa lỗi: vài máy hỏng không chặn được các máy khác.
+      const cho = this.sql
+        .exec<{ thiet_bi: string; kek: number; boc: string; cho: number }>('SELECT thiet_bi, kek, boc, cho FROM danh_thuc WHERE cho IS NOT NULL AND boc IS NOT NULL AND (sau IS NULL OR sau <= ?) ORDER BY sau, cho, thiet_bi', bay)
+        .toArray();
+      for (const d of cho) {
+        if (this.songSau(d.thiet_bi, d.cho)) this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE thiet_bi = ?', d.thiet_bi);
+        else if (ds.length < GUI_MOI_LUOT) ds.push(d);
+      }
+      if (ds.length > 0) {
+        const gui = await this.fcm.chuanBi(tk, bay);
+        const mot = async (d: (typeof ds)[number]): Promise<boolean> => {
+          const ma = await moMa(this.env.KEK_TEP, dv, d.thiet_bi, d);
+          // Trong lúc các nhóm trước gửi, máy có thể đã bị thu hồi, khoá, bỏ mã hoặc đổi mã (mã mới ⇒ lượt sau).
+          if (this.sql.exec('SELECT 1 FROM danh_thuc WHERE thiet_bi = ? AND boc = ? AND cho IS NOT NULL', d.thiet_bi, d.boc).toArray().length === 0) return true;
+          const kq = ma === null ? 'bo_ma' : await gui(ma);
+          if (kq === 'bo_ma') this.boMaDanhThuc(d.thiet_bi, d.boc);
+          // Có nhắc mới trong lúc gửi ⇒ `cho` đã đổi, để lượt sau.
+          else if (kq === 'xong') this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE thiet_bi = ? AND cho = ?', d.thiet_bi, d.cho);
+          else this.sql.exec('UPDATE danh_thuc SET sau = ? WHERE thiet_bi = ? AND boc = ? AND cho IS NOT NULL', Date.now() + CHO_THU_LAI_MS, d.thiet_bi, d.boc);
+          return kq !== 'thu_lai';
+        };
+        for (let i = 0; i < ds.length && !nghi; i += GUI_SONG_SONG) {
+          const kq = await Promise.all(ds.slice(i, i + GUI_SONG_SONG).map(mot));
+          // Trọn nhóm hỏng ⇒ Google hoặc mạng đang lỗi, không gọi tiếp. Nhóm thiếu thì `sau` của từng máy lo, không kéo chậm máy khác.
+          nghi = kq.length === GUI_SONG_SONG && !kq.includes(true);
+        }
+      }
+    } catch (e) {
+      nghi = true;
+      const loi = e instanceof LoiFcm || e instanceof LoiKhoa ? e.message : e instanceof Error ? e.name : 'khac';
+      console.error(JSON.stringify({ su_kien: 'danh_thuc_loi', don_vi: dv, loi }));
+    }
+    this.datMocDanhThuc(nghi ? Date.now() + CHO_THU_LAI_MS : 0);
   }
 
   // ---------- nhắc việc (TT5, dong-bo.md mục 5) ----------
@@ -955,6 +1116,7 @@ export class DonVi extends DurableObject<Env> {
       .toArray();
     const tao = this.ctx.storage.transactionSync(() => {
       let n = 0;
+      const nhanMoi = new Set<string>();
       const them = (vb: string, nguoi: string, moc: MocNhac | 'tong_hop'): void => {
         const co = this.sql.exec('SELECT 1 FROM nhac WHERE van_ban = ? AND nguoi_nhan = ? AND moc = ? AND ngay = ?', vb, nguoi, moc, ngay).toArray();
         if (co.length > 0) return;
@@ -962,6 +1124,7 @@ export class DonVi extends DurableObject<Env> {
         const seq = this.seqKe();
         this.sql.exec('INSERT INTO nhac (id, van_ban, nguoi_nhan, moc, ngay, version, seq) VALUES (?, ?, ?, ?, ?, 1, ?)', id, vb, nguoi, moc, ngay, seq);
         this.ghiThayDoi('nhac', id, 1, seq, 'he_thong:nhac', 'nhac', ['van_ban', 'nguoi_nhan', 'moc', 'ngay']);
+        nhanMoi.add(nguoi);
         n++;
       };
       const quaHan: VanBanQuyen[] = [];
@@ -985,6 +1148,7 @@ export class DonVi extends DurableObject<Env> {
         for (const ng of ds) if (ng.vai_tro === 'lanh_dao' && quaHan.some((q) => duocXemVanBan(ng, q))) them('', ng.id, 'tong_hop');
       if (n > 0)
         this.ghiNhatKy({ nguoi: 'he_thong:nhac', thiet_bi: null, hanh_dong: 'chay_nhac', doi_tuong: `ngay:${ngay}`, ket_qua: `tao:${String(n)}`, bam_truoc: null, bam_sau: null });
+      this.xepDanhThuc(nhanMoi);
       return n;
     });
     if (tao > 0) this.dayTatCa();
@@ -1042,6 +1206,7 @@ export class DonVi extends DurableObject<Env> {
       const sau = this.sql.exec<Dong>('SELECT * FROM don_doc WHERE id = ?', id).one();
       this.ghiNhatKy({ nguoi: nguoi.id, thiet_bi: thietBi, hanh_dong: 'don_doc', doi_tuong: `don_doc:${id}`, ket_qua: 'ap', bam_truoc: null, bam_sau: sha256Hex(JSON.stringify(sau)) });
     }
+    this.xepDanhThuc(new Set(ds));
     return { khoa: l.khoa, ket_qua: 'ap', seq };
   }
 
@@ -1235,6 +1400,7 @@ export class DonVi extends DurableObject<Env> {
       this.ghiDemLenh(thietBi, d, lo.length, ketQua.filter((k) => k.ket_qua === 'tu_choi').length);
     }
     if (ketQua.some((k) => k.ket_qua === 'ap')) this.dayTatCa();
+    if (lo.some((l, i) => l.loai === 'don_doc' && ketQua[i]?.ket_qua === 'ap') && this.metaSo('danh_thuc_ke') !== null) this.ctx.waitUntil(this.datLich());
     // Tệp của văn bản xoá hẳn: xoá khỏi R2 ngay; lỗi thì lượt dọn hằng ngày làm lại.
     if (lo.some((l, i) => l.loai === 'xoa_han_van_ban' && ketQua[i]?.ket_qua === 'ap'))
       this.ctx.waitUntil(this.donTep(Date.now()).catch((e: unknown) => { console.error(JSON.stringify({ su_kien: 'don_tep_loi', don_vi: this.idDonVi(), loi: e instanceof Error ? e.name : 'khac' })); }));
@@ -2675,6 +2841,8 @@ export class DonVi extends DurableObject<Env> {
   // Đơn vị đã sang DO khác: niêm phong không hết hạn. Yêu cầu bắt đầu trước lúc chuyển (gửi tệp lớn) còn giữ địa chỉ DO này.
   daChuyenDi(luot: string): void {
     this.ghiNiemPhong(luot, true);
+    // Kho mới có mã khi app đăng ký lại; kho này không gửi nữa.
+    this.sql.exec('DELETE FROM danh_thuc');
   }
 
   boNiemPhong(luot: string): void {

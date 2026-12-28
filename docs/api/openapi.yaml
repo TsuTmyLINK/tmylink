@@ -310,6 +310,37 @@ paths:
         "503": { $ref: "#/components/responses/Loi" }
         "403": { $ref: "#/components/responses/Loi" }
         "413": { $ref: "#/components/responses/Loi" }
+  /v1/danh-thuc:
+    post:
+      summary: Mã FCM của chính máy Android này; `null` là bỏ (dong-bo.md mục 5a)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [v, ma]
+              properties:
+                v: { const: 1 }
+                ma: { type: [string, "null"], pattern: "^[A-Za-z0-9_:-]{32,1024}$" }
+      responses:
+        "200":
+          description: Đã nhận
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [v]
+                properties:
+                  v: { const: 1 }
+        "400": { $ref: "#/components/responses/Loi" }
+        "401": { $ref: "#/components/responses/Loi" }
+        "403": { $ref: "#/components/responses/Loi" }
+        "413": { $ref: "#/components/responses/Loi" }
+        "429": { $ref: "#/components/responses/Loi" }
+        "503": { $ref: "#/components/responses/Loi" }
   /v1/ws:
     get:
       summary: WebSocket đẩy thay đổi (Bearer trên yêu cầu nâng cấp; thông điệp + mã đóng ở dong-bo.md mục 4; app gửi `ping` và `da_toi` - mục 5)
