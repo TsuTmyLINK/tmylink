@@ -372,6 +372,22 @@ describe('gửi', () => {
     expect(guiDi().filter((m) => m.token === maGia('k'))).toHaveLength(GUI_MOI_LUOT - 1);
   });
 
+  it('một máy lỗi lẻ không lùi mốc của máy đang chờ xét lại', async () => {
+    const dv = await taoDonViGia();
+    await dangKyDat(await mayAndroid(dv), maGia());
+    const cho = await mayAndroid(dv, dv.tk.truong_a);
+    await dangKyDat(cho, maGia('k'));
+    const sau = Date.now() + WS_IM_MS;
+    await trongKho(dv, (_o, s) => {
+      s.exec('UPDATE danh_thuc SET cho = ?, sau = CASE WHEN thiet_bi = ? THEN ? END', Date.now(), cho, sau);
+      s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
+    });
+    traGui = () => loiFcm(503);
+    await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
+    expect(guiDi()).toHaveLength(1);
+    expect(Number(await ke(dv))).toBe(sau);
+  });
+
   it('máy bị thu hồi trong lúc nhóm trước đang gửi thì không gửi nữa', async () => {
     const dv = await taoDonViGia();
     const ds = await Promise.all(Array.from({ length: 7 }, async (_x, i) => { const id = uuid7(); return { id, ...(await bocMa(env.KEK_TEP, dv.don_vi, id, maGia(String(i)))) }; }));
@@ -402,9 +418,14 @@ describe('gửi', () => {
     await dangKyDat(tb, maGia());
     await trongKho(dv, (_o, s) => s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('niem_phong', ?)", `${String(Date.now())},thu,`));
     expect(await runInDurableObject(stub(dv), (o: DonVi) => o.dangKyDanhThuc(tb, maGia('m')))).toEqual({ ok: false, loi: 'tam_ngung' });
+    // Dấu đã chuyển mà mã còn sót (kho chuyển trước khi có V13).
     await trongKho(dv, (_o, s) => s.exec("UPDATE _meta SET gia_tri = ? WHERE khoa = 'niem_phong'", `${String(Date.now())},thu,1`));
     expect(await motLuot(dv)).toEqual([]);
     expect(daGoi).toEqual([]);
+    const dv3 = await taoDonViGia();
+    await dangKyDat(await mayAndroid(dv3), maGia());
+    await trongKho(dv3, (o) => { o.daChuyenDi('thu'); });
+    expect(await dong(dv3)).toEqual([]);
     const dv2 = await taoDonViGia();
     await dangKyDat(await mayAndroid(dv2), maGia());
     await trongKho(dv2, (_o, s) => s.exec("INSERT INTO _meta (khoa, gia_tri) VALUES ('thoi_sao_luu', ?)", String(Date.now())));

@@ -1048,8 +1048,9 @@ export class DonVi extends DurableObject<Env> {
           return kq !== 'thu_lai';
         };
         for (let i = 0; i < ds.length && !nghi; i += GUI_SONG_SONG) {
-          // Cả nhóm hỏng ⇒ Google hoặc mạng đang lỗi, không gọi tiếp.
-          nghi = !(await Promise.all(ds.slice(i, i + GUI_SONG_SONG).map(mot))).includes(true);
+          const kq = await Promise.all(ds.slice(i, i + GUI_SONG_SONG).map(mot));
+          // Trọn nhóm hỏng ⇒ Google hoặc mạng đang lỗi, không gọi tiếp. Nhóm thiếu thì `sau` của từng máy lo, không kéo chậm máy khác.
+          nghi = kq.length === GUI_SONG_SONG && !kq.includes(true);
         }
       }
     } catch (e) {
@@ -2840,6 +2841,8 @@ export class DonVi extends DurableObject<Env> {
   // Đơn vị đã sang DO khác: niêm phong không hết hạn. Yêu cầu bắt đầu trước lúc chuyển (gửi tệp lớn) còn giữ địa chỉ DO này.
   daChuyenDi(luot: string): void {
     this.ghiNiemPhong(luot, true);
+    // Kho mới có mã khi app đăng ký lại; kho này không gửi nữa.
+    this.sql.exec('DELETE FROM danh_thuc');
   }
 
   boNiemPhong(luot: string): void {
