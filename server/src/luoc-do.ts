@@ -156,9 +156,9 @@ const V12: readonly string[] = [
 ];
 
 // V13 (TT5 mốc C, dong-bo.md mục 5a): mã FCM của từng máy Android, mã hoá (danh-thuc.ts). `boc` NULL = không có mã (dòng còn lại chỉ để giữ `lan`, số lần ghi
-// trong ngày của `luc`). `cho`: có nhắc/đôn đốc từ lúc đó mà máy chưa được đánh thức. Cột cũ `thiet_bi.danh_thuc` không dùng: nó nằm trong bản sao lưu.
+// trong ngày của `luc`). `cho`: có nhắc/đôn đốc từ lúc đó mà máy chưa được đánh thức; `sau`: không thử trước lúc đó (NULL = ngay). Cột cũ `thiet_bi.danh_thuc` không dùng: nó nằm trong bản sao lưu.
 const V13: readonly string[] = [
-  `CREATE TABLE danh_thuc (thiet_bi TEXT PRIMARY KEY, kek INTEGER, boc TEXT, luc INTEGER NOT NULL, lan INTEGER NOT NULL, cho INTEGER) WITHOUT ROWID`,
+  `CREATE TABLE danh_thuc (thiet_bi TEXT PRIMARY KEY, kek INTEGER, boc TEXT, luc INTEGER NOT NULL, lan INTEGER NOT NULL, cho INTEGER, sau INTEGER) WITHOUT ROWID`,
 ];
 
 export const LUOC_DO: readonly (readonly string[])[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13];

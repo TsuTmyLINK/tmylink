@@ -964,7 +964,7 @@ export class DonVi extends DurableObject<Env> {
     const lan = cu !== undefined && Math.floor(cu.luc / NGAY_MS) === Math.floor(bay / NGAY_MS) ? cu.lan : 0;
     if (lan >= TRAN_GHI_NGAY) return { ok: false, loi: 'qua_nhieu', cho_giay: CHO_TRAN_NGAY };
     this.sql.exec(
-      'INSERT INTO danh_thuc (thiet_bi, kek, boc, luc, lan) VALUES (?, ?, ?, ?, ?) ON CONFLICT (thiet_bi) DO UPDATE SET kek = excluded.kek, boc = excluded.boc, luc = excluded.luc, lan = excluded.lan',
+      'INSERT INTO danh_thuc (thiet_bi, kek, boc, luc, lan) VALUES (?, ?, ?, ?, ?) ON CONFLICT (thiet_bi) DO UPDATE SET kek = excluded.kek, boc = excluded.boc, luc = excluded.luc, lan = excluded.lan, sau = NULL',
       thietBi,
       moi.kek,
       moi.boc,
@@ -980,17 +980,27 @@ export class DonVi extends DurableObject<Env> {
 
   // `boc`: chỉ bỏ đúng mã đã thử gửi (app có thể vừa báo mã mới); null ⇒ mã nào cũng bỏ.
   private boMaDanhThuc(thietBi: string, boc: string | null): void {
-    this.sql.exec('UPDATE danh_thuc SET kek = NULL, boc = NULL, cho = NULL WHERE thiet_bi = ?1 AND boc IS NOT NULL AND (?2 IS NULL OR boc = ?2)', thietBi, boc);
+    this.sql.exec('UPDATE danh_thuc SET kek = NULL, boc = NULL, cho = NULL, sau = NULL WHERE thiet_bi = ?1 AND boc IS NOT NULL AND (?2 IS NULL OR boc = ?2)', thietBi, boc);
   }
 
-  // Máy còn kết nối sống thì đã nhận qua WebSocket. Kết nối chết mà chưa đóng (mất sóng, app bị hệ điều hành dừng) không tính.
-  private dangNoi(thietBi: string, bay: number): boolean {
-    return this.ctx
-      .getWebSockets(thietBi)
-      .some((ws) => ws.readyState === WebSocket.OPEN && Math.max(this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0, docGan(ws.deserializeAttachment())?.mo ?? 0) > bay - WS_IM_MS);
+  // Máy có kết nối cho thấy dấu sống SAU `tu`. Kết nối hết phiên không tính: `dayMot` sẽ đóng nó mà không gửi gì, trong khi DO vẫn tự trả `ping`.
+  private songSau(thietBi: string, tu: number): boolean {
+    return this.ctx.getWebSockets(thietBi).some((ws) => {
+      const a = docGan(ws.deserializeAttachment());
+      if (a === null || ws.readyState !== WebSocket.OPEN || a.het < Date.now()) return false;
+      return Math.max(this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0, a.mo) > tu;
+    });
+  }
+
+  // Mốc Alarm của lượt gửi kế: máy chờ sớm nhất, không trước `khongTruoc`. Không còn máy chờ ⇒ bỏ mốc.
+  private datMocDanhThuc(khongTruoc = 0): void {
+    const ke = this.sql.exec<{ ke: number | null }>('SELECT MIN(COALESCE(sau, cho)) AS ke FROM danh_thuc WHERE cho IS NOT NULL AND boc IS NOT NULL').one().ke;
+    if (ke === null) this.sql.exec("DELETE FROM _meta WHERE khoa = 'danh_thuc_ke'");
+    else this.ghiMeta('danh_thuc_ke', Math.max(ke, khongTruoc));
   }
 
   // Ghi việc cần đánh thức, CÙNG giao dịch với bản ghi nhắc/đôn đốc. Bên gọi đặt lại Alarm sau giao dịch.
+  // Máy có vẻ đang nối thì chờ thêm WS_IM_MS rồi mới xét: có thể nó vừa mất sóng mà kết nối chưa đóng.
   private xepDanhThuc(nguoi: ReadonlySet<string>): void {
     if (nguoi.size === 0 || !this.coFcm()) return;
     const bay = Date.now();
@@ -999,50 +1009,55 @@ export class DonVi extends DurableObject<Env> {
       .exec<{ id: string; tai_khoan: string }>("SELECT t.id, t.tai_khoan FROM danh_thuc d JOIN thiet_bi t ON t.id = d.thiet_bi WHERE d.boc IS NOT NULL AND t.trang_thai = 'hoat_dong'")
       .toArray();
     for (const m of may) {
-      if (!nguoi.has(m.tai_khoan) || this.dangNoi(m.id, bay)) continue;
-      this.sql.exec('UPDATE danh_thuc SET cho = ? WHERE thiet_bi = ?', bay, m.id);
+      if (!nguoi.has(m.tai_khoan)) continue;
+      this.sql.exec('UPDATE danh_thuc SET cho = ?, sau = ? WHERE thiet_bi = ?', bay, this.songSau(m.id, bay - WS_IM_MS) ? bay + WS_IM_MS : null, m.id);
       co = true;
     }
-    if (co) this.ghiMeta('danh_thuc_ke', bay);
+    if (co) this.datMocDanhThuc();
   }
 
   // Một lượt gửi trong Alarm. Không ném lỗi: sao lưu và nhắc việc chạy ngay sau đó.
   private async guiDanhThuc(bay: number): Promise<void> {
     const dv = this.idDonVi() ?? '';
     const tk = this.env.FCM_TAI_KHOAN ?? '';
-    let loiTam = false;
+    // Đơn vị đã chuyển sang DO khác: app đăng ký lại ở đó.
+    if (this.docNiemPhong()?.da_chuyen === true) this.sql.exec('DELETE FROM danh_thuc');
+    let nghi = false;
     try {
-      this.sql.exec('UPDATE danh_thuc SET cho = NULL WHERE cho <= ?', tk === '' ? bay : bay - HAN_CHO_MS);
+      this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE cho <= ?', tk === '' ? bay : bay - HAN_CHO_MS);
       const ds: { thiet_bi: string; kek: number; boc: string; cho: number }[] = [];
-      for (const d of this.sql.exec<{ thiet_bi: string; kek: number; boc: string; cho: number }>('SELECT thiet_bi, kek, boc, cho FROM danh_thuc WHERE cho IS NOT NULL ORDER BY cho, thiet_bi').toArray()) {
-        if (this.dangNoi(d.thiet_bi, bay)) this.sql.exec('UPDATE danh_thuc SET cho = NULL WHERE thiet_bi = ?', d.thiet_bi);
+      // Máy chưa thử (`sau` NULL) đứng trước máy vừa lỗi: vài máy hỏng không chặn được các máy khác.
+      const cho = this.sql
+        .exec<{ thiet_bi: string; kek: number; boc: string; cho: number }>('SELECT thiet_bi, kek, boc, cho FROM danh_thuc WHERE cho IS NOT NULL AND boc IS NOT NULL AND (sau IS NULL OR sau <= ?) ORDER BY sau, cho, thiet_bi', bay)
+        .toArray();
+      for (const d of cho) {
+        if (this.songSau(d.thiet_bi, d.cho)) this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE thiet_bi = ?', d.thiet_bi);
         else if (ds.length < GUI_MOI_LUOT) ds.push(d);
       }
       if (ds.length > 0) {
         const gui = await this.fcm.chuanBi(tk, bay);
         const mot = async (d: (typeof ds)[number]): Promise<boolean> => {
           const ma = await moMa(this.env.KEK_TEP, dv, d.thiet_bi, d);
+          // Trong lúc các nhóm trước gửi, máy có thể đã bị thu hồi, khoá, bỏ mã hoặc đổi mã (mã mới ⇒ lượt sau).
+          if (this.sql.exec('SELECT 1 FROM danh_thuc WHERE thiet_bi = ? AND boc = ? AND cho IS NOT NULL', d.thiet_bi, d.boc).toArray().length === 0) return true;
           const kq = ma === null ? 'bo_ma' : await gui(ma);
           if (kq === 'bo_ma') this.boMaDanhThuc(d.thiet_bi, d.boc);
           // Có nhắc mới trong lúc gửi ⇒ `cho` đã đổi, để lượt sau.
-          else if (kq === 'xong') this.sql.exec('UPDATE danh_thuc SET cho = NULL WHERE thiet_bi = ? AND cho = ?', d.thiet_bi, d.cho);
+          else if (kq === 'xong') this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE thiet_bi = ? AND cho = ?', d.thiet_bi, d.cho);
+          else this.sql.exec('UPDATE danh_thuc SET sau = ? WHERE thiet_bi = ? AND boc = ? AND cho IS NOT NULL', Date.now() + CHO_THU_LAI_MS, d.thiet_bi, d.boc);
           return kq !== 'thu_lai';
         };
-        for (let i = 0; i < ds.length; i += GUI_SONG_SONG) {
-          const kq = await Promise.all(ds.slice(i, i + GUI_SONG_SONG).map(mot));
-          if (kq.includes(false)) loiTam = true;
+        for (let i = 0; i < ds.length && !nghi; i += GUI_SONG_SONG) {
           // Cả nhóm hỏng ⇒ Google hoặc mạng đang lỗi, không gọi tiếp.
-          if (!kq.includes(true)) break;
+          nghi = !(await Promise.all(ds.slice(i, i + GUI_SONG_SONG).map(mot))).includes(true);
         }
       }
     } catch (e) {
-      loiTam = true;
+      nghi = true;
       const loi = e instanceof LoiFcm || e instanceof LoiKhoa ? e.message : e instanceof Error ? e.name : 'khac';
       console.error(JSON.stringify({ su_kien: 'danh_thuc_loi', don_vi: dv, loi }));
     }
-    const con = this.sql.exec('SELECT 1 FROM danh_thuc WHERE cho IS NOT NULL LIMIT 1').toArray().length > 0;
-    if (con) this.ghiMeta('danh_thuc_ke', Date.now() + (loiTam ? CHO_THU_LAI_MS : 0));
-    else this.sql.exec("DELETE FROM _meta WHERE khoa = 'danh_thuc_ke'");
+    this.datMocDanhThuc(nghi ? Date.now() + CHO_THU_LAI_MS : 0);
   }
 
   // ---------- nhắc việc (TT5, dong-bo.md mục 5) ----------

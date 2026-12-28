@@ -16,7 +16,7 @@ const CHU = { loai: 'he_thong', id: 'chu-test' } as const;
 const NGAY = 24 * 3600 * 1000;
 const maGia = (c = 'a'): string => `may-gia:${c.repeat(140)}`;
 
-type Dong = { thiet_bi: string; kek: number | null; boc: string | null; luc: number; lan: number; cho: number | null };
+type Dong = { thiet_bi: string; kek: number | null; boc: string | null; luc: number; lan: number; cho: number | null; sau: number | null };
 const stub = (dv: DonViGia): DurableObjectStub<DonVi> => stubDonVi(env, dv.don_vi);
 const trongKho = <T>(dv: DonViGia, f: (o: DonVi, s: SqlStorage) => T): Promise<T> => runInDurableObject(stub(dv), (o: DonVi, st) => f(o, st.storage.sql));
 const dong = (dv: DonViGia): Promise<Dong[]> => trongKho(dv, (_o, s) => s.exec<Dong>('SELECT * FROM danh_thuc ORDER BY thiet_bi').toArray());
@@ -227,7 +227,7 @@ describe('gửi', () => {
   // Đặt sẵn máy đang chờ rồi chạy một lượt Alarm; trả về dòng còn lại.
   async function motLuot(dv: DonViGia, cho = Date.now()): Promise<Dong[]> {
     await trongKho(dv, (_o, s) => {
-      s.exec('UPDATE danh_thuc SET cho = ? WHERE boc IS NOT NULL', cho);
+      s.exec('UPDATE danh_thuc SET cho = ?, sau = NULL WHERE boc IS NOT NULL', cho);
       s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
     });
     await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
@@ -316,7 +316,7 @@ describe('gửi', () => {
       return Response.json({});
     };
     expect(await motLuot(dv)).not.toMatchObject([{ cho: null }]);
-    expect(Number(await ke(dv))).toBeLessThanOrEqual(Date.now());
+    expect(Number(await ke(dv))).toBeLessThan(Date.now() + 1000);
   });
 
   it('nhiều máy: mỗi lượt gửi có trần, phần còn lại ở Alarm kế; Google chết thì dừng sau nhóm đầu', async () => {
@@ -336,22 +336,151 @@ describe('gửi', () => {
     expect(Number(await ke(dv))).toBeLessThanOrEqual(Date.now());
   });
 
-  it('máy đang nối WebSocket thì không gửi; kết nối im quá lâu thì gửi', async () => {
+  it('vài máy hỏng không giữ chân máy khác; cả nhóm hỏng thì lượt sau thử máy chưa thử trước', async () => {
+    const dv = await taoDonViGia();
+    const ds = await Promise.all(Array.from({ length: GUI_MOI_LUOT + 5 }, async (_x, i) => {
+      const id = uuid7();
+      return { id, i, ...(await bocMa(env.KEK_TEP, dv.don_vi, id, maGia(i < 6 ? 'h' : 'k'))) };
+    }));
+    const nap = (hong: number): Promise<void> => trongKho(dv, (_o, s) => {
+      s.exec('DELETE FROM danh_thuc');
+      // `cho` tăng dần: máy hỏng đứng đầu hàng.
+      for (const d of ds.filter((x) => x.i >= 6 - hong)) s.exec('INSERT INTO danh_thuc (thiet_bi, kek, boc, luc, lan, cho) VALUES (?, ?, ?, ?, 1, ?)', d.id, d.kek, d.boc, Date.now(), Date.now() - 60_000 + d.i);
+      s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
+    });
+    const luot = (): Promise<void> => runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
+    traGui = (ma) => (ma === maGia('h') ? loiFcm(503) : Response.json({}));
+    await nap(3);
+    await luot();
+    expect(Number(await ke(dv))).toBeLessThanOrEqual(Date.now());
+    await luot();
+    // Còn đúng ba máy hỏng, mỗi máy mới thử một lần, chờ 5 phút.
+    expect(guiDi()).toHaveLength(GUI_MOI_LUOT + 2);
+    expect((await dong(dv)).filter((d) => d.cho !== null)).toHaveLength(3);
+    expect(Number(await ke(dv))).toBeGreaterThan(Date.now() + CHO_THU_LAI_MS - 30_000);
+    daGoi = [];
+    await nap(6);
+    await luot();
+    expect(guiDi()).toHaveLength(6);
+    expect(Number(await ke(dv))).toBeGreaterThan(Date.now() + CHO_THU_LAI_MS - 30_000);
+    await trongKho(dv, (_o, s) => {
+      s.exec('UPDATE danh_thuc SET sau = 1 WHERE sau IS NOT NULL');
+      s.exec("UPDATE _meta SET gia_tri = '1' WHERE khoa = 'danh_thuc_ke'");
+    });
+    await luot();
+    expect((await dong(dv)).filter((d) => d.cho !== null).length).toBeLessThanOrEqual(6);
+    expect(guiDi().filter((m) => m.token === maGia('k'))).toHaveLength(GUI_MOI_LUOT - 1);
+  });
+
+  it('máy bị thu hồi trong lúc nhóm trước đang gửi thì không gửi nữa', async () => {
+    const dv = await taoDonViGia();
+    const ds = await Promise.all(Array.from({ length: 7 }, async (_x, i) => { const id = uuid7(); return { id, ...(await bocMa(env.KEK_TEP, dv.don_vi, id, maGia(String(i)))) }; }));
+    await trongKho(dv, (_o, s) => { ds.forEach((d, i) => s.exec('INSERT INTO danh_thuc (thiet_bi, kek, boc, luc, lan, cho) VALUES (?, ?, ?, ?, 1, ?)', d.id, d.kek, d.boc, Date.now(), Date.now() - 60_000 + i)); s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')"); });
+    traGui = async () => {
+      await trongKho(dv, (_o, s) => s.exec('DELETE FROM danh_thuc WHERE thiet_bi = ?', ds[6]?.id ?? ''));
+      return Response.json({});
+    };
+    await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
+    expect(guiDi().map((m) => m.token).sort()).toEqual([0, 1, 2, 3, 4, 5].map((i) => maGia(String(i))));
+  });
+
+  it('đôn đốc tự nổ Alarm, không chờ lịch 02:30/07:30', async () => {
+    const dv = await taoDonViGia();
+    // Mã riêng: Alarm của đơn vị ở test trước có thể nổ trong lúc này.
+    await dangKyDat(await mayAndroid(dv), maGia('R'));
+    await donDoc(dv, await vanBan(dv));
+    const cuaMay = (): number => guiDi().filter((m) => m.token === maGia('R')).length;
+    await vi.waitFor(() => { expect(cuaMay()).toBe(1); }, { timeout: 5000 });
+    await vi.waitFor(async () => { expect(await ke(dv)).toBeUndefined(); });
+    await new Promise((xong) => setTimeout(xong, 500));
+    expect(cuaMay()).toBe(1);
+  });
+
+  it('kho niêm phong không nhận mã; kho đã chuyển hoặc bị bỏ thì xoá mã, không gửi', async () => {
     const dv = await taoDonViGia();
     const tb = await mayAndroid(dv);
     await dangKyDat(tb, maGia());
+    await trongKho(dv, (_o, s) => s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('niem_phong', ?)", `${String(Date.now())},thu,`));
+    expect(await runInDurableObject(stub(dv), (o: DonVi) => o.dangKyDanhThuc(tb, maGia('m')))).toEqual({ ok: false, loi: 'tam_ngung' });
+    await trongKho(dv, (_o, s) => s.exec("UPDATE _meta SET gia_tri = ? WHERE khoa = 'niem_phong'", `${String(Date.now())},thu,1`));
+    expect(await motLuot(dv)).toEqual([]);
+    expect(daGoi).toEqual([]);
+    const dv2 = await taoDonViGia();
+    await dangKyDat(await mayAndroid(dv2), maGia());
+    await trongKho(dv2, (_o, s) => s.exec("INSERT INTO _meta (khoa, gia_tri) VALUES ('thoi_sao_luu', ?)", String(Date.now())));
+    expect(await motLuot(dv2)).toEqual([]);
+    expect(daGoi).toEqual([]);
+  });
+
+  it('đơn vị đã ngừng: mốc đánh thức sót lại không kéo Alarm về ngay', async () => {
+    const dv = await taoDonViGia();
+    await ngungDonVi(env, CHU, dv.don_vi);
+    await runInDurableObject(stub(dv), async (o: DonVi, st) => {
+      st.storage.sql.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
+      await st.storage.deleteAlarm();
+      await (o as unknown as { datLich(): Promise<void> }).datLich();
+      expect(await st.storage.getAlarm()).toBeGreaterThan(Date.now());
+    });
+  });
+
+  // Máy Android có mã và một WebSocket đang mở. `gan` sửa dữ liệu gắn của kết nối ở phía máy chủ.
+  async function mayDangNoi(dv: DonViGia): Promise<{ tb: string; ws: WebSocket; gan: (x: Record<string, unknown>) => Promise<void> }> {
+    const tb = await mayAndroid(dv);
+    await dangKyDat(tb, maGia('W'));
     const r = await chay(new Request(`${GOC}/v1/ws?tu=0`, { headers: { upgrade: 'websocket', authorization: `Bearer ${await phienCua(tb)}`, 'cf-connecting-ip': uuid7() } }));
     const ws = r.webSocket;
     if (ws === null) throw new Error('không có WebSocket');
     ws.accept();
+    return {
+      tb,
+      ws,
+      gan: (x) => runInDurableObject(stub(dv), (_o, st) => { for (const w of st.getWebSockets(tb)) w.serializeAttachment({ ...(w.deserializeAttachment() as object), ...x }); }),
+    };
+  }
+  const cuaMay = (): number => guiDi().filter((m) => m.token === maGia('W')).length;
+  // Cho hết 90 giây chờ mà không đợi thật: lùi cả lúc có nhắc lẫn mốc thử.
+  async function hetCho(dv: DonViGia): Promise<Dong[]> {
+    await trongKho(dv, (_o, s) => {
+      s.exec('UPDATE danh_thuc SET cho = cho - ?, sau = sau - ? WHERE cho IS NOT NULL', WS_IM_MS, WS_IM_MS);
+      s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
+    });
+    await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
+    return dong(dv);
+  }
+
+  it('máy đang nối: chờ 90 giây; còn sống thì thôi, im từ lúc có nhắc thì gửi', async () => {
+    const dv = await taoDonViGia();
+    const { ws, gan } = await mayDangNoi(dv);
     const vb = await vanBan(dv);
     await donDoc(dv, vb);
-    expect(await dong(dv)).toMatchObject([{ cho: null }]);
-    await runInDurableObject(stub(dv), (_o, st) => {
-      for (const w of st.getWebSockets(tb)) w.serializeAttachment({ ...(w.deserializeAttachment() as object), mo: Date.now() - WS_IM_MS - 1000 });
+    const [d] = await dong(dv);
+    expect(d?.sau).toBe((d?.cho ?? 0) + WS_IM_MS);
+    expect(Number(await ke(dv))).toBe(d?.sau);
+    // Kết nối cũ, dấu sống duy nhất là `ping` sau lúc có nhắc.
+    await gan({ mo: 1 });
+    const pong = new Promise((xong) => { ws.addEventListener('message', (e) => { if (e.data === 'pong') xong(null); }); });
+    ws.send('ping');
+    await pong;
+    expect(await hetCho(dv)).toMatchObject([{ cho: null, sau: null }]);
+    expect(cuaMay()).toBe(0);
+    // Nhắc mới, từ đó không `ping` nữa.
+    await donDoc(dv, await vanBan(dv));
+    await trongKho(dv, (_o, s) => {
+      s.exec('UPDATE danh_thuc SET cho = ?, sau = 1', Date.now() + 1000);
+      s.exec("INSERT OR REPLACE INTO _meta (khoa, gia_tri) VALUES ('danh_thuc_ke', '1')");
     });
-    await motLuot(dv);
-    expect(guiDi()).toHaveLength(1);
+    await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
+    expect(cuaMay()).toBe(1);
+    ws.close();
+  });
+
+  it('kết nối đã hết phiên vẫn `ping` được không tính là đang nối', async () => {
+    const dv = await taoDonViGia();
+    const { ws, gan } = await mayDangNoi(dv);
+    const vb = await vanBan(dv);
+    await gan({ het: Date.now() - 1000 });
+    await donDoc(dv, vb);
+    await vi.waitFor(() => { expect(cuaMay()).toBe(1); }, { timeout: 5000 });
     ws.close();
   });
 });
