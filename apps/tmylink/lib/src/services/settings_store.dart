@@ -43,6 +43,7 @@ class SettingsStore extends ChangeNotifier {
   static const _kUnitAlerts = 'unit.alerts.v1';
   static const _kShareConsent = 'unit.share_systems.consent';
   static const _kShareLedger = 'unit.share_systems.sent';
+  static const _kUnitWake = 'unit.wake.registered';
   static const _kUnitAutostart = 'unit.autostart';
   static const _kUnitRevokedUnread = 'unit.revoked_unread';
   static const _kUnitRevokedUnsent = 'unit.revoked_unsent';
@@ -191,6 +192,10 @@ class SettingsStore extends ChangeNotifier {
     await _setOrRemove(_kShareConsent, null);
     await _setOrRemove(_kShareLedger, null);
   }
+
+  /// Sổ đăng ký đánh thức FCM (`WakeRegistrar`): `<tài khoản>|<máy>|<lúc gửi>`, không giữ mã. Giao diện và tác vụ nền cùng ghi.
+  Future<String?> readUnitWakeLedger() => _readShared(_kUnitWake);
+  Future<void> setUnitWakeLedger(String? v) => _setOrRemove(_kUnitWake, v);
 
   Future<void> _setOrRemove(String key, String? v) => v == null ? _prefs.remove(key) : _prefs.setString(key, v);
 

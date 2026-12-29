@@ -746,6 +746,7 @@ và khôi phục KHÔNG phải đăng ký hay chạm passkey; không JWT ⇒ 302
       - 17/12 (PR #120 ĐÃ GỘP): `tmylink-core::directory::{content,store,feed}`, fuzz `directory_read`; khoá THỬ staging ghim, `feed::PRODUCTION` ghim cặp khoá production từ 27/12/2026;
         mục 2 phải có cổng chặn bản dựng phát hành dùng `feed::STAGING`
 - [ ] Bộ cài mang sẵn một bản danh bạ; kiểm bản mới khi mở app và định kỳ (khối `signed_feed` đã khai từ QT1)
+      - 29/12: bản kèm thật = bản production số 1 (`crates/tmylink-core/danhba/production.bin`, đúng byte đã phát), `feed::PRODUCTION` mang theo; làm mới tệp này ở mỗi lần phát hành app
       - 17/12 (nhánh `qt4/muc-2-ffi-lich-kiem`): FFI `api/system_directory.rs`, `SystemDirectoryController` (mở app, mỗi 6 giờ, quay lại sau ≥ 30 phút),
         `Feed::bundled` + test bản kèm phải kiểm đạt bằng khoá ghim; cổng: `TMY_DANHBA_NGUON=thu` chỉ dựng được ở debug (khẳng định hằng + bước CI).
         PR #122 ĐÃ GỘP. Còn: tệp bản kèm thật (cần khoá production, QT7); nối giao diện ở mục 3-4
@@ -786,6 +787,7 @@ Chủ dự án mở lại 21/12/2026: đăng nhập không để xem danh bạ (
   cho lượt deploy đã có từ 26/12/2026 (Environment `production-may-chu`)
 - [ ] Cập nhật Quyền riêng tư, Điều khoản, trang Bảo mật, hướng dẫn sử dụng (kể cả hướng dẫn cho quản trị viên), An toàn dữ liệu kênh `play`
 - [ ] Nếu đã có người phát hành thứ hai: bật cờ hai người trước bản danh bạ production đầu tiên; chưa có thì ghi rủi ro một người (T38) vào biên bản ra mắt
+      - 29/12: bản số 1 (10 mục, 5 nhóm) do MỘT người phát, cờ hai người tắt; khi viết biên bản ra mắt phải ghi rủi ro T38
 - [ ] Production: tạo tài khoản chủ thật (👤 theo ADR-0020: một email quản trị theo quyết định 17/12, mục 2.4; bật 2 bước, làm đủ runbook `QUAN-TRI-HA-TANG.md` mục 3a), phát bản danh bạ đầu tiên, rồi mới phát hành bản app có QT4
 - [ ] Phiếu `WEB` cho website chính
 
@@ -1333,8 +1335,8 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
-- [ ] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4)
-- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM
+- [x] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4) - xong 29/12: bản số 1 phát 20:34 giờ máy, `kiem-ban-phat.mjs --env production` đạt; một người phát (T38)
+- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); còn: gắn Firebase vào `tmylink-tsumind`, đặt secret `FCM_TAI_KHOAN` + biến `TMY_FCM`, thử trên staging và máy thật
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8), chạy lại nghiệm thu staging (KP0), 👤 điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
@@ -1342,14 +1344,20 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
 
 Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
-- [ ] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ (nay đẩy thẻ `v*` vẫn dựng được)
-- [ ] `docs/certification/microsoft-store.md` còn khai không tài khoản, không máy chủ và có đồng bộ mạng nội bộ: viết lại (mục 5)
-- [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5)
+- [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; cả 4 điều kiện đang chưa đạt)
+- [x] `docs/certification/microsoft-store.md` viết lại theo chế độ Đơn vị, bỏ đồng bộ mạng nội bộ (27/12/2026)
+- [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5). Nội dung đã viết ở PR nháp #236, **chỉ gộp lúc phát hành**; thêm FCM thì sửa tiếp `/privacy`
 - [ ] `assetlinks.json` thêm vân tay Play App Signing
 - [ ] Thử bản phát hành Android trên máy thật (mục 7)
-- [ ] Hồ sơ đơn vị trên máy chưa ghi môi trường: máy thử staging cài đè bản production có thể kẹt "tạm ngưng" (rời đơn vị trước, hoặc lưu môi trường)
-- [ ] Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
-- [ ] `docs/security/{masvs-l2,asvs-l2,README}.md`: phần mở đầu còn ghi không tài khoản, không máy chủ
+- [ ] Trước khi duyệt Environment `release`: commit của thẻ phải chứa `packaging/tools/kiem_dieu_kien.py` (thẻ chạy workflow của chính commit đó;
+      `39e6445`, `9a9c31d` đã dựng production mà chưa có cổng) (rà PR #235)
+- [ ] Trước khi phát hành: xác nhận không máy nào kích hoạt bằng bản dựng từ `39e6445` hoặc `9a9c31d`; hồ sơ của chúng không ghi máy chủ nên bản
+      mới sẽ dọn như dữ liệu thử (rà PR #235)
+- [x] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (27/12/2026)
+- [ ] Kiểm bí danh App Link và `TMY_UNIT` cả trên AAB `play` (rà PR #235)
+- [x] Hồ sơ đơn vị trên máy ghi môi trường máy chủ: bản chính thức cài đè bản thử thì tự dọn dữ liệu thử; chiều ngược lại không dùng và không xoá (27/12/2026)
+- [x] (27/12/2026) Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
+- [x] `docs/security/{masvs-l2,asvs-l2}.md`: phạm vi đã có máy chủ đơn vị, các chương máy chủ ghi "chờ rà TT8" (27/12/2026)
 
 **Nghiệm thu**: máy đang chạy `26.12.2301` hiện yêu cầu cập nhật, cập nhật xong tự mở lại và còn đủ dữ liệu. **Mô hình**: Opus
 

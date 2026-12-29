@@ -76,13 +76,13 @@ export async function capMa(donVi: string, taiKhoan: string): Promise<string> {
   return (await r.json<{ ma: { ma: string } }>()).ma.ma;
 }
 
-export function kichHoatTho(ma: string, khoaCongKhai: string, tuyChon: { ip?: string; ten?: string } = {}): Promise<Response> {
-  return goi('/v1/thiet-bi/kich-hoat', { v: 1, ma, khoa_cong_khai: khoaCongKhai, ten_thiet_bi: tuyChon.ten ?? 'Máy thử', nen_tang: 'windows' }, { khoa: null, ip: tuyChon.ip ?? uuid7() });
+export function kichHoatTho(ma: string, khoaCongKhai: string, tuyChon: { ip?: string; ten?: string; nenTang?: 'windows' | 'android' } = {}): Promise<Response> {
+  return goi('/v1/thiet-bi/kich-hoat', { v: 1, ma, khoa_cong_khai: khoaCongKhai, ten_thiet_bi: tuyChon.ten ?? 'Máy thử', nen_tang: tuyChon.nenTang ?? 'windows' }, { khoa: null, ip: tuyChon.ip ?? uuid7() });
 }
 
-export async function kichHoat(donVi: string, taiKhoan: string): Promise<ThietBiGia> {
+export async function kichHoat(donVi: string, taiKhoan: string, nenTang: 'windows' | 'android' = 'windows'): Promise<ThietBiGia> {
   const khoa = await taoCapKhoa();
-  const r = await kichHoatTho(await capMa(donVi, taiKhoan), await spki(khoa));
+  const r = await kichHoatTho(await capMa(donVi, taiKhoan), await spki(khoa), { nenTang });
   if (r.status !== 201) throw new Error(`kích hoạt: ${String(r.status)} ${await r.text()}`);
   const tb: ThietBiGia = { id: (await r.json<{ thiet_bi: string }>()).thiet_bi, khoa };
   THIET_BI.set(tb.id, tb);

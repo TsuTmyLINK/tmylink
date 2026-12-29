@@ -16,6 +16,9 @@
     "play.google.com",
     "tmylink.tsumind.com"
   ],
+  "neutral_hosts": [
+    "www.googleapis.com"
+  ],
   "exceptions": [
     {
       "adr": "docs/adr/ADR-0007-giam-sat-head-ngoai-le-e5.md",
@@ -59,6 +62,10 @@
       "api-tmylink.tsumind.com",
       "api-thu-tmylink.tsumind.com"
     ],
-    "purpose": "Đồng bộ dữ liệu công việc của đơn vị theo phân quyền (ADR-0044 bộ quy ước), gồm trạng thái hệ thống mà người dùng tự bật cho lãnh đạo phụ trách xem (ADR-0029); bản phát hành không gọi máy chủ thử"
+    "purpose": "Đồng bộ dữ liệu công việc của đơn vị theo phân quyền (ADR-0044 bộ quy ước), gồm trạng thái hệ thống mà người dùng tự bật cho lãnh đạo phụ trách xem (ADR-0029); bản phát hành không gọi máy chủ thử",
+    "push_wake": {
+      "provider": "fcm",
+      "purpose": "Đánh thức app Android đang đóng khi có nhắc việc hoặc đôn đốc; chỉ mã ngẫu nhiên, không nội dung"
+    }
   }
 }

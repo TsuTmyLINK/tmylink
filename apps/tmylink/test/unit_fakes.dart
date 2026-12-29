@@ -213,6 +213,18 @@ final class FakeUnitEngine implements UnitEngine {
     return systemsList;
   }
 
+  /// Các mã đánh thức đã gửi; [wakeError] ném ở lượt gửi kế, [wakeSupported] `false` ⇒ máy chủ cũ.
+  final wakes = <String>[];
+  Object? wakeError;
+  bool wakeSupported = true;
+
+  @override
+  Future<bool> registerWake(String token) async {
+    if (wakeError case final e?) throw e;
+    wakes.add(token);
+    return wakeSupported;
+  }
+
   @override
   Future<void> shareSystemsStatus(List<UnitSystemState> systems) async {
     if (shareGate case final g?) await g.future;
@@ -466,6 +478,7 @@ void seedUnit(FakeUnitEngine e) {
     fullName: 'Người Dùng Giả',
     unitName: 'UBND xã Giả Lập',
     hardwareKey: true,
+    env: UnitEnv.staging,
     confirmed: true,
   );
   storage.values[UnitSecretKeys.profile] = jsonEncode(profile.toJson());

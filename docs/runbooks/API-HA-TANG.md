@@ -30,12 +30,16 @@ Không dùng Cron Trigger: tài khoản gói Free chỉ có 5 cron cho mọi Wor
 8. `KEK_TEP` (khoá chủ bọc khoá tệp, dong-bo.md mục 6): `printf '%s' "$KEK_TEP" | npx wrangler secret put KEK_TEP [--env staging]`. Staging - agent sinh,
    lưu ở `~/.config/tsumind/tsutmylink-api-thu.env`. Production - **chủ dự án** sinh (cùng công cụ ở điểm 4) và cất trong kho bí mật TRƯỚC
    khi đặt: **mất KEK là mất mọi tệp đính kèm**, Cloudflare không cho đọc lại secret. Không đặt lại giá trị khác khi đã có tệp - xoay theo mục 7.
-9. CI tầng 0: Environment GitHub `staging` (chỉ nhánh `main`) chứa `CLOUDFLARE_API_TOKEN` (token CI riêng: Workers Scripts Edit, D1 Edit, Workers
+9. `FCM_TAI_KHOAN` (JSON tài khoản dịch vụ Google chỉ có vai trò gửi FCM, dong-bo.md mục 5a): đưa thẳng từ kho bí mật qua stdin vào `npx wrangler secret put FCM_TAI_KHOAN [--env staging]`, không in,
+   không để tệp khoá trên ổ Windows hay trong repo. Chưa đặt thì API vẫn chạy, chỉ không đánh thức. Nhật ký `danh_thuc_loi` `tai_khoan_sai_khuon`/`khoa_sai`/`token_400` ⇒ khoá sai hoặc đã thu hồi.
+   Sau khi khôi phục có chuyển kho, thông báo đẩy im tới khi từng app mở lại hoặc chạy lượt nền trong ngày; lượt nền 15 phút vẫn lo nhắc việc.
+   Xoay: tạo khoá mới ở Google, đặt lại secret, thử một đôn đốc, rồi xoá khoá cũ.
+10. CI tầng 0: Environment GitHub `staging` (chỉ nhánh `main`) chứa `CLOUDFLARE_API_TOKEN` (token CI riêng: Workers Scripts Edit, D1 Edit, Workers
    Routes Edit trên zone `tsumind.com`, hạn ≤ 30 ngày) + `CLOUDFLARE_ACCOUNT_ID`; bật biến repo `API_STAGING_DEPLOY_ENABLED=true`. Production:
    Environment `production-may-chu` (mục 2a), bật `API_DEPLOY_ENABLED=true` sau bước 1-5 và 8.
    Bật biến sau khi đã gộp thì phải chạy tay workflow API trên `main`.
 
-10. Thứ tự: triển khai máy chủ TRƯỚC app. App có `khoa_phan_cung` (TT8) gặp máy chủ trước lược đồ V7 bị `truong_la`, không kích hoạt được thiết bị mới ⇒
+11. Thứ tự: triển khai máy chủ TRƯỚC app. App có `khoa_phan_cung` (TT8) gặp máy chủ trước lược đồ V7 bị `truong_la`, không kích hoạt được thiết bị mới ⇒
     không lùi Worker về trước V7 khi app đó đã phát hành.
 
 ## 2a. Duyệt lượt deploy production (từ 26/12/2026)
@@ -52,6 +56,17 @@ Website vẫn ở Environment `production` và tự lên.
 - Người duyệt chặn lượt deploy của workflow, không chặn chính token: token staging cũng có quyền Workers và D1 trên cả tài khoản (T42).
 - Token cũ `tsutmylink-ci-quantri` đã thu hồi, secret `CLOUDFLARE_ADMIN_API_TOKEN` đã xoá khỏi Environment `production` (26/12/2026).
 - Lượt không ai duyệt trong 30 ngày thì GitHub tự huỷ; chạy lại workflow trên `main`.
+
+## 2b. Firebase chỉ FCM cho app Android (ADR-0030)
+
+1. Dự án `tmylink-tsumind`, gói miễn phí, không gắn thanh toán; Google Analytics TẮT, không bật dịch vụ nào khác (Crashlytics, Firestore...).
+2. Thêm app Android `com.tsumind.tmylink`. Không tải `google-services.json` vào repo: app chỉ cần bốn giá trị.
+3. Giới hạn khoá API của app Android: đúng gói `com.tsumind.tmylink` kèm vân tay mọi chứng thư ký (bản GitHub và Play App Signing), chỉ hai API
+   Firebase Installations và FCM Registration.
+4. Biến repo GitHub `TMY_FCM` (Actions variables, không phải secret: các giá trị này nằm sẵn trong APK) = `projectId|appId|senderId|apiKey`.
+   Thiếu hoặc sai khuôn ⇒ `release.yml` dừng.
+5. Tài khoản dịch vụ riêng cho máy chủ, chỉ vai trò tự tạo có quyền `cloudmessaging.messages.create`; khoá vào `FCM_TAI_KHOAN` theo mục 2 điểm 9.
+6. Kiểm: máy chủ thử đánh thức được một máy Android đang đóng app; APK không có mã đo lường (job `android` trong `flutter.yml`).
 
 ## 3. Nghiệm thu staging (TT1)
 
@@ -169,5 +184,6 @@ Nguyên tắc: không bao giờ ghi đè DO đang có dữ liệu; nạp vào DO
 
 1. Sinh khoá mới số kế tiếp; đặt `KEK_TEP` = `<mới>,<cũ>` (khoá mới ĐỨNG ĐẦU). Tệp cũ vẫn đọc được ngay.
 2. DEK của từng đơn vị tự bọc lại ở lần gửi/tải tệp kế tiếp; không mã hoá lại tệp nào.
+   Mã đánh thức (dong-bo.md mục 5a) cũng dùng `KEK_TEP`: bỏ khoá cũ thì mã cũ mất, app tự đăng ký lại, không phải làm gì.
 3. Chỉ bỏ khoá cũ sau khi mọi đơn vị đã bọc lại VÀ đã qua 30 ngày (bản sao lưu cũ còn DEK bọc bằng khoá cũ). Bỏ sớm ⇒ tệp trả `503 tam_ngung`;
    đặt lại khoá cũ là hết, không mất dữ liệu.

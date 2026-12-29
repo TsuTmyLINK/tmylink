@@ -1827,6 +1827,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Máy chủ đã nhận kích hoạt nhưng máy này không lưu được. Nhờ quản trị đơn vị thu hồi thiết bị này rồi cấp mã mới.';
 
   @override
+  String get unitErrOtherBuild =>
+      'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại app rồi thử lại. Vẫn báo lỗi này thì mở đúng bản kia để rời đơn vị trước.';
+
+  @override
   String get unitErrBadKey => 'Máy chủ không nhận khoá thiết bị của máy này. Thử lại; vẫn lỗi thì báo quản trị đơn vị.';
 
   @override
@@ -2610,6 +2614,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get uwErrTooMany => 'Người nhận vừa được đôn đốc văn bản này trong 60 phút qua.';
+
+  @override
+  String get uwWakeTitle => 'Có nhắc việc mới';
+
+  @override
+  String get uwWakeBody => 'Mở khoá máy rồi mở Tmy LINK để xem.';
 
   @override
   String get uwNudgeTitle => 'Đôn đốc xử lý văn bản';

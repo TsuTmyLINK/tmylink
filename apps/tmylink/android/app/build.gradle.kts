@@ -31,6 +31,16 @@ android {
         // App Link `kich-hoat` của chế độ Đơn vị (TT4) bật theo cùng cờ `TMY_UNIT` với `unitBuildEnv` (unit_mode.dart): bản dựng không
         // có chế độ này thì không nhận liên kết mà app không xử lý. Flutter truyền dart-define cho Gradle dạng base64.
         manifestPlaceholders["unitLinkEnabled"] = (dartDefines()["TMY_UNIT"] in setOf("production", "staging")).toString()
+        // Đánh thức qua FCM (TT5 mốc C): `TMY_FCM` = `projectId|appId|senderId|apiKey` ⇒ các chuỗi FirebaseInitProvider đọc. Không đưa
+        // google-services.json hay khoá API vào repo; thiếu cờ ⇒ Firebase không khởi tạo. Sai khuôn ⇒ dựng đỏ.
+        dartDefines()["TMY_FCM"]?.takeIf { it.isNotEmpty() }?.let { raw ->
+            require(Regex("""[a-z][a-z0-9-]{5,29}\|1:\d+:android:[0-9a-f]+\|\d+\|[A-Za-z0-9_-]{10,100}""").matches(raw)) { "TMY_FCM sai khuôn" }
+            val (projectId, appId, senderId, apiKey) = raw.split("|")
+            resValue("string", "project_id", projectId)
+            resValue("string", "google_app_id", appId)
+            resValue("string", "gcm_defaultSenderId", senderId)
+            resValue("string", "google_api_key", apiKey)
+        }
     }
 
     // Kênh phát hành (ADR-0012 mục 2.1): `github` (APK, PackageInstaller, quyền REQUEST_INSTALL_PACKAGES chỉ ở src/github) và `play`
@@ -52,7 +62,10 @@ android {
         }
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 
     buildTypes {
         release {
@@ -84,7 +97,8 @@ dependencies {
     // KN-0057: local_auth_android 2.3.x kéo biometric 1.1.0, trên API <= 28 dùng FingerprintManagerCompat - từ androidx.core 1.18
     // chỉ còn bản rỗng ⇒ "chưa cài sinh trắc" dù đã đăng ký vân tay. Giữ tới khi plugin tự kéo biometric >= 1.4.0.
     implementation("androidx.biometric:biometric:1.4.0")
-    // In-App Updates CHỈ ở bản Play (ADR-0012 mục 2.4); bản GitHub không có mã đóng của Google.
+    // In-App Updates CHỈ ở bản Play (ADR-0012 mục 2.4). Mã Google ở cả hai kênh chỉ có FCM của
+    // plugin `wake/` (chế độ Đơn vị, ADR-0022).
     "playImplementation"("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")
 }

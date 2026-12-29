@@ -35,6 +35,9 @@ abstract interface class UnitEngine {
 
   /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ.
   Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems);
+
+  /// Báo máy chủ mã đánh thức FCM của máy này; `false` ⇒ máy chủ chưa hỗ trợ.
+  Future<bool> registerWake(String token);
   Future<bool> mergePending(String key, String dataJson);
   Future<List<rust.UnitCommand>> pending();
   Future<List<rust.UnitFailedCommand>> failed();
@@ -118,6 +121,8 @@ final class RustUnitEngine implements UnitEngine {
   Future<List<rust.UnitPersonSystems>?> systemsStatus() => _s.systemsStatus();
   @override
   Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems) => _s.shareSystemsStatus(systems: systems);
+  @override
+  Future<bool> registerWake(String token) => _s.registerWake(token: token);
   @override
   Future<bool> mergePending(String key, String dataJson) => _s.mergePending(key: key, dataJson: dataJson);
   @override
@@ -725,6 +730,7 @@ final class UnitRepository extends ChangeNotifier {
 
   Future<List<rust.UnitPersonSystems>?> systemsStatus() => _need().systemsStatus();
   Future<void> shareSystemsStatus(List<rust.UnitSystemState> systems) => _need().shareSystemsStatus(systems);
+  Future<bool> registerWake(String token) => _need().registerWake(token);
 
   /// Lệnh chờ gửi có hành động trong `actions`: khoá lệnh ⇒ mã bản ghi.
   Future<Map<String, String>> pendingOn(Set<String> actions) async => {

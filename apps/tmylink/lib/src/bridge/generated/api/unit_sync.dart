@@ -130,6 +130,10 @@ abstract class UnitSync implements RustOpaqueInterface {
   /// Mọi bản ghi loại `kind`.
   Future<List<UnitRecord>> records({required String kind});
 
+  /// Báo máy chủ mã FCM của máy này để được đánh thức khi có nhắc việc; `None` ⇒ gỡ. `false` ⇒ máy chủ chưa hỗ trợ. Mã sai khuôn ⇒
+  /// `unit.lenh_sai`, không gửi gì.
+  Future<bool> registerWake({String? token});
+
   /// Đưa lệnh bị từ chối về hàng đợi (vd. sau xung đột, với `base_version` mới người dùng đã xem).
   Future<bool> retryFailed({required String key, PlatformInt64? baseVersion});
 

@@ -29,6 +29,7 @@ import 'package:tmylink/src/services/tray_icon.dart';
 import 'package:tmylink/src/services/unit_background.dart';
 import 'package:tmylink/src/services/unit_mode.dart';
 import 'package:tmylink/src/services/unit_repository.dart';
+import 'package:tmylink/src/services/unit_wake.dart';
 import 'package:tmylink/src/services/update_gate.dart';
 import 'package:tmylink/src/services/url_opener.dart';
 
@@ -242,6 +243,8 @@ final class FakePlatform implements PlatformBindings {
   final FakeAppWindow window = FakeAppWindow();
   @override
   UnitBackground unitBackground = const NoUnitBackground();
+  @override
+  WakeSource wake = const NoWakeSource();
   @override
   TrayIcon tray = const NoTrayIcon();
   @override

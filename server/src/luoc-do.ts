@@ -155,10 +155,16 @@ const V12: readonly string[] = [
   `CREATE TABLE trang_thai_he_thong (thiet_bi TEXT PRIMARY KEY, tai_khoan TEXT NOT NULL, luc INTEGER NOT NULL, muc TEXT NOT NULL) WITHOUT ROWID`,
 ];
 
-export const LUOC_DO: readonly (readonly string[])[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12];
+// V13 (TT5 mốc C, dong-bo.md mục 5a): mã FCM của từng máy Android, mã hoá (danh-thuc.ts). `boc` NULL = không có mã (dòng còn lại chỉ để giữ `lan`, số lần ghi
+// trong ngày của `luc`). `cho`: có nhắc/đôn đốc từ lúc đó mà máy chưa được đánh thức; `sau`: không thử trước lúc đó (NULL = ngay). Cột cũ `thiet_bi.danh_thuc` không dùng: nó nằm trong bản sao lưu.
+const V13: readonly string[] = [
+  `CREATE TABLE danh_thuc (thiet_bi TEXT PRIMARY KEY, kek INTEGER, boc TEXT, luc INTEGER NOT NULL, lan INTEGER NOT NULL, cho INTEGER, sau INTEGER) WITHOUT ROWID`,
+];
+
+export const LUOC_DO: readonly (readonly string[])[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13];
 
 // Bảng cố ý KHÔNG vào bản sao lưu (nên cũng không vào bản xuất). Bảng mới phải nằm ở đây hoặc ở `BANG_SAO_LUU` (test `trang-thai-he-thong`).
-export const BANG_KHONG_SAO_LUU: readonly string[] = ['ma_kich_hoat', 'tep_cho', 'trang_thai_he_thong'];
+export const BANG_KHONG_SAO_LUU: readonly string[] = ['ma_kich_hoat', 'tep_cho', 'trang_thai_he_thong', 'danh_thuc'];
 
 // Bảng nằm trong bản sao lưu, kèm thứ tự xuất ổn định (khoá chính) để băm dữ liệu trùng khớp sau khôi phục.
 export const BANG_SAO_LUU: readonly (readonly [string, string])[] = [

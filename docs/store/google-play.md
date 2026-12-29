@@ -84,10 +84,10 @@ Mọi dòng: **không Shared** (Cloudflare là nhà cung cấp dịch vụ xử 
 | Messages - Other in-app messages | Lời nhắn đôn đốc và phản hồi | - | `thong_diep.rs` `Kieu::DonDoc` |
 | App activity - Other user-generated content | Văn bản, việc được giao, tiến độ, ghi chú | - | `thong_diep.rs` `Lenh` |
 | App activity - Other actions | Trạng thái hệ thống mình phụ trách, chỉ khi bật công tắc riêng (ADR-0029); nhắc đã tới, đôn đốc đã xem; nhật ký thao tác giữ 12 tháng | Fraud prevention, security, and compliance | `thong_diep.rs` `MucHt`; `docs/DATA_MAP.md` "Nhật ký kiểm toán" |
-| Device or other IDs | Mã thiết bị do máy chủ cấp, tên máy, khoá công khai | Fraud prevention, security, and compliance | `thong_diep.rs` `dung_kich_hoat`, `chuoi_ky_phien` |
+| Device or other IDs | Mã thiết bị do máy chủ cấp, tên máy, khoá công khai; mã nhận thông báo FCM (ADR-0030) | App functionality; Fraud prevention, security, and compliance | `thong_diep.rs` `dung_kich_hoat`, `chuoi_ky_phien`; `unit_wake.dart` |
 
 Không khai: Location, Financial info, Health, Contacts, Web browsing (chỉ mã hệ thống trong danh bạ chung, không địa chỉ, không việc mở hệ thống nào), Crash logs, Diagnostics,
-Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày để chống dò mã, không dùng để định vị; biểu mẫu không có loại riêng cho IP, đọc lại ngày gửi. Mã FCM: app chưa gửi (tính năng chưa bật); bật thì đã nằm trong "Device or other IDs", kiểm lại mục đích.
+Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày để chống dò mã, không dùng để định vị; biểu mẫu không có loại riêng cho IP, đọc lại ngày gửi. Mã FCM (ADR-0030): chỉ gửi khi đã kích hoạt đơn vị, thuộc "Device or other IDs", mục đích "App functionality".
 
 ### Ghi chú Data safety (06/12/2026, sửa 27/12/2026, answer/10787469)
 

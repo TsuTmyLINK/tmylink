@@ -12,6 +12,7 @@ on:
       - 'Cargo.*'
       - 'rust-toolchain.toml'
       - 'scripts/gen-bridge.sh'
+      - 'scripts/kiem-goi-android.sh'
       - 'packaging/**'
       - '.github/workflows/flutter.yml'
   push:
@@ -93,6 +94,9 @@ jobs:
       - name: Kênh Play - TMY_CHANNEL vào đúng appChannel
         working-directory: apps/tmylink
         run: flutter test --dart-define=TMY_CHANNEL=play --dart-define=TMY_EXPECT_CHANNEL=play test/app_channel_test.dart
+      - name: Chế độ Đơn vị - TMY_UNIT tới đúng unitBuildEnv
+        working-directory: apps/tmylink
+        run: flutter test --dart-define=TMY_UNIT=production --dart-define=TMY_EXPECT_UNIT=production test/unit_env_define_test.dart
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: '17' }
       # Bộ đệm phụ thuộc Gradle: Maven Central trả 429 khi runner tải lại từ đầu mỗi lượt (08/12/2026). Chỉ ở workflow kiểm -
@@ -108,18 +112,13 @@ jobs:
         working-directory: apps/tmylink
         run: |
           set -euo pipefail
-          flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production
-          flutter build appbundle --release --flavor play --target-platform android-arm64 --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production
-          apk=build/app/outputs/flutter-apk/app-github-release.apk
-          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libtmylink_ffi.so' || { echo "::error::APK thiếu lõi Rust"; exit 1; }
-          # Quyền cài gói CHỈ ở kênh github; bản Play không có (chính sách Play, DISTRIBUTION_TRUST 1.3 điểm 6).
-          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$aapt2" dump permissions "$apk" | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::APK github thiếu quyền cài gói"; exit 1; }
-          # Bản Play KHÔNG được có quyền cài gói (plugin có thể gộp quyền vào manifest).
-          aab=build/app/outputs/bundle/playRelease/app-play-release.aab
-          if unzip -p "$aab" base/manifest/AndroidManifest.xml | strings | grep -q REQUEST_INSTALL_PACKAGES; then
-            echo "::error::AAB play có quyền REQUEST_INSTALL_PACKAGES"; exit 1
-          fi
+          # Cấu hình Firebase giả: chỉ để kiểm đường dựng.
+          fcm='tmylink-gia|1:1234567890:android:0123456789abcdef|1234567890|khoa-api-gia-cho-ci'
+          flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production --dart-define=TMY_FCM="$fcm"
+          flutter build appbundle --release --flavor play --target-platform android-arm64 --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production --dart-define=TMY_FCM="$fcm"
+          # Quyền gộp, WakeService, không mã đo lường, cấu hình Firebase; quyền cài gói chỉ ở kênh github (DISTRIBUTION_TRUST 1.3 điểm 6).
+          ../../scripts/kiem-goi-android.sh github build/app/outputs/flutter-apk/app-github-release.apk
+          ../../scripts/kiem-goi-android.sh play build/app/outputs/bundle/playRelease/app-play-release.aab
           (cd android && ./gradlew --no-daemon -q :app:testGithubDebugUnitTest)
           ls -l build/app/outputs/flutter-apk/*.apk build/app/outputs/bundle/playRelease/*.aab
 
@@ -174,4 +173,5 @@ jobs:
         with:
           name: tmylink-windows-x64-goi
           path: out/
-          retention-days: 7
+          # Bản chưa ký, máy chủ chính thức, không qua cổng phát hành: chỉ giữ đủ để soi lỗi CI.
+          retention-days: 1

@@ -3166,6 +3166,12 @@ abstract class AppLocalizations {
   /// **'Máy chủ đã nhận kích hoạt nhưng máy này không lưu được. Nhờ quản trị đơn vị thu hồi thiết bị này rồi cấp mã mới.'**
   String get unitErrSavedServerOnly;
 
+  /// No description provided for @unitErrOtherBuild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy còn dữ liệu đơn vị của một bản Tmy LINK khác. Mở lại app rồi thử lại. Vẫn báo lỗi này thì mở đúng bản kia để rời đơn vị trước.'**
+  String get unitErrOtherBuild;
+
   /// No description provided for @unitErrBadKey.
   ///
   /// In vi, this message translates to:
@@ -4539,6 +4545,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Người nhận vừa được đôn đốc văn bản này trong 60 phút qua.'**
   String get uwErrTooMany;
+
+  /// No description provided for @uwWakeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nhắc việc mới'**
+  String get uwWakeTitle;
+
+  /// No description provided for @uwWakeBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá máy rồi mở Tmy LINK để xem.'**
+  String get uwWakeBody;
 
   /// No description provided for @uwNudgeTitle.
   ///

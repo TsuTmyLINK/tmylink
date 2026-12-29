@@ -37,6 +37,7 @@ final class UnitProfile {
     required this.fullName,
     required this.unitName,
     required this.hardwareKey,
+    required this.env,
     this.confirmed = false,
   });
 
@@ -49,6 +50,9 @@ final class UnitProfile {
   /// Khoá thiết bị nằm trong phần cứng bảo mật.
   final bool hardwareKey;
 
+  /// Máy chủ đã kích hoạt. Khác máy chủ của bản dựng đang chạy ⇒ hồ sơ này không dùng được.
+  final rust.UnitEnv env;
+
   /// Người dùng đã xác nhận họ tên + đơn vị đúng là mình (`docs/api/dong-bo.md` mục 2.3). Chưa xác nhận ⇒ chưa dùng chế độ
   /// Đơn vị; giao diện mở lại màn xác nhận.
   final bool confirmed;
@@ -60,6 +64,7 @@ final class UnitProfile {
     fullName: fullName,
     unitName: unitName,
     hardwareKey: hardwareKey,
+    env: env,
     confirmed: confirmed ?? this.confirmed,
   );
 
@@ -71,6 +76,7 @@ final class UnitProfile {
     'fullName': fullName,
     'unitName': unitName,
     'hardwareKey': hardwareKey,
+    'env': env.name,
     'confirmed': confirmed,
   };
 
@@ -78,6 +84,10 @@ final class UnitProfile {
     if (j is! Map || j['v'] != 1) return null;
     final s = [j['device'], j['account'], j['unit'], j['fullName'], j['unitName']];
     if (s.any((x) => x is! String)) return null;
+    // Hồ sơ trước 27/12/2026 không ghi máy chủ: khi đó chỉ có bản thử nội bộ, coi là staging. Ngoại lệ: bản dựng CI từ `39e6445` và
+    // `9a9c31d` đã chạy production mà chưa ghi; phải xác nhận không máy nào kích hoạt bằng hai bản đó trước khi phát hành (PLAN PH1).
+    final env = rust.UnitEnv.values.asNameMap()[j['env'] ?? rust.UnitEnv.staging.name];
+    if (env == null) return null;
     return UnitProfile(
       device: s[0]! as String,
       account: s[1]! as String,
@@ -85,6 +95,7 @@ final class UnitProfile {
       fullName: s[3]! as String,
       unitName: s[4]! as String,
       hardwareKey: j['hardwareKey'] == true,
+      env: env,
       confirmed: j['confirmed'] == true,
     );
   }
@@ -94,6 +105,11 @@ final class UnitProfile {
 /// chủ cần quản trị thu hồi rồi cấp mã mới.
 final class UnitSavedOnServerOnly implements Exception {
   const UnitSavedOnServerOnly();
+}
+
+/// Máy còn hồ sơ đơn vị của bản dựng dùng máy chủ khác (bản thử cài đè bản chính thức) ⇒ không kích hoạt chồng.
+final class UnitOtherBuildData implements Exception {
+  const UnitOtherBuildData();
 }
 
 /// Chưa bật khoá app (PIN) - chế độ Đơn vị bắt buộc (T53).
@@ -125,7 +141,8 @@ abstract interface class UnitActivator {
   Future<bool> hasLocalData();
 
   /// Dọn nốt khi lượt dọn trước (rời/thu hồi) bị cắt giữa chừng. Chỉ dựa vào dấu [UnitSecretKeys.wiping], KHÔNG suy từ việc hồ sơ đọc
-  /// ra rỗng: kho khoá lỗi tạm thời không được làm mất dữ liệu còn tốt.
+  /// ra rỗng: kho khoá lỗi tạm thời không được làm mất dữ liệu còn tốt. Bản chính thức cài đè bản thử ⇒ dọn cả dữ liệu thử
+  /// (hồ sơ đọc được, ghi máy chủ thử hoặc có từ trước khi ghi máy chủ); chỉ giao diện dọn, lượt nền thì không.
   Future<void> finishInterruptedWipe();
 
   /// Người dùng xác nhận họ tên + đơn vị.
@@ -148,6 +165,7 @@ final class RustUnitActivator implements UnitActivator {
     required this.storage,
     required this.cachePath,
     required this.lockEnabled,
+    this.background = false,
     UnitActivateFn? activateFn,
     Future<Uint8List> Function()? newDbKey,
     Future<void> Function(String path)? wipe,
@@ -164,6 +182,10 @@ final class RustUnitActivator implements UnitActivator {
 
   /// Khoá app (PIN) đang bật - kiểm lại ở đây, không chỉ ở giao diện.
   final Future<bool> Function() lockEnabled;
+
+  /// Lượt nền Android: isolate khác nên [_serial] không chặn được giao diện. Nếu nó tự ghi dấu dọn thì có thể xoá kích hoạt vừa tạo
+  /// ⇒ lượt nền chỉ dọn nốt theo dấu đã có, không tự bắt đầu dọn hồ sơ bản thử.
+  final bool background;
   final UnitActivateFn _activate;
   final Future<Uint8List> Function() _newDbKey;
   final Future<void> Function(String path) _wipe;
@@ -178,6 +200,11 @@ final class RustUnitActivator implements UnitActivator {
 
   @override
   Future<UnitProfile?> current() async {
+    final p = await _stored();
+    return p?.env == env ? p : null;
+  }
+
+  Future<UnitProfile?> _stored() async {
     final raw = await storage.read(UnitSecretKeys.profile);
     if (raw == null) return null;
     try {
@@ -201,7 +228,10 @@ final class RustUnitActivator implements UnitActivator {
 
   @override
   Future<void> finishInterruptedWipe() => _serial(() async {
-    if (await storage.read(UnitSecretKeys.wiping) != null) await _cleanup(resume: true);
+    if (await storage.read(UnitSecretKeys.wiping) != null) return _cleanup(resume: true);
+    // Chiều ngược lại (bản thử cài đè bản chính thức) KHÔNG dọn: dữ liệu thật, có thể còn lệnh chưa gửi.
+    if (background || env != rust.UnitEnv.production) return;
+    if ((await _stored())?.env == rust.UnitEnv.staging) await _cleanup();
   });
 
   @override
@@ -217,7 +247,10 @@ final class RustUnitActivator implements UnitActivator {
   Future<UnitProfile> activate(String code) => _serial(() => _activateOnce(code));
 
   Future<UnitProfile> _activateOnce(String code) async {
-    if (await storage.read(UnitSecretKeys.profile) != null) throw StateError('đã kích hoạt');
+    if (await storage.read(UnitSecretKeys.profile) != null) {
+      if ((await _stored())?.env case final e? when e != env) throw const UnitOtherBuildData();
+      throw StateError('đã kích hoạt');
+    }
     if (!await lockEnabled()) throw const UnitLockRequired();
     try {
       // Bản đệm cũ dở dang (lần kích hoạt trước hỏng, hoặc app bị giết giữa lúc dọn khi rời/thu hồi: hồ sơ đã xoá mà khoá còn - khoá
@@ -244,6 +277,7 @@ final class RustUnitActivator implements UnitActivator {
         fullName: r.fullName,
         unitName: r.unitName,
         hardwareKey: key.hardware,
+        env: env,
       );
       // Từ đây máy chủ ĐÃ kích hoạt: ghi hỏng thì thử lại một lần, vẫn hỏng ⇒ dọn ở máy + báo lỗi riêng.
       final json = jsonEncode(p.toJson());

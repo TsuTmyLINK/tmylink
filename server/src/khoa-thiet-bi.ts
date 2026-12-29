@@ -82,6 +82,11 @@ export async function kiemChuKy(khoa: CryptoKey, duLieu: string, chuKy: unknown)
   }
 }
 
+// Mốc mili giây nằm trong 48 bit đầu; bên gọi đã kiểm khuôn.
+export function mocUuidV7(id: string): number {
+  return parseInt(id.slice(0, 8) + id.slice(9, 13), 16);
+}
+
 // UUIDv7 cho bản ghi máy chủ tạo (thiết bị, tài khoản quản trị tạo): 48 bit thời gian + 74 bit ngẫu nhiên.
 export function uuidV7(luc = Date.now()): string {
   const b = crypto.getRandomValues(new Uint8Array(16));

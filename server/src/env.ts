@@ -23,6 +23,8 @@ export interface Env {
   BO_TRAN_NGAY?: string;
   // Secret: khoá chủ bọc DEK từng đơn vị (khoa-du-lieu.ts). Thiếu ⇒ tệp trả `tam_ngung`, phần còn lại vẫn chạy.
   KEK_TEP?: string;
+  // Secret: JSON tài khoản dịch vụ Google chỉ có quyền gửi FCM (danh-thuc.ts). Thiếu ⇒ không nhận mã, không đánh thức; app vẫn có lượt nền 15 phút.
+  FCM_TAI_KHOAN?: string;
 }
 
 // Bỏ trần lệnh theo ngày khi tải thử ở máy phát triển; production không bao giờ (đòi cả môi trường thử).

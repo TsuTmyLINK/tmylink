@@ -37,6 +37,10 @@ import '../services/unit_background.dart';
 import '../services/unit_background_native.dart';
 import '../services/unit_mode.dart';
 import '../services/unit_repository.dart';
+import '../services/unit_wake.dart';
+// Điểm vào của lượt đánh thức: Kotlin gọi theo tên nên phải có mặt trong bản dựng.
+// ignore: unused_import
+import '../services/unit_wake_native.dart';
 import '../services/update_gate.dart';
 import '../services/url_opener.dart';
 import 'platform.dart';
@@ -117,6 +121,8 @@ final class _NativeBindings implements PlatformBindings {
   final AppWindow window = Platform.isAndroid ? const ChannelAppWindow() : const NoAppWindow();
   @override
   final UnitBackground unitBackground = platformUnitBackground();
+  @override
+  final WakeSource wake = platformWakeSource();
   @override
   late final UnitActivator? unit = switch ((_unitActivator, unitData)) {
     (final a?, final d?) => UnitSyncActivator(a, d),
