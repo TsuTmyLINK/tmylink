@@ -236,6 +236,51 @@ void main() {
       expect(v.platform.notifier.shown.keys, isNot(contains(unitWakeNoticeId)));
     });
 
+    test('bộ máy bị dừng trước khi bản đệm đứng yên ⇒ dữ liệu đã về vẫn được thông báo', () async {
+      final u = unitPlatform(role: 'cong_chuc');
+      u.platform.notifier.allowed = true;
+      final repo = u.platform.unitData!;
+      final r = runUnitBackground(
+        repo: repo,
+        notifier: u.platform.notifier,
+        settings: settings,
+        localizations: AppLocalizationsVi(),
+        now: u.platform.now,
+        wake: true,
+        quiet: const Duration(seconds: 30),
+      );
+      await _tick();
+      u.engine.emit(UnitEventKind.online);
+      await _tick();
+      seedUnitNudges(u.engine);
+      u.engine.emit(UnitEventKind.dataChanged);
+      await _tick(100);
+      await repo.stop();
+      await r;
+      expect(u.platform.notifier.shown.keys, contains(unitNudgeNoticeId));
+    });
+
+    test('nối + kéo không vượt trần chung dù dữ liệu tới liên tục', () async {
+      final u = unitPlatform(role: 'cong_chuc');
+      final clock = Stopwatch()..start();
+      final r = runUnitBackground(
+        repo: u.platform.unitData!,
+        notifier: u.platform.notifier,
+        settings: settings,
+        localizations: AppLocalizationsVi(),
+        now: u.platform.now,
+        wake: true,
+        quiet: const Duration(seconds: 30),
+        overall: const Duration(milliseconds: 600),
+      );
+      await _tick(300);
+      u.engine.emit(UnitEventKind.online);
+      final feed = Timer.periodic(const Duration(milliseconds: 50), (_) => u.engine.emit(UnitEventKind.dataChanged));
+      addTearDown(feed.cancel);
+      expect(await r, UnitBackgroundResult.synced);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
+    });
+
     test('lượt 15 phút khi máy khoá, hoặc đánh thức mà chỉ mất mạng ⇒ không báo chung', () async {
       final u = unitPlatform(role: 'cong_chuc');
       u.platform.notifier.allowed = true;

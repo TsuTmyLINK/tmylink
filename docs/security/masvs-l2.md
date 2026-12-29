@@ -72,7 +72,7 @@ không có tài khoản, không máy chủ nhận dữ liệu; chế độ Đơn
 | Mã | Yêu cầu | Bằng chứng | Kết quả |
 | --- | --- | --- | --- |
 | PRIVACY-1 | Tối thiểu quyền + truy cập dữ liệu | Quyền theo kênh ở `docs/store/google-play.md` mục 1a; `CAMERA` chỉ khi bấm quét (có giải thích trước), `POST_NOTIFICATIONS` tắt mặc định; gỡ `RECORD_AUDIO`, quyền bộ nhớ, `FOREGROUND_SERVICE*`; `REQUEST_INSTALL_PACKAGES` chỉ bản `github` | Đạt |
-| PRIVACY-2 | Không định danh/theo dõi | Chế độ Trên máy: không tài khoản. Chế độ Đơn vị: tài khoản do đơn vị cấp, chỉ để phân quyền. Không ID quảng cáo, không telemetry/báo lỗi qua mạng, SDK có mạng của bên thứ ba chỉ gồm FCM của Google, chỉ chạy khi đã kích hoạt đơn vị (ADR-0030), và `app-update` ở bản `play` cho In-App Updates; header bản kê chỉ tên app/phiên bản/kênh/nền tảng | Đạt |
+| PRIVACY-2 | Không định danh/theo dõi | Chế độ Trên máy: không tài khoản. Chế độ Đơn vị: tài khoản do đơn vị cấp, chỉ để phân quyền. Không ID quảng cáo, không telemetry/báo lỗi qua mạng, SDK có mạng của bên thứ ba chỉ gồm FCM của Google, chỉ xin mã và liên lạc Google khi đã kích hoạt đơn vị (ADR-0030), và `app-update` ở bản `play` cho In-App Updates; header bản kê chỉ tên app/phiên bản/kênh/nền tảng | Đạt |
 | PRIVACY-3 | Minh bạch | Trang `privacy` + `bao-mat` của website, hộp giải thích trước mỗi quyền nhạy cảm | Đạt |
 | PRIVACY-4 | Người dùng kiểm soát dữ liệu | Xuất CSV/XLSX, `.tsubak`; dữ liệu trên máy xoá bằng gỡ app, dữ liệu đơn vị trên máy chủ xoá qua quản trị đơn vị (`/rieng-tu-don-vi/`); giám sát tắt mặc định, tắt được từng hệ thống | Đạt |
 

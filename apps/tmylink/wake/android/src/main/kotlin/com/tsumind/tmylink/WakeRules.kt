@@ -2,7 +2,7 @@ package com.tsumind.tmylink
 
 // Phần thuần của WakeService, có test ở module app (WakeRulesTest.kt).
 object WakeRules {
-    // Dài hơn ngân sách của phía Dart (16 giây + dừng bộ máy) một chút để engine đóng êm; quá thì đóng cưỡng bức.
+    // Dài hơn ngân sách của phía Dart (15 giây + dừng bộ máy) một chút để engine đóng êm; quá thì đóng cưỡng bức.
     const val LIMIT_SECONDS = 25L
 
     // Tin của máy chủ đơn vị là `{"t": "<chuỗi ngẫu nhiên>"}` (dong-bo.md mục 5a); tin khác bỏ qua.

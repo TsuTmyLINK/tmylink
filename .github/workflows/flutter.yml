@@ -12,6 +12,7 @@ on:
       - 'Cargo.*'
       - 'rust-toolchain.toml'
       - 'scripts/gen-bridge.sh'
+      - 'scripts/kiem-goi-android.sh'
       - 'packaging/**'
       - '.github/workflows/flutter.yml'
   push:
@@ -115,28 +116,9 @@ jobs:
           fcm='tmylink-gia|1:1234567890:android:0123456789abcdef|1234567890|khoa-api-gia-cho-ci'
           flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production --dart-define=TMY_FCM="$fcm"
           flutter build appbundle --release --flavor play --target-platform android-arm64 --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production --dart-define=TMY_FCM="$fcm"
-          apk=build/app/outputs/flutter-apk/app-github-release.apk
-          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libtmylink_ffi.so' || { echo "::error::APK thiếu lõi Rust"; exit 1; }
-          # Quyền cài gói CHỈ ở kênh github; bản Play không có (chính sách Play, DISTRIBUTION_TRUST 1.3 điểm 6).
-          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$aapt2" dump permissions "$apk" | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::APK github thiếu quyền cài gói"; exit 1; }
-          # Bí danh nhận liên kết kích hoạt phải BẬT trong manifest gộp (unitLinkEnabled đọc TMY_UNIT ở build.gradle.kts).
-          "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" > "$RUNNER_TEMP/manifest.txt"
-          grep -A4 'name(0x01010003)="[^"]*\.UnitActivationLink"' "$RUNNER_TEMP/manifest.txt" > "$RUNNER_TEMP/bi-danh.txt" \
-            || { echo "::error::APK thiếu bí danh UnitActivationLink"; exit 1; }
-          # FCM (TT5 mốc C): dịch vụ có mặt, bốn chuỗi cấu hình còn sau khi thu gọn tài nguyên, không kéo theo Analytics/Crashlytics.
-          grep -q 'com\.tsumind\.tmylink\.WakeService' "$RUNNER_TEMP/manifest.txt" || { echo "::error::APK thiếu WakeService"; exit 1; }
-          if grep -Eqi 'crashlytics|AppMeasurement|google_analytics|AD_ID' "$RUNNER_TEMP/manifest.txt"; then echo "::error::APK có mã đo lường"; exit 1; fi
-          "$aapt2" dump resources "$apk" > "$RUNNER_TEMP/tai-nguyen.txt"
-          for chuoi in project_id google_app_id gcm_defaultSenderId google_api_key; do
-            grep -q "string/$chuoi\b" "$RUNNER_TEMP/tai-nguyen.txt" || { echo "::error::APK thiếu chuỗi $chuoi"; exit 1; }
-          done
-          grep -q 'enabled(0x0101000e)=true' "$RUNNER_TEMP/bi-danh.txt" || { echo "::error::Bí danh UnitActivationLink chưa bật"; exit 1; }
-          # Bản Play KHÔNG được có quyền cài gói (plugin có thể gộp quyền vào manifest).
-          aab=build/app/outputs/bundle/playRelease/app-play-release.aab
-          if unzip -p "$aab" base/manifest/AndroidManifest.xml | strings | grep -q REQUEST_INSTALL_PACKAGES; then
-            echo "::error::AAB play có quyền REQUEST_INSTALL_PACKAGES"; exit 1
-          fi
+          # Quyền gộp, WakeService, không mã đo lường, cấu hình Firebase; quyền cài gói chỉ ở kênh github (DISTRIBUTION_TRUST 1.3 điểm 6).
+          ../../scripts/kiem-goi-android.sh github build/app/outputs/flutter-apk/app-github-release.apk
+          ../../scripts/kiem-goi-android.sh play build/app/outputs/bundle/playRelease/app-play-release.aab
           (cd android && ./gradlew --no-daemon -q :app:testGithubDebugUnitTest)
           ls -l build/app/outputs/flutter-apk/*.apk build/app/outputs/bundle/playRelease/*.aab
 

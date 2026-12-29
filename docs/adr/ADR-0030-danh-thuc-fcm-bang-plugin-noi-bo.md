@@ -31,4 +31,4 @@ Chế độ Đơn vị cần báo nhắc việc, đôn đốc khi app Android đ
 
 - Google biết máy nào được đánh thức và lúc nào; đã ghi ở T58, phải nêu ở trang quyền riêng tư trước khi phát hành.
 - Máy không có dịch vụ Google Play vẫn dùng lượt nền 15 phút.
-- Nâng phiên bản `firebase-messaging` thì kiểm lại quyền gộp trong manifest (bước Android của `flutter.yml`).
+- Nâng phiên bản `firebase-messaging` thì kiểm lại quyền gộp trong manifest (`scripts/kiem-goi-android.sh`, chạy ở `flutter.yml` và `release.yml`: quyền ngoài danh sách cho phép ⇒ đỏ).

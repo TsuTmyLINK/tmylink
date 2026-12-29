@@ -116,20 +116,25 @@ Future<void> _runUnitTask(bool wake) async {
     share: wake
         ? null
         : (c) async {
-            await WakeRegistrar(
-              repo: repo,
-              source: wakeSource,
-              settings: settings,
-              account: c.profile.account,
-              device: c.profile.device,
-              now: DateTime.now,
-            ).sync(force: false);
-            await _shareSystems(repo, settings, storage, c);
+            // Lấy mã của Google có thể chậm ⇒ làm sau, không ăn vào hạn của phần chia sẻ.
+            try {
+              await _shareSystems(repo, settings, storage, c);
+            } finally {
+              await WakeRegistrar(
+                repo: repo,
+                source: wakeSource,
+                settings: settings,
+                account: c.profile.account,
+                device: c.profile.device,
+                now: DateTime.now,
+              ).sync(force: false);
+            }
           },
     connectTimeout: Duration(seconds: wake ? 10 : 45),
-    // Vẫn dài hơn nhịp gửi `da_toi` 3 giây của lõi: chưa gửi được thì máy chủ đánh thức lại.
+    // Vẫn dài hơn nhịp gửi `da_toi` 3 giây của lõi. FCM đã nhận tin thì máy chủ không đánh thức lại: lượt hụt chờ lượt 15 phút.
     quiet: Duration(seconds: wake ? 4 : 5),
     settleTimeout: Duration(seconds: wake ? 8 : 40),
+    overall: wake ? const Duration(seconds: 13) : null,
   );
   switch (result) {
     case UnitBackgroundResult.inactive || UnitBackgroundResult.revoked:

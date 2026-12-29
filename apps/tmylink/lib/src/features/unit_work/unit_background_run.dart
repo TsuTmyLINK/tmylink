@@ -51,7 +51,17 @@ Future<UnitBackgroundResult> runUnitBackground({
 
   /// Trần của bước kéo.
   Duration settleTimeout = const Duration(seconds: 40),
+
+  /// Trần chung cho nối + kéo, tính từ đầu lượt. Bỏ trống ⇒ chỉ có hai trần riêng ở trên.
+  Duration? overall,
 }) async {
+  final clock = Stopwatch()..start();
+  Duration cap(Duration d) {
+    if (overall == null) return d;
+    final left = overall - clock.elapsed;
+    return left < d ? (left.isNegative ? Duration.zero : left) : d;
+  }
+
   UnitWorkController? controller;
   UnitAlerts? alerts;
   final store = SettingsUnitAlertStore(settings);
@@ -75,18 +85,15 @@ Future<UnitBackgroundResult> runUnitBackground({
     // Máy đang khoá màn hình ⇒ không ký được, chờ cũng vô ích ⇒ thôi sớm.
     final online = await _until(
       repo,
-      connectTimeout,
+      cap(connectTimeout),
       (r) => r.status.phase == UnitPhase.online || !r.running || r.lastSignError == 'device_key.locked',
     );
     final connected = online && repo.status.phase == UnitPhase.online;
     final blocked =
         !connected && (repo.lastSignError == 'device_key.locked' || repo.status.phase == UnitPhase.authRequired);
-    if (connected) await _settle(repo, quiet, settleTimeout);
-
-    // Bộ máy dừng vì giao diện giành bản đệm (`inactive`) hoặc thu hồi ⇒ không thông báo nữa.
-    if (repo.running || repo.status.phase == UnitPhase.authRequired) {
+    Future<void> notify() async {
       await c.settled();
-      final a = alerts = UnitAlerts(
+      final a = alerts ??= UnitAlerts(
         account: profile.account,
         source: c,
         read: () => c.snapshot,
@@ -96,6 +103,15 @@ Future<UnitBackgroundResult> runUnitBackground({
         now: now,
       );
       await a.sync();
+    }
+
+    // Lõi gửi `da_toi` ngay khi áp bản ghi, máy chủ thôi đánh thức từ lúc đó. Lượt đánh thức bị hệ điều hành cắt ngắn, nên thông báo
+    // theo từng đợt dữ liệu về, không đợi tới lúc bản đệm đứng yên.
+    if (connected) await _settle(repo, quiet, cap(settleTimeout), onData: wake ? notify : null);
+
+    // Bộ máy dừng vì giao diện giành bản đệm (`inactive`) hoặc thu hồi ⇒ không thông báo nữa.
+    if (repo.running || repo.status.phase == UnitPhase.authRequired) {
+      await notify();
       if (connected || (wake && blocked)) await _wakeNotice(notifier, localizations, show: !connected);
     }
     if (connected && share != null && repo.running) {
@@ -160,10 +176,15 @@ Future<bool> _until(UnitRepository repo, Duration limit, bool Function(UnitRepos
 }
 
 /// Chờ bản đệm đứng yên [quiet] (máy chủ đẩy phần còn thiếu ngay sau khi nối), tối đa [limit]; dừng sớm khi bộ máy dừng.
-Future<void> _settle(UnitRepository repo, Duration quiet, Duration limit) async {
+/// [onData] chạy ngay khi vừa nối và sau mỗi đợt thay đổi.
+Future<void> _settle(UnitRepository repo, Duration quiet, Duration limit, {Future<void> Function()? onData}) async {
   final clock = Stopwatch()..start();
-  while (repo.running && clock.elapsed < limit) {
+  await onData?.call();
+  while (repo.running) {
+    final left = limit - clock.elapsed;
+    if (left <= Duration.zero) return;
     final revision = repo.revision;
-    if (!await _until(repo, quiet, (r) => r.revision != revision || !r.running)) return;
+    if (!await _until(repo, left < quiet ? left : quiet, (r) => r.revision != revision || !r.running)) return;
+    if (repo.running) await onData?.call();
   }
 }
