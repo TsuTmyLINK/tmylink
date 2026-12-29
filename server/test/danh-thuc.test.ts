@@ -246,6 +246,19 @@ describe('gửi', () => {
     expect(guiDi().map((m) => m.token)).toEqual([maGia()]);
   });
 
+  it('lượt nhắc nổ trễ nhiều giờ vẫn đánh thức', async () => {
+    const dv = await taoDonViGia();
+    await dangKyDat(await mayAndroid(dv), maGia());
+    await vanBan(dv);
+    await runInDurableObject(stub(dv), async (o: DonVi, st) => {
+      const luc = Date.UTC(2020, 0, 13, 0, 30);
+      st.storage.sql.exec("UPDATE van_ban SET han_xu_ly = '2020-01-13'");
+      expect(o.chayNhac(luc)).toBeGreaterThan(0);
+      await o.alarm();
+    });
+    expect(guiDi().map((m) => m.token)).toEqual([maGia()]);
+  });
+
   it.each([
     ['404 UNREGISTERED', () => loiFcm(404, 'UNREGISTERED'), 'bo'],
     ['403 SENDER_ID_MISMATCH', () => loiFcm(403, 'SENDER_ID_MISMATCH'), 'bo'],
@@ -493,6 +506,37 @@ describe('gửi', () => {
     await runInDurableObject(stub(dv), (o: DonVi) => o.alarm());
     expect(cuaMay()).toBe(1);
     ws.close();
+  });
+
+  it('máy báo `da_toi` rồi đóng app trong 90 giây: không đánh thức thừa; báo bản ghi cũ thì vẫn đánh thức', async () => {
+    const dv = await taoDonViGia();
+    const { tb, ws, gan } = await mayDangNoi(dv);
+    const bao = async (id: string): Promise<void> => {
+      ws.send(JSON.stringify({ v: 1, loai: 'da_toi', id: [id] }));
+      const pong = new Promise((xong) => { ws.addEventListener('message', (e) => { if (e.data === 'pong') xong(null); }); });
+      ws.send('ping');
+      await pong;
+    };
+    const ma = async (): Promise<string[]> => trongKho(dv, (_o, s) => s.exec<{ id: string }>('SELECT id FROM don_doc ORDER BY id').toArray().map((x) => x.id));
+    await donDoc(dv, await vanBan(dv));
+    const [cu] = await ma();
+    // Đôn đốc sau tới lúc máy mới báo xong cái trước ⇒ còn chờ.
+    await new Promise((xong) => setTimeout(xong, 5));
+    await donDoc(dv, await vanBan(dv));
+    await bao(cu ?? '');
+    await vi.waitFor(async () => { expect(await trongKho(dv, (_o, s) => s.exec('SELECT 1 FROM don_doc WHERE toi_luc IS NOT NULL').toArray().length)).toBe(1); });
+    expect((await dong(dv))[0]?.cho).not.toBeNull();
+    // Mã lạ không bỏ được lượt đánh thức; mã mới nhất thì bỏ, kể cả khi máy khác của cùng người đã báo trước.
+    await bao(uuid7());
+    expect((await dong(dv))[0]?.cho).not.toBeNull();
+    const moi = (await ma())[1] ?? '';
+    await trongKho(dv, (_o, s) => { s.exec('UPDATE don_doc SET toi_luc = 1 WHERE id = ?', moi); });
+    await bao(moi);
+    await vi.waitFor(async () => { expect(await dong(dv)).toMatchObject([{ thiet_bi: tb, cho: null, sau: null }]); });
+    await gan({ mo: 1 });
+    ws.close();
+    await hetCho(dv);
+    expect(cuaMay()).toBe(0);
   });
 
   it('kết nối đã hết phiên vẫn `ping` được không tính là đang nối', async () => {

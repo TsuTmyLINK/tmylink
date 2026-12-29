@@ -87,7 +87,7 @@ Mọi dòng: **không Shared** (Cloudflare là nhà cung cấp dịch vụ xử 
 | Device or other IDs | Mã thiết bị do máy chủ cấp, tên máy, khoá công khai | Fraud prevention, security, and compliance | `thong_diep.rs` `dung_kich_hoat`, `chuoi_ky_phien` |
 
 Không khai: Location, Financial info, Health, Contacts, Web browsing (chỉ mã hệ thống trong danh bạ chung, không địa chỉ, không việc mở hệ thống nào), Crash logs, Diagnostics,
-Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày để chống dò mã, không dùng để định vị; biểu mẫu không có loại riêng cho IP, đọc lại ngày gửi. Mã FCM: app chưa gửi (máy chủ đã nhận được, phần app chưa có); bật thì đã nằm trong "Device or other IDs", kiểm lại mục đích.
+Email, Phone. Địa chỉ IP: máy chủ giữ bản băm khoảng một ngày để chống dò mã, không dùng để định vị; biểu mẫu không có loại riêng cho IP, đọc lại ngày gửi. Mã FCM (ADR-0030): chỉ gửi khi đã kích hoạt đơn vị, thuộc "Device or other IDs"; khai thêm mục đích "App functionality" và cập nhật dòng trên trước khi nộp bản có FCM.
 
 ### Ghi chú Data safety (06/12/2026, sửa 27/12/2026, answer/10787469)
 

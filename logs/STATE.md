@@ -25,6 +25,7 @@
 - **29/12 - PH1**: mục 2 XONG - danh bạ production bản số 1 (10 mục, 5 nhóm) đã phát, bộ cài mang sẵn đúng byte (`crates/tmylink-core/danhba/production.bin`).
   PR #239 (FCM phần máy chủ) đã gộp, staging đã deploy. Firebase: dự án Google Cloud `tmylink-tsumind` đã tạo, chờ gắn Firebase (👤 chấp nhận điều khoản).
   👤 còn: duyệt deploy production `API`/`Admin` đang chờ (không gấp).
+  Mục 3: phần app FCM viết xong (nhánh `feat/fcm-app`, ADR-0030): plugin `apps/tmylink/wake`, cờ `TMY_FCM`. Phát hành chưa chạy được tới khi repo có biến `TMY_FCM`.
 - **27/12 - PH1 ĐANG LÀM** (phiếu `BG-0029`). Mục 2: CHƯA phát bản danh bạ nào (08:35 `/v1/danhba.bin` trả 404); lượt chạy `phat-danh-ba.mjs` hết giờ chờ 👤 bấm Approve ở thẻ 1. Chạy lại khi chủ dự án
   ngồi máy: `node ~/.local/share/tsumind/cong-cu-access/phat-danh-ba.mjs`, kiểm URL còn 404 trước. Mục 4: bản phát hành dựng với `TMY_UNIT=production` (máy chủ chính thức); thiếu cờ thì chế độ
   Đơn vị tắt, test đòi đủ cờ ở mọi lệnh dựng (PR #233 đã gộp). Đã gỡ TsuLink (TT7 mốc B): app không mở cổng mạng nội bộ, bỏ quyền multicast, tự dọn khoá và danh sách ghép
