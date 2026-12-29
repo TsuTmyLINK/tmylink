@@ -4,6 +4,9 @@
 - **Phase**: P9 M7 (`docs/PLAN.md`); liên quan ADR-0011, ADR-0012, phiếu XD-0030 (bộ quy ước `13.60.0`)
 - **Chuẩn**: ADR-0022 + ADR-0024 bộ quy ước, `SECURITY_BASELINE.md` mục 12.4
 
+> **Đo lại 30/12/2026**: Environment `release` trên GitHub chỉ còn `nguyentrangtinhsu` là người duyệt, `prevent_self_review: false`. Mục 2 không còn đúng với
+> cấu hình; agent không duyệt được lượt ký, chủ dự án bấm duyệt. Muốn trở lại mục 2 thì chủ dự án quyết.
+
 ## 1. Bối cảnh
 
 Environment `release` giữ khoá ký cập nhật `TMYLINK_UPDATER_KEY` và khoá APK `TMYLINK_APK_*`. Trước 08/12/2026: người duyệt duy nhất là

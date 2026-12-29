@@ -45,7 +45,7 @@ jobs:
         run: rustup show active-toolchain
       - name: Phụ thuộc máy chủ
         working-directory: server
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Dựng bộ kiểm tệp (WASM từ lõi Rust)
         working-directory: server
         run: |

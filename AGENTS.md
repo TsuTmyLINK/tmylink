@@ -51,7 +51,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Mức phân loại dữ liệu cao nhất**: D2 (sổ văn bản có thể chứa tên công dân trong trích yếu) - chỉ trên thiết bị người dùng.
 - **Người liên hệ khi có sự cố**: chủ dự án TsuMIND.
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): tầng 0 cho deploy website (workflow CI + Environment `production`, từ P10);
-  tầng 1 `~/.config/tsumind/cloudflare-tsumind-pages.env` trên máy agent. App không có máy chủ nên không có token runtime.
+  tầng 1 lấy từ kho qua `tsu-kv` (bó `cloudflare-tsumind-*`). App không có máy chủ nên không có token runtime.
 
 ### B.2. Chạy trong 5 phút
 
@@ -95,4 +95,4 @@ cd site && npm ci --ignore-scripts && npm run check && npm run build # website (
 - Đọc `docs/THREAT_MODEL.md` trước khi viết mã đụng dữ liệu, mạng, mật mã; cập nhật nó cùng PR.
 - Flutter ghim `~/tools/flutter-3.50.3` (golden chỉ khớp bản ghim); frb 2.13.0 như `tsulink`.
 - Không văn bản "do AI thực hiện" trong README/giao diện/commit/PR (quy tắc máy chủ dự án).
-- Token: chỉ nạp `set -a; . ~/.config/tsumind/<tệp>.env; set +a`, không in giá trị.
+- Token nền tảng: chỉ lấy từ kho bằng `tsu-kv chay <bó> -- <lệnh>` (ADR-0058 bộ quy ước), không nạp thẳng tệp trong `~/.config/tsumind/`, không in giá trị.
