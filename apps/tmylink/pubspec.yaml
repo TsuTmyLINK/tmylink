@@ -21,6 +21,9 @@ dependencies:
   # Kênh khoá thiết bị (Android Keystore) cho cả engine nền (TT5 B3c).
   tmylink_device_key:
     path: device_key
+  # Nhận FCM đánh thức chế độ Đơn vị (TT5 mốc C). Không dùng `firebase_core`: gói đó kéo Firebase C++ SDK vào bản Windows.
+  tmylink_wake:
+    path: wake
   # Giao diện dùng chung TsuMIND: theme thanh điều hướng an toàn tương phản (DESIGN_SYSTEM.md mục 1).
   tsumind_ui:
     git:

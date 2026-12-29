@@ -1524,6 +1524,8 @@
   "@uwBulkNudgeResting": {"placeholders": {"count": {"type": "int"}}},
   "uwBulkNudgeSupport": "Gửi cả người phối hợp",
   "uwErrTooMany": "Người nhận vừa được đôn đốc văn bản này trong 60 phút qua.",
+  "uwWakeTitle": "Có nhắc việc mới",
+  "uwWakeBody": "Mở khoá máy rồi mở Tmy LINK để xem.",
   "uwNudgeTitle": "Đôn đốc xử lý văn bản",
   "uwNudgeRecipients": "Người nhận",
   "uwNudgeLead": "chủ trì",

@@ -43,6 +43,9 @@ Future<UnitBackgroundResult> runUnitBackground({
   /// Hạn nối được máy chủ.
   Duration connectTimeout = const Duration(seconds: 45),
 
+  /// Lượt do máy chủ đánh thức (FCM): máy khoá hoặc cần xác thực lại ⇒ hiện [unitWakeNoticeId].
+  bool wake = false,
+
   /// Sau khi nối: coi là đã kéo xong khi bản đệm đứng yên chừng này (dài hơn nhịp gửi `da_toi` 3 giây của lõi).
   Duration quiet = const Duration(seconds: 5),
 
@@ -76,6 +79,8 @@ Future<UnitBackgroundResult> runUnitBackground({
       (r) => r.status.phase == UnitPhase.online || !r.running || r.lastSignError == 'device_key.locked',
     );
     final connected = online && repo.status.phase == UnitPhase.online;
+    final blocked =
+        !connected && (repo.lastSignError == 'device_key.locked' || repo.status.phase == UnitPhase.authRequired);
     if (connected) await _settle(repo, quiet, settleTimeout);
 
     // Bộ máy dừng vì giao diện giành bản đệm (`inactive`) hoặc thu hồi ⇒ không thông báo nữa.
@@ -91,6 +96,7 @@ Future<UnitBackgroundResult> runUnitBackground({
         now: now,
       );
       await a.sync();
+      if (connected || (wake && blocked)) await _wakeNotice(notifier, localizations, show: !connected);
     }
     if (connected && share != null && repo.running) {
       await c.settled();
@@ -113,6 +119,23 @@ Future<UnitBackgroundResult> runUnitBackground({
     controller?.dispose();
     await repo.stop();
     repo.dispose();
+  }
+}
+
+/// Hiện / gỡ thông báo chung của lượt đánh thức. Đã kéo được dữ liệu ⇒ thông báo có số đếm thay cho nó.
+Future<void> _wakeNotice(ReminderNotifier notifier, AppLocalizations l, {required bool show}) async {
+  try {
+    if (!show) return await clearWakeNotice(notifier);
+    if (!notifier.supported || !await notifier.permitted()) return;
+    await notifier.show(
+      unitWakeNoticeId,
+      l.uwWakeTitle,
+      l.uwWakeBody,
+      payload: unitPayloadHome,
+      channel: NoticeChannel.nudges,
+    );
+  } on Object {
+    // Thông báo là phụ.
   }
 }
 

@@ -45,6 +45,9 @@ const unitPayloadHome = 'unit';
 /// Báo một lần "app vẫn chạy ở khay" (Windows, TT5 B3b).
 const unitTrayNoticeId = 7302;
 
+/// Máy chủ đánh thức nhưng máy đang khoá hoặc cần xác thực lại nên chưa đọc được gì (TT5 mốc C): báo chung, không số đếm.
+const unitWakeNoticeId = 7303;
+
 /// Đôn đốc cũ hơn chừng này không thông báo nữa (máy để lâu không mở - người dùng sẽ thấy trong thẻ "Nhắc việc").
 const unitNudgeNotifyWindow = Duration(hours: 24);
 
@@ -485,7 +488,7 @@ class UnitAlerts with WidgetsBindingObserver {
       if (raw != null && !UnitAlertLedger.ownedBy(raw, account)) {
         // Sổ của tài khoản khác (đổi tài khoản lúc app đóng): huỷ lịch + gỡ thông báo cũ trước khi lập cho tài khoản này.
         if (_disposed) return;
-        await notifier.replace([...unitSlotIds, unitNudgeNoticeId], const []);
+        await notifier.replace([...unitSlotIds, unitNudgeNoticeId, unitWakeNoticeId], const []);
       }
       final l = localizations;
       final today = vietnamDay(now);
@@ -584,10 +587,15 @@ class UnitAlerts with WidgetsBindingObserver {
   }
 }
 
+/// Gỡ thông báo chung của lượt đánh thức (đã nối lại được).
+Future<void> clearWakeNotice(ReminderNotifier notifier) async {
+  if (notifier.supported) await notifier.replace(const [unitWakeNoticeId], const []);
+}
+
 /// Rời đơn vị / thu hồi / đổi tài khoản: huỷ lịch nhắc cục bộ, gỡ thông báo đơn vị đang hiện, xoá sổ.
 Future<void> clearUnitAlerts(ReminderNotifier notifier, UnitAlertStore store) async {
   try {
-    if (notifier.supported) await notifier.replace([...unitSlotIds, unitNudgeNoticeId], const []);
+    if (notifier.supported) await notifier.replace([...unitSlotIds, unitNudgeNoticeId, unitWakeNoticeId], const []);
     await store.write(null);
   } on Object {
     // Thông báo là phụ - không chặn rời đơn vị.

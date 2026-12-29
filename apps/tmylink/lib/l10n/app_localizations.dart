@@ -4546,6 +4546,18 @@ abstract class AppLocalizations {
   /// **'Người nhận vừa được đôn đốc văn bản này trong 60 phút qua.'**
   String get uwErrTooMany;
 
+  /// No description provided for @uwWakeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nhắc việc mới'**
+  String get uwWakeTitle;
+
+  /// No description provided for @uwWakeBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá máy rồi mở Tmy LINK để xem.'**
+  String get uwWakeBody;
+
   /// No description provided for @uwNudgeTitle.
   ///
   /// In vi, this message translates to:

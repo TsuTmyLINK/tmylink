@@ -169,19 +169,23 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - name: Dựng APK arm64 + universal (kênh github) và AAB (kênh play)
         working-directory: apps/tmylink
+        env:
+          # Định danh dự án Firebase + khoá API chỉ gọi được FCM từ đúng app này (không phải bí mật); xem docs/runbooks/API-HA-TANG.md.
+          TMY_FCM: ${{ vars.TMY_FCM }}
         run: |
           set -euo pipefail
+          [ -n "$TMY_FCM" ] || { echo "::error::Thiếu biến TMY_FCM của repo"; exit 1; }
           mkdir -p ../../out-android
           # Ký hiệu gỡ lỗi Dart ra ngoài repo, không lên Release (APP_INTEGRITY 5.2).
           chung=(--release --build-name="$BASE" --dart-define=TMY_APP_VERSION="$BASE" --split-debug-info="$RUNNER_TEMP/ky-hieu")
           flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
-            --target-platform android-arm64
+            --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-arm64.apk"
           flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
-            --target-platform android-arm64,android-arm,android-x64
+            --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64,android-arm,android-x64
           cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-universal.apk"
           flutter build appbundle "${chung[@]}" --flavor play --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production \
-            --target-platform android-arm64,android-arm,android-x64
+            --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64,android-arm,android-x64
           cp build/app/outputs/bundle/playRelease/app-play-release.aab "../../out-android/tsutmylink_${V}_android-universal.aab"
           ls -l ../../out-android
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
