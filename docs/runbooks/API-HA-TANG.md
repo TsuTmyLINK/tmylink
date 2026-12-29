@@ -15,7 +15,8 @@ Không dùng Cron Trigger: tài khoản gói Free chỉ có 5 cron cho mọi Wor
 
 ## 2. Dựng một môi trường (thứ tự)
 
-1. `cd server && set -a; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a`
+1. `cd server`. Token Cloudflare lấy từ kho (ADR-0058 bộ quy ước), không đọc tệp: mọi lệnh `npx wrangler` dưới đây chạy sau
+   `tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers --`.
 2. D1: `npx wrangler d1 create tsutmylink-api[-thu]` ⇒ điền `database_id` vào `server/wrangler.jsonc` (PR).
 3. R2: `npx wrangler r2 bucket create tsutmylink-api-saoluu[-thu]`; vòng đời
    `npx wrangler r2 bucket lifecycle add <bucket> het-han-<n>-ngay --expire-days <30 production | 14 staging> --force`. Không bật URL công khai.
@@ -72,8 +73,8 @@ Website vẫn ở Environment `production` và tự lên.
 
 ```sh
 cd server
-set -a; . ~/.config/tsumind/tsutmylink-api-thu.env; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-node scripts/nghiem-thu-thu.mjs
+( set -a; . ~/.config/tsumind/tsutmylink-api-thu.env; set +a
+  tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/nghiem-thu-thu.mjs )
 ```
 
 Kịch bản tạo một đơn vị giả (tên bắt đầu `THỬ `), gửi lệnh tạo/sửa văn bản qua `/thu/lenh`, kiểm `seq`, trộn theo trường, `409`, quyền, idempotency,
@@ -91,8 +92,8 @@ lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`).
 
    ```bash
    mkdir -p ~/khoi-phuc-thu && chmod 700 ~/khoi-phuc-thu
-   ( set -a; . ~/.config/tsumind/tsutmylink-api-production.env; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-     node scripts/tai-sao-luu.mjs --don-vi <mã đơn vị> --ra ~/khoi-phuc-thu )
+   ( set -a; . ~/.config/tsumind/tsutmylink-api-production.env; set +a
+     tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/tai-sao-luu.mjs --don-vi <mã đơn vị> --ra ~/khoi-phuc-thu )
    ```
 
 3. Trang quản trị, mở đơn vị, "Khôi phục từ bản sao lưu": chọn tệp vừa tải, lần đầu KHÔNG đánh dấu chuyển; đúng số văn bản và tệp thì làm lại có chuyển.
@@ -155,8 +156,8 @@ Nguyên tắc: không bao giờ ghi đè DO đang có dữ liệu; nạp vào DO
 
    ```bash
    mkdir -p ~/trao-don-vi
-   ( set -a; . ~/.config/tsumind/tsutmylink-api-production.env; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-     node scripts/xuat-don-vi.mjs --don-vi <mã đơn vị> --ra ~/trao-don-vi )
+   ( set -a; . ~/.config/tsumind/tsutmylink-api-production.env; set +a
+     tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/xuat-don-vi.mjs --don-vi <mã đơn vị> --ra ~/trao-don-vi )
    ```
 
    Cập nhật mã trước (`git pull`, `npm ci`): mã cũ hơn máy chủ thì công cụ từ chối. Tên bắt đầu bằng `THU-` là bản thử (đơn vị chưa ngừng), không trao.
