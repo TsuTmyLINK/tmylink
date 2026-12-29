@@ -3,3 +3,6 @@ crates/tmylink-core/tests/mau/** -text
 
 # Mô tả gói mẫu có chữ ký: đổi một byte (CRLF) là chữ ký sai.
 data/updater/mau/** -text
+
+# Bản danh bạ đã ký mang theo bộ cài: đổi một byte là chữ ký sai.
+crates/tmylink-core/danhba/** -text

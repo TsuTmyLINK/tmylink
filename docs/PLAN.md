@@ -746,6 +746,7 @@ và khôi phục KHÔNG phải đăng ký hay chạm passkey; không JWT ⇒ 302
       - 17/12 (PR #120 ĐÃ GỘP): `tmylink-core::directory::{content,store,feed}`, fuzz `directory_read`; khoá THỬ staging ghim, `feed::PRODUCTION` ghim cặp khoá production từ 27/12/2026;
         mục 2 phải có cổng chặn bản dựng phát hành dùng `feed::STAGING`
 - [ ] Bộ cài mang sẵn một bản danh bạ; kiểm bản mới khi mở app và định kỳ (khối `signed_feed` đã khai từ QT1)
+      - 29/12: bản kèm thật = bản production số 1 (`crates/tmylink-core/danhba/production.bin`, đúng byte đã phát), `feed::PRODUCTION` mang theo; làm mới tệp này ở mỗi lần phát hành app
       - 17/12 (nhánh `qt4/muc-2-ffi-lich-kiem`): FFI `api/system_directory.rs`, `SystemDirectoryController` (mở app, mỗi 6 giờ, quay lại sau ≥ 30 phút),
         `Feed::bundled` + test bản kèm phải kiểm đạt bằng khoá ghim; cổng: `TMY_DANHBA_NGUON=thu` chỉ dựng được ở debug (khẳng định hằng + bước CI).
         PR #122 ĐÃ GỘP. Còn: tệp bản kèm thật (cần khoá production, QT7); nối giao diện ở mục 3-4
@@ -786,6 +787,7 @@ Chủ dự án mở lại 21/12/2026: đăng nhập không để xem danh bạ (
   cho lượt deploy đã có từ 26/12/2026 (Environment `production-may-chu`)
 - [ ] Cập nhật Quyền riêng tư, Điều khoản, trang Bảo mật, hướng dẫn sử dụng (kể cả hướng dẫn cho quản trị viên), An toàn dữ liệu kênh `play`
 - [ ] Nếu đã có người phát hành thứ hai: bật cờ hai người trước bản danh bạ production đầu tiên; chưa có thì ghi rủi ro một người (T38) vào biên bản ra mắt
+      - 29/12: bản số 1 (10 mục, 5 nhóm) do MỘT người phát, cờ hai người tắt; khi viết biên bản ra mắt phải ghi rủi ro T38
 - [ ] Production: tạo tài khoản chủ thật (👤 theo ADR-0020: một email quản trị theo quyết định 17/12, mục 2.4; bật 2 bước, làm đủ runbook `QUAN-TRI-HA-TANG.md` mục 3a), phát bản danh bạ đầu tiên, rồi mới phát hành bản app có QT4
 - [ ] Phiếu `WEB` cho website chính
 
@@ -1333,7 +1335,7 @@ Trang một đơn vị chia bốn phần (Tài khoản và thiết bị, Bộ ph
 Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả hai nơi:
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
-- [ ] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4)
+- [x] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4) - xong 29/12: bản số 1 phát 20:34 giờ máy, `kiem-ban-phat.mjs --env production` đạt; một người phát (T38)
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); còn: đặt secret `FCM_TAI_KHOAN`, phần app, thử trên staging, và bỏ lượt đánh thức thừa khi máy đã báo `da_toi` qua WebSocket rồi đóng app trong 90 giây (rà PR #239, mức thấp)
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ

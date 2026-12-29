@@ -55,14 +55,15 @@ const KHOA_DU_PHONG_2026: [u8; 32] = [
     0xf6, 0xf8, 0x03, 0xe0, 0xc6, 0xd6, 0x92, 0xb4, 0xfa, 0xae, 0xc4, 0xb9, 0x77, 0xe2, 0xaf,
 ];
 
-/// Production (`danhba-tmylink.tsumind.com`). `bundled` còn `None` tới khi có bản phát production đầu tiên (QT4).
+/// Production (`danhba-tmylink.tsumind.com`). `bundled` là đúng từng byte bản phát đã tải từ địa chỉ trên (bản số 1, 29/12/2026):
+/// máy mới cài thấy danh bạ khi chưa có mạng; bản mới hơn tải về vẫn thay nó.
 pub const PRODUCTION: Option<Feed> = Some(Feed {
     url: "https://danhba-tmylink.tsumind.com/v1/danhba.bin",
     ring: KeyRing {
         primary: ("danhba-2026", KHOA_2026),
         backup: Some(("danhba-2026-du-phong", KHOA_DU_PHONG_2026)),
     },
-    bundled: None,
+    bundled: Some(include_bytes!("../../danhba/production.bin")),
 });
 
 /// Kết quả một lượt kiểm.
@@ -195,14 +196,12 @@ mod tests {
     #[test]
     fn ban_kem_theo_kiem_dat_bang_khoa_ghim() {
         assert!(STAGING.bundled.is_none());
-        if let Some(f) = PRODUCTION
-            && let Some(b) = f.bundled
-        {
+        if let Some(f) = PRODUCTION {
             let d = tempfile::tempdir().unwrap();
-            assert!(
-                Store::new(d.path(), f.ring).current(Some(b)).is_some(),
-                "bản kèm theo không kiểm đạt"
-            );
+            let ban = Store::new(d.path(), f.ring)
+                .current(Some(f.bundled.expect("thiếu bản kèm theo")))
+                .expect("bản kèm theo không kiểm đạt");
+            assert!(!ban.entries.is_empty(), "bản kèm theo rỗng");
         }
     }
 
