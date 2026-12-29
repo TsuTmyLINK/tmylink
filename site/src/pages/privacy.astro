@@ -2,7 +2,7 @@
 // Trang /privacy/: thông báo xử lý dữ liệu RIÊNG của Tmy LINK (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6
 // bước 1), bổ sung cho chính sách bảo vệ dữ liệu cá nhân chung của TsuMIND (bên kiểm soát, đầu mối, quyền của chủ thể ở
 // đó). Chỉ ghi điều app làm THẬT - đối chiếu khi sửa: network-egress.json, ADR-0002 (mở bằng trình duyệt), ADR-0007
-// (giám sát HEAD), ADR-0011/0012 (cập nhật), ADR-0019 (danh bạ ký), ADR-0022 (chế độ Đơn vị), docs/THREAT_MODEL.md, docs/security/phap-ly.md.
+// (giám sát HEAD), ADR-0011/0012 (cập nhật), ADR-0019 (danh bạ ký), ADR-0022 (chế độ Đơn vị), ADR-0030 (đánh thức FCM), docs/THREAT_MODEL.md, docs/security/phap-ly.md.
 import Trang from '../layouts/Trang.astro';
 import { TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
@@ -11,6 +11,7 @@ const ketNoi = [
   ['Giám sát truy cập (TẮT mặc định, chỉ chạy khi bạn bật)', 'Đúng các hệ thống bạn bật giám sát', 'Một yêu cầu HEAD, tối đa 5 phút một lần mỗi hệ thống, User-Agent chung "TsuMIND/tmylink", không cookie, không đăng nhập. Không gửi tới máy này hay mạng nội bộ trừ khi gói cấu hình đã ký khai báo và bạn xác nhận. Kết quả chỉ lưu trên máy. Chế độ Đơn vị có thêm lựa chọn cho lãnh đạo xem, tắt mặc định, nêu ở trang Quyền riêng tư ở chế độ Đơn vị.'],
   ['Cập nhật danh bạ hệ thống (khi mở app, khi quay lại app sau 30 phút, và mỗi 6 giờ)', 'danhba-tmylink.tsumind.com', 'Chỉ tải về danh bạ có chữ ký số. Yêu cầu kèm nhãn của bản danh bạ đang có để khỏi tải lại; không mã máy, không dữ liệu của bạn.'],
   ['Chế độ Đơn vị (chỉ sau khi bạn kích hoạt bằng mã đơn vị cấp)', 'api-tmylink.tsumind.com', 'Văn bản, việc được giao, tệp đính kèm và thông tin thiết bị, để người trong đơn vị cùng làm theo phân quyền. Chi tiết ở trang Quyền riêng tư ở chế độ Đơn vị.'],
+  ['Đánh thức app trên Android (chỉ sau khi bạn kích hoạt chế độ Đơn vị)', 'Google: dịch vụ Firebase Cloud Messaging', 'App nhận một mã đánh thức do Google cấp và gửi mã đó cho máy chủ của chế độ Đơn vị. Khi có nhắc việc, máy chủ gửi qua Google một chuỗi ngẫu nhiên để app tự mở và tải việc mới; chuỗi đó không chứa tên, nội dung hay số văn bản. Google thấy mã cài đặt ngẫu nhiên, địa chỉ mạng và thông tin kỹ thuật như phiên bản app. App trên Windows không dùng.'],
   ['Kiểm tra bản cập nhật (khi mở app)', 'tsumind.com', 'Tải bản kê phiên bản có chữ ký số. Yêu cầu chỉ kèm tên app, số phiên bản, kênh cài và nền tảng (Windows/Android) - không mã máy, không dữ liệu của bạn. App kiểm chữ ký trước khi đọc.'],
   ['Tải bản cập nhật (khi bạn bấm "Cập nhật ngay")', 'github.com (tệp cài đặt của bản phát hành)', 'Tải tệp cài đặt đã ký; app kiểm chữ ký và mã băm trước khi cài. Bản cài từ Google Play hoặc Microsoft Store do cửa hàng tự cập nhật theo chính sách của cửa hàng đó.'],
 ];
@@ -32,7 +33,8 @@ const ketNoi = [
       <h2>Dùng trên máy: chúng tôi không thu thập gì</h2>
       <ul>
         <li>Không tài khoản, không đăng nhập vào app.</li>
-        <li>Không thống kê sử dụng, không gửi báo lỗi qua mạng, không quảng cáo, không SDK của bên thứ ba có kết nối mạng.</li>
+        <li>Không thống kê sử dụng, không gửi báo lỗi qua mạng, không quảng cáo. Bản Android có sẵn thư viện đánh thức của Google, nhưng thư viện
+          này tắt cho tới khi bạn kích hoạt chế độ Đơn vị.</li>
         <li>Không lưu mật khẩu của các hệ thống bạn mở.</li>
         <li>Không đọc danh bạ điện thoại, vị trí, ảnh hay tệp ngoài những tệp bạn tự chọn để nhập.</li>
       </ul>

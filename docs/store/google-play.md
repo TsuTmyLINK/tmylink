@@ -9,8 +9,8 @@
 
 - **Hai chế độ**: Trên máy (không tài khoản, dữ liệu chỉ ở máy) và Đơn vị (ADR-0022: tài khoản do quản trị đơn vị cấp, dữ liệu lên máy chủ của hệ). Bản phát hành tới
   `26.12.2301` ẩn hoàn toàn chế độ Đơn vị; tờ khai này viết cho bản có cả hai (bản sẽ gửi Play). Gửi bản chưa có chế độ Đơn vị thì khai lại theo đúng bản đó.
-- Không quảng cáo, không phân tích/telemetry, không báo lỗi qua mạng, không SDK bên thứ ba có
-  mạng (ADR-0008 bộ quy ước; cổng `check-network-egress.sh`). Dữ liệu nghiệp vụ nằm trong kho SQLCipher trên máy; khoá trong kho bí mật HĐH.
+- Không quảng cáo, không phân tích/telemetry, không báo lỗi qua mạng (ADR-0008 bộ quy ước; cổng `check-network-egress.sh`). SDK bên thứ ba có mạng duy nhất: `firebase-messaging`
+  để đánh thức app, chỉ hoạt động sau khi kích hoạt chế độ Đơn vị (ADR-0030). Dữ liệu nghiệp vụ nằm trong kho SQLCipher trên máy; khoá trong kho bí mật HĐH.
 - **Mạng** (`network-egress.json`):
   - (a) E1 - GET bản kê phiên bản đã ký `tsumind.com/.well-known/...` (header `X-Tsu-App` = tên app + phiên bản + kênh + nền tảng, UA
     chung; không định danh người dùng/máy) và tải gói cập nhật từ GitHub Releases (chỉ bản ngoài Play). Bản Play cập nhật qua Play
