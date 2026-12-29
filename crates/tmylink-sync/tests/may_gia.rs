@@ -685,6 +685,46 @@ async fn trang_thai_he_thong_goi_gui() {
     t.dung_va_cho().await.unwrap();
 }
 
+/// Đăng ký đánh thức: mã sai khuôn không rời máy; phiên hết hạn thì gửi lại cùng thân; `None` ⇒ `ma: null`; máy chủ cũ (404) ⇒ `false`;
+/// vượt hạn mức (429) là lỗi để bên gọi thử lại sau.
+#[tokio::test(start_paused = true)]
+async fn dang_ky_danh_thuc_goi_gui() {
+    let goi: Arc<Mutex<Vec<Option<Value>>>> = Arc::default();
+    let ghi = goi.clone();
+    let xu_ly: XuLy = Box::new(move |duong, than| {
+        (duong == "/v1/danh-thuc").then(|| {
+            let mut g = ghi.lock().unwrap();
+            g.push(than);
+            match g.len() {
+                1 => loi(401, "khong_xac_thuc"),
+                2 | 3 => phan_hoi(200, &json!({"v": 1})),
+                4 => loi(429, "qua_nhieu"),
+                _ => loi(404, "khong_co"),
+            }
+        })
+    });
+    let mut t = dung(&[], xu_ly, vec![Ok(vec![])]);
+    t.cho(truc_tuyen).await;
+    let ma = format!("gia_-:{}", "A".repeat(140));
+    let (ngan, dai) = ("a".repeat(31), "a".repeat(1025));
+    let xuong_dong = format!("{ma}\n");
+    for sai in ["", ngan.as_str(), dai.as_str(), xuong_dong.as_str()] {
+        let e = t.dk.dang_ky_danh_thuc(Some(sai)).await;
+        assert_eq!(e.unwrap_err().ma(), "lenh_sai");
+    }
+    assert!(goi.lock().unwrap().is_empty(), "mã sai khuôn thì không gửi gì");
+    assert!(t.dk.dang_ky_danh_thuc(Some(&ma)).await.unwrap());
+    assert!(t.dk.dang_ky_danh_thuc(None).await.unwrap());
+    let co = json!({"v": 1, "ma": ma});
+    assert_eq!(
+        *goi.lock().unwrap(),
+        vec![Some(co.clone()), Some(co), Some(json!({"v": 1, "ma": null}))]
+    );
+    assert!(t.dk.dang_ky_danh_thuc(Some(&ma)).await.is_err());
+    assert!(!t.dk.dang_ky_danh_thuc(Some(&ma)).await.unwrap());
+    t.dung_va_cho().await.unwrap();
+}
+
 /// Đóng 4409 (con trỏ quá cũ/quyền đổi) ⇒ chụp lại; đóng 4408 (chậm) ⇒ kéo `thay-doi` qua HTTP rồi nối từ con trỏ mới.
 #[tokio::test(start_paused = true)]
 async fn dong_4409_chup_lai_va_4408_keo_http() {

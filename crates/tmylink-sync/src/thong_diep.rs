@@ -788,6 +788,22 @@ pub fn dung_trang_thai_ht(muc: &[MucHt]) -> KetQua<Vec<u8>, &'static str> {
     Ok(goc([("muc", Value::Array(ds))]))
 }
 
+/// Mã FCM đúng khuôn máy chủ nhận (dong-bo.md mục 5a).
+#[must_use]
+pub fn la_ma_danh_thuc(s: &str) -> bool {
+    (32..=1024).contains(&s.len())
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b':'))
+}
+
+/// Thân `POST /v1/danh-thuc`: mã FCM của máy này; `None` ⇒ gỡ mã đã gửi. Mã sai khuôn ⇒ không gửi gì.
+pub fn dung_danh_thuc(ma: Option<&str>) -> KetQua<Vec<u8>, &'static str> {
+    if ma.is_some_and(|m| !la_ma_danh_thuc(m)) {
+        return Err("mã đánh thức");
+    }
+    Ok(goc([("ma", ma.map_or(Value::Null, Value::from))]))
+}
+
 /// Đọc thân lỗi; không đọc được ⇒ `None` (bên gọi chỉ dựa vào mã HTTP).
 #[must_use]
 pub fn doc_loi(than: &[u8]) -> Option<ThanLoi> {

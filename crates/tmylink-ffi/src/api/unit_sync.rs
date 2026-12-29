@@ -836,6 +836,12 @@ impl UnitSync {
         Ok(self.dk.bao_trang_thai_he_thong(&muc).await?)
     }
 
+    /// Báo máy chủ mã FCM của máy này để được đánh thức khi có nhắc việc; `None` ⇒ gỡ. `false` ⇒ máy chủ chưa hỗ trợ. Mã sai khuôn ⇒
+    /// `unit.lenh_sai`, không gửi gì.
+    pub async fn register_wake(&self, token: Option<String>) -> ApiResult<bool> {
+        Ok(self.dk.dang_ky_danh_thuc(token.as_deref()).await?)
+    }
+
     /// Gộp thêm trường vào lệnh CHƯA từng gửi; `false` ⇒ lệnh đã rời máy, xếp lệnh mới bằng [`Self::enqueue`].
     pub fn merge_pending(&self, key: String, data_json: String) -> ApiResult<bool> {
         let du = doi_tuong_json(&data_json)?;

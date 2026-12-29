@@ -32,8 +32,8 @@ use crate::tep::TepMoi;
 use crate::thong_diep::{
     KichHoat, LichSu, LoaiKetQua, MucHt, NguoiHt, TOI_DA_DA_TOI, TRAN_LO, ThongDiepWs, ThungRac,
     chuoi_ky_phien, doc_ket_qua_lenh, doc_kich_hoat, doc_lich_su, doc_phien, doc_thach_thuc, doc_thung_rac,
-    doc_trang_anh_chup, doc_trang_thai_ht, doc_trang_thay_doi, doc_ws, dung_da_toi, dung_kich_hoat, dung_lo,
-    dung_phien, dung_thach_thuc, dung_trang_thai_ht,
+    doc_trang_anh_chup, doc_trang_thai_ht, doc_trang_thay_doi, doc_ws, dung_da_toi, dung_danh_thuc,
+    dung_kich_hoat, dung_lo, dung_phien, dung_thach_thuc, dung_trang_thai_ht,
 };
 
 /// Dùng một phiên tối đa chừng này rồi lấy phiên mới (phiên máy chủ sống 10 phút).
@@ -42,6 +42,7 @@ pub const TUOI_PHIEN: Duration = Duration::from_mins(8);
 /// (vượt ⇒ đóng `4400`, dong-bo.md mục 5) và chừa chỗ cho `ping`.
 pub const NHIP_DA_TOI: Duration = Duration::from_secs(3);
 const DUONG_TRANG_THAI_HT: &str = "/v1/trang-thai-he-thong";
+const DUONG_DANH_THUC: &str = "/v1/danh-thuc";
 /// Nhịp `ping` (dong-bo.md mục 4).
 pub const NHIP_PING: Duration = Duration::from_secs(30);
 /// Dừng: chờ lượt nối đang chạy đóng êm tối đa chừng này rồi bỏ.
@@ -184,6 +185,17 @@ impl DieuKhien {
         let than = dung_trang_thai_ht(muc).map_err(Loi::LenhSai)?;
         self.doc_thang(DUONG_TRANG_THAI_HT.into(), Some(than)).await?;
         Ok(())
+    }
+
+    /// Báo máy chủ mã FCM của máy này để được đánh thức khi có nhắc việc (dong-bo.md mục 5a); `None` ⇒ gỡ. `false` ⇒ máy chủ cũ, chưa có
+    /// điểm cuối này. Không vào hàng lệnh, không lưu mã trên máy.
+    pub async fn dang_ky_danh_thuc(&self, ma: Option<&str>) -> KetQua<bool> {
+        let than = dung_danh_thuc(ma).map_err(Loi::LenhSai)?;
+        match self.doc_thang(DUONG_DANH_THUC.into(), Some(than)).await {
+            Ok(_) => Ok(true),
+            Err(Loi::MayChu { trang_thai: 404, .. }) => Ok(false),
+            Err(e) => Err(e),
+        }
     }
 
     async fn doc_thang(&self, duong: String, than: Option<Vec<u8>>) -> KetQua<Vec<u8>> {
