@@ -1,18 +1,10 @@
 {
   "v": 1,
-  "can_cu": "ADR-0044 mục 2.3 của bộ quy ước; ADR-0022; docs/PLAN.md Phase PH1",
+  "can_cu": "ADR-0044 mục 2.3 của bộ quy ước, sửa theo ADR-0062 (chủ dự án quyết 25/12/2026); ADR-0022; docs/PLAN.md Phase PH1",
   "dieu_kien": [
     {
-      "ma": "noi_luu_du_lieu",
-      "noi_dung": "Đã xác minh quy định về nơi lưu dữ liệu áp cho đơn vị sử dụng",
-      "ai_xac_nhan": "chủ dự án",
-      "dat": false,
-      "ngay": null,
-      "bang_chung": null
-    },
-    {
-      "ma": "ho_so_phap_ly",
-      "noi_dung": "Đã có hợp đồng xử lý dữ liệu với đơn vị, hồ sơ đánh giá tác động và hồ sơ chuyển dữ liệu ra nước ngoài",
+      "ma": "hop_dong_xu_ly_du_lieu",
+      "noi_dung": "Đã có hợp đồng xử lý dữ liệu với đơn vị",
       "ai_xac_nhan": "chủ dự án",
       "dat": false,
       "ngay": null,

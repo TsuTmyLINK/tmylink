@@ -39,7 +39,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: site/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       # Mọi logo/icon (website + app + gói Windows) sinh từ MỘT ảnh gốc assets/brand/source/ (BRAND_ASSETS mục 15, Phase BR-0001).
       - name: Nhận diện khớp ảnh gốc (brand-assets --check)
         run: node scripts/brand-assets.mjs --check
@@ -109,7 +109,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: site/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       # Dựng lại (không dùng artifact của job build: job deploy không chạy mã từ artifact có thể bị PR khác ghi đè)
       - name: Dựng
         run: npm run build

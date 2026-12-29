@@ -6,7 +6,7 @@ import { DonVi } from './don-vi';
 import type { Env } from './env';
 import { kiemLo } from './lenh';
 import { LoiApi, V, json, loi } from './phan-hoi';
-import { kichHoat, moPhien, thachThuc, xacThuc } from './phien';
+import { kichHoat, mangIp, moPhien, thachThuc, xacThuc } from './phien';
 import { QuanTriApi } from './quan-tri';
 import { stubDonVi } from './sao-luu';
 import { docJson } from './than';
@@ -143,7 +143,8 @@ async function dinhTuyen(req: Request, env: Env): Promise<Response> {
 
   // Giới hạn theo IP. Yêu cầu có phiên HỢP LỆ dùng ngăn đếm riêng, rộng hơn: cả phòng thường chung một IP, và từng máy còn bị giới hạn theo thiết bị
   // (ADR-0026). Phiên sai, hết hạn, thiếu ⇒ tính vào ngăn hẹp như người lạ.
-  const ip = req.headers.get('cf-connecting-ip') ?? 'khong-ro';
+  // Một thuê bao IPv6 có cả dải /64 để đổi địa chỉ ⇒ đếm theo dải.
+  const ip = mangIp(req.headers.get('cf-connecting-ip') ?? 'khong-ro');
   if (canPhien(p)) {
     await gioiHan(env.RL_IP_PHIEN, ip);
     try {

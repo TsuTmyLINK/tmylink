@@ -7,6 +7,7 @@ kenh=${1:?thiếu kênh}; goi=${2:?thiếu tệp gói}
 case "$kenh" in github|play) ;; *) echo "kênh lạ: $kenh" >&2; exit 2 ;; esac
 [ -s "$goi" ] || { echo "::error::Không có gói $goi" >&2; exit 1; }
 tam=$(mktemp -d); trap 'rm -rf "$tam"' EXIT
+aapt2=$(find "${ANDROID_HOME:?}/build-tools" -name aapt2 | sort -V | tail -1)
 loi=0
 bao() { echo "::error::$(basename "$goi"): $1"; loi=1; }
 
@@ -28,9 +29,9 @@ Q
 
 case "$goi" in
   *.apk)
-    aapt2=$(find "${ANDROID_HOME:?}/build-tools" -name aapt2 | sort -V | tail -1)
     "$aapt2" dump permissions "$goi" | sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" | sort -u > "$tam/quyen"
     "$aapt2" dump xmltree --file AndroidManifest.xml "$goi" > "$tam/manifest"
+    cp "$tam/manifest" "$tam/cay"
     "$aapt2" dump resources "$goi" > "$tam/tai-nguyen"
     mau='string/%s\b'
     grep -A4 'name(0x01010003)="[^"]*\.UnitActivationLink"' "$tam/manifest" > "$tam/bi-danh" || bao "thiếu bí danh UnitActivationLink"
@@ -40,6 +41,10 @@ case "$goi" in
     # Manifest và tài nguyên của AAB là protobuf: chuỗi nằm nguyên văn, byte độ dài đứng trước có thể trông như một chữ cái.
     unzip -p "$goi" base/manifest/AndroidManifest.xml > "$tam/manifest"
     unzip -p "$goi" base/resources.pb > "$tam/tai-nguyen"
+    # Xếp hai tệp trên thành APK dạng protobuf thì aapt2 đọc được cây manifest.
+    mkdir "$tam/proto"; cp "$tam/manifest" "$tam/proto/AndroidManifest.xml"; cp "$tam/tai-nguyen" "$tam/proto/resources.pb"
+    (cd "$tam/proto" && zip -q ../proto.apk AndroidManifest.xml resources.pb)
+    "$aapt2" dump xmltree --file AndroidManifest.xml "$tam/proto.apk" > "$tam/cay"
     # Ba quyền dưới chỉ là khoá bảo vệ thành phần của thư viện, app không xin; AAB không tách được hai loại.
     printf '%s\n' android.permission.DUMP android.permission.BIND_JOB_SERVICE com.google.android.c2dm.permission.SEND >> "$tam/cho-phep"
     mau='%s'
@@ -62,6 +67,18 @@ if [ "$kenh" = github ]; then
 fi
 
 grep -aq 'com\.tsumind\.tmylink\.WakeService' "$tam/manifest" || bao "thiếu WakeService"
+# thuoc_tinh <loại phần tử> <android:name> <thuộc tính=giá trị>: phần tử đó phải mang đúng thuộc tính (thứ tự thuộc tính tuỳ ý).
+thuoc_tinh() {
+  awk -v loai="$1" -v ten="name(0x01010003)=\"$2\"" -v tt="$3" '
+    function chot() { if (dung && co_ten && co_tt) dat = 1 }
+    /^ *E: / { chot(); dung = ($2 == loai); co_ten = co_tt = 0; next }
+    /^ *A: / && dung { if (index($0, ten)) co_ten = 1; if ($0 ~ tt "( |$)") co_tt = 1 }
+    END { chot(); exit !dat }' "$tam/cay"
+}
+thuoc_tinh service com.tsumind.tmylink.WakeService 'exported.0x01010010.=false' || bao "WakeService không khai exported=false"
+for khoa in firebase_messaging_auto_init_enabled firebase_data_collection_default_enabled delivery_metrics_exported_to_big_query_enabled; do
+  thuoc_tinh meta-data "$khoa" 'value.0x01010024.=false' || bao "$khoa phải là false"
+done
 if grep -aEqi 'crashlytics|AppMeasurement|google_analytics|AD_ID' "$tam/manifest"; then bao "có mã đo lường"; fi
 for chuoi in project_id google_app_id gcm_defaultSenderId google_api_key; do
   grep -aq "${mau/\%s/$chuoi}" "$tam/tai-nguyen" || bao "thiếu chuỗi $chuoi"

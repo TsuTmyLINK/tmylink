@@ -203,8 +203,8 @@ describe('Định tuyến và header', () => {
   });
   it('ghiLog bỏ trường ngoài danh sách trắng', () => {
     const ra: string[] = [];
-    ghiLog('info', { su_kien: 'x', email: 'a@b.c', token: 'bi-mat' }, (s) => ra.push(s));
-    expect(ra[0]).toBe('{"muc":"info","su_kien":"x"}');
+    ghiLog('info', { su_kien: 'x', hanh_dong: 'don_vi.tao', email: 'a@b.c', token: 'bi-mat' }, (s) => ra.push(s));
+    expect(ra[0]).toBe('{"muc":"info","su_kien":"x","hanh_dong":"don_vi.tao"}');
   });
 });
 

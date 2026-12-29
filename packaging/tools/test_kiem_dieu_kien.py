@@ -18,7 +18,7 @@ spec.loader.exec_module(kd)
 NAY = dt.date(2027, 1, 2)
 DU = {
     "v": 1,
-    "dieu_kien": [{"ma": m, "noi_dung": "x", "dat": True, "ngay": "2027-01-02", "bang_chung": "docs/x.md"} for m in kd.BAT_BUOC],
+    "dieu_kien": [{"ma": m, "noi_dung": "x", "dat": True, "ngay": "2027-01-02", "bang_chung": "docs/THREAT_MODEL.md"} for m in kd.BAT_BUOC],
 }
 
 # YAML nhận cả `"if":` và `if :`.
@@ -37,7 +37,8 @@ class KiemDieuKien(unittest.TestCase):
     def test_mot_muc_hong_la_chan(self):
         for k in (
             {"dat": False}, {"dat": "true"}, {"dat": 1}, {"ngay": None}, {"ngay": "02/01/2027"}, {"ngay": "2027-01-03"},
-            {"bang_chung": None}, {"bang_chung": "  "},
+            {"bang_chung": None}, {"bang_chung": "  "}, {"bang_chung": "x"}, {"bang_chung": "docs/khong-co.md"}, {"bang_chung": "docs/"},
+            {"bang_chung": "README.md"}, {"bang_chung": "docs/../README.md"}, {"bang_chung": "/etc/passwd"},
         ):
             with self.subTest(k):
                 self.assertEqual(len(self.doi(**k)), 1)
@@ -52,6 +53,15 @@ class KiemDieuKien(unittest.TestCase):
     def test_tep_that_dung_khuon(self):
         that = json.loads(kd.TEP.read_text(encoding="utf-8"))
         self.assertEqual(sorted(m["ma"] for m in that["dieu_kien"]), sorted(kd.BAT_BUOC))
+
+    def test_release_chi_nhan_the_tren_main(self):
+        s = (HERE.parents[1] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        dau = s.split("\njobs:\n", 1)[1].split("\n  cong-ci:", 1)[0]
+        self.assertEqual(dau.count("fetch-depth: 0"), 1)
+        buoc = [b for b in re.split(r"(?m)^      - ", dau) if "merge-base" in b]
+        self.assertEqual(len(buoc), 1)
+        self.assertRegex(buoc[0], r"(?m)^        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main \|\| \{ .*exit 1; \}$")
+        self.assertNotRegex(buoc[0], r"(?m)^        (if|shell|env)\s*:")
 
     def test_release_goi_cong_o_job_dau_va_moi_job_cho_job_do(self):
         s = (HERE.parents[1] / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
