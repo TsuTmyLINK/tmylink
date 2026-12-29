@@ -64,8 +64,7 @@ fi
 grep -aq 'com\.tsumind\.tmylink\.WakeService' "$tam/manifest" || bao "thiếu WakeService"
 if grep -aEqi 'crashlytics|AppMeasurement|google_analytics|AD_ID' "$tam/manifest"; then bao "có mã đo lường"; fi
 for chuoi in project_id google_app_id gcm_defaultSenderId google_api_key; do
-  # shellcheck disable=SC2059  # mẫu cố định ở trên
-  grep -aq "$(printf "$mau" "$chuoi")" "$tam/tai-nguyen" || bao "thiếu chuỗi $chuoi"
+  grep -aq "${mau/\%s/$chuoi}" "$tam/tai-nguyen" || bao "thiếu chuỗi $chuoi"
 done
 unzip -l "$goi" > "$tam/ds"
 grep -q 'lib/arm64-v8a/libtmylink_ffi.so' "$tam/ds" || bao "thiếu lõi Rust"
