@@ -14,6 +14,7 @@ import '../../services/system_share.dart';
 import '../../services/tray_icon.dart';
 import '../../services/unit_mode.dart';
 import '../../services/unit_repository.dart';
+import '../../services/unit_wake.dart';
 import '../../ui/layout.dart';
 import '../../ui/widgets/feedback.dart';
 import '../dashboard/dashboard_page.dart';
@@ -56,6 +57,10 @@ class _HomeShellState extends State<HomeShell> {
   UnitAlerts? _unitAlerts;
   Future<void> _alertsChain = Future.value();
   UnitPhase? _unitPhase;
+
+  /// Đăng ký đánh thức FCM (Android, TT5 mốc C) - sống cùng [_unit].
+  WakeRegistrar? _wake;
+  Future<void> _wakeChain = Future.value();
 
   /// Cho lãnh đạo xem trạng thái hệ thống (ADR-0029) - sống cùng [_unit], kể cả khi đang xem Trên máy.
   SystemShareSlot? _shareSlot;
@@ -158,7 +163,11 @@ class _HomeShellState extends State<HomeShell> {
     if (phase == UnitPhase.revoked || phase == UnitPhase.inactive) {
       unawaited(AppScope.of(context).platform.attachmentFiles.purge());
     }
-    if (phase == UnitPhase.online) _unitRetries = 0;
+    if (phase == UnitPhase.online) {
+      _unitRetries = 0;
+      final platform = AppScope.of(context).platform;
+      if (platform.wake.supported) unawaited(clearWakeNotice(platform.notifier).onError((_, _) {}));
+    }
     if (phase == UnitPhase.revoked) {
       unawaited(AppScope.of(context).settings.setUnitModeOn(false));
       unawaited(AppScope.of(context).settings.setUnitRevokedUnread(true, unsent: _unit?.snapshot?.unsent ?? 0));
@@ -300,6 +309,7 @@ class _HomeShellState extends State<HomeShell> {
       // Thu hồi / rời đơn vị lúc app đóng: sổ + lịch nhắc cũ còn lại ⇒ dọn.
       final scope = AppScope.of(context);
       unawaited(scope.settings.clearSystemShare());
+      _setWake(null);
       if (scope.settings.unitAlertLedger != null) {
         final store = SettingsUnitAlertStore(scope.settings);
         _alertsChain = _alertsChain.then((_) => clearUnitAlerts(scope.platform.notifier, store));
@@ -323,8 +333,19 @@ class _HomeShellState extends State<HomeShell> {
     final c = _unit;
     if (c == null || p == null) {
       _setShare(null);
+      _setWake(null);
       unawaited(scope.settings.clearSystemShare());
     } else {
+      _setWake(
+        WakeRegistrar(
+          repo: data,
+          source: scope.platform.wake,
+          settings: scope.settings,
+          account: p.account,
+          device: p.device,
+          now: scope.platform.now,
+        ),
+      );
       _setShare(
         SystemShare(
           repo: data,
@@ -358,6 +379,20 @@ class _HomeShellState extends State<HomeShell> {
         await clearUnitAlerts(scope.platform.notifier, store);
       }
       if (mounted && identical(_unitAlerts, next)) next?.attach();
+    });
+  }
+
+  /// `null` ⇒ rời / thu hồi / chưa kích hoạt: xoá mã ở Google (chỉ khi từng lấy). Nối tiếp nhau: lần xoá không chen vào sau khi gắn lại.
+  void _setWake(WakeRegistrar? next) {
+    final platform = AppScope.of(context).platform;
+    if (!platform.wake.supported) return;
+    final settings = AppScope.of(context).settings;
+    final old = _wake;
+    _wake = next;
+    _wakeChain = _wakeChain.then((_) async {
+      await old?.close();
+      if (next == null) await forgetWake(platform.wake, settings);
+      if (mounted && identical(_wake, next)) next?.attach();
     });
   }
 
@@ -468,6 +503,7 @@ class _HomeShellState extends State<HomeShell> {
     _unitAlerts?.dispose();
     _unitData?.beforeLeave = null;
     _shareSlot?.value?.close();
+    if (_wake case final w?) unawaited(w.close());
     _unit?.dispose();
     super.dispose();
   }

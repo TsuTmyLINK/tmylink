@@ -265,7 +265,7 @@ Mốc A của TT5 (máy chủ) xong 23/12/2026: lịch nhắc, lệnh đôn đ�
 
 ## 5a. Đánh thức app Android đang đóng (FCM, TT5 mốc C)
 
-Phần máy chủ xong 27/12/2026, chưa bật: cần secret `FCM_TAI_KHOAN` (O7) và phần app. Thiếu secret ⇒ máy chủ không lưu mã, không gửi; lượt nền 15 phút của app vẫn chạy.
+Phần máy chủ xong 27/12/2026, phần app xong 29/12/2026 (ADR-0030), chưa bật: cần secret `FCM_TAI_KHOAN` và biến `TMY_FCM` (O7). Thiếu secret ⇒ máy chủ không lưu mã, không gửi; lượt nền 15 phút của app vẫn chạy.
 
 - **Đăng ký**: `POST /v1/danh-thuc` `{"v": 1, "ma": "<mã FCM>" | null}` (Bearer) ⇒ `{"v": 1}`. Mã của chính thiết bị đang gọi, `null` = bỏ. Chỉ thiết bị `android` (khác ⇒
   `khong_du_quyen`); `ma` theo khuôn `[A-Za-z0-9_:-]{32,1024}`. App gửi mỗi lần mở, khi Google đổi mã và mỗi ngày một lần ở lượt nền; mã không đổi thì máy chủ chỉ ghi lại sau 30 ngày.
@@ -274,7 +274,7 @@ Phần máy chủ xong 27/12/2026, chưa bật: cần secret `FCM_TAI_KHOAN` (O7
   đăng ký lại). Xoá ngay khi thu hồi thiết bị, khoá/xoá tài khoản, ngừng đơn vị, Google báo mã đã chết, đơn vị chuyển sang kho khác (kho mới có mã khi app
   đăng ký lại, chậm nhất khoảng một ngày); bảo trì xoá mã quá 90 ngày không được báo lại.
 - **Khi nào gửi**: tạo nhắc hoặc đôn đốc ⇒ đánh dấu mọi máy Android của người nhận, cùng giao dịch với bản ghi; Alarm nổ ngay để gửi. Máy có vẻ đang nối WebSocket (phiên còn hạn, có `ping` hoặc vừa mở
-  trong 90 giây) thì chờ 90 giây: từ lúc có nhắc nó còn cho thấy dấu sống ⇒ đã nhận qua WebSocket, thôi; không ⇒ gửi (vừa mất sóng, app vừa đóng). Mỗi lượt tối đa 35 máy (gói Free: 50 yêu cầu ra ngoài mỗi lượt), 6 máy một lúc; còn nữa ⇒ Alarm kế nổ ngay. Lỗi tạm ⇒ riêng máy đó thử lại sau 5 phút (cả nhóm 6 máy
+  trong 90 giây) thì chờ 90 giây: từ lúc có nhắc nó còn cho thấy dấu sống ⇒ đã nhận qua WebSocket, thôi; không ⇒ gửi (vừa mất sóng, app vừa đóng). Máy gửi `da_toi` cho bản ghi của lần đánh dấu gần nhất cũng bỏ được lượt chờ, kể cả khi đóng app ngay sau đó. Mỗi lượt tối đa 35 máy (gói Free: 50 yêu cầu ra ngoài mỗi lượt), 6 máy một lúc; còn nữa ⇒ Alarm kế nổ ngay. Lỗi tạm ⇒ riêng máy đó thử lại sau 5 phút (cả nhóm 6 máy
   cùng lỗi ⇒ dừng cả lượt 5 phút), bỏ sau 1 giờ, khi đó còn lượt nền của app. Có thể gửi lặp: app coi mã đánh thức chỉ là gợi ý kéo. Gửi lỗi không chặn sao lưu hay lịch nhắc.
 - **Gửi gì**: `{"t": "<128 bit ngẫu nhiên>"}`, ưu tiên cao, sống 24 giờ, một khoá gộp chung. Không tên, nội dung, mã bản ghi, mã đơn vị. Google vẫn biết máy nào được đánh thức và lúc nào.
   Máy chủ chỉ gọi `oauth2.googleapis.com` và `fcm.googleapis.com`; `www.googleapis.com` trong `network-egress.json` (`neutral_hosts`) chỉ là tên quyền OAuth, không phải nơi kết nối.

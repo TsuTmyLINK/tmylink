@@ -40,6 +40,7 @@ dung bàn phím, dữ liệu sử dụng/telemetry, báo lỗi tự động. Vă
 | Khoá thiết bị P-256 | Android Keystore (StrongBox/TEE) / Windows CNG + TPM | Không xuất được; Android cần xác thực người dùng | Đăng xuất, thu hồi, gỡ app |
 | Bản đệm dữ liệu đơn vị (bản ghi người dùng được thấy, tệp đã mở) | Kho SQLCipher riêng của chế độ Đơn vị | Khoá kho trong kho khoá hệ điều hành + khoá app | Sự kiện thu hồi (theo bản ghi), `xoa_ban_dem` (cả kho), đăng xuất |
 | Hàng đợi lệnh chưa gửi | Cùng kho | Như trên | Gửi xong ⇒ xoá; đăng xuất ⇒ hỏi trước khi bỏ |
+| Mã đánh thức FCM + mã cài đặt Firebase (ADR-0030, chỉ Android, chỉ khi đã kích hoạt) | Vùng riêng của app, do SDK Google giữ; sổ đăng ký trong cài đặt chỉ ghi tài khoản, thiết bị, lúc gửi | Hộp cát của app, không vào bản sao lưu | Rời đơn vị, thu hồi ⇒ xoá mã đánh thức; mã cài đặt Firebase (ngẫu nhiên, không gắn người) còn tới khi gỡ app hoặc xoá dữ liệu app |
 | Phiên hiện tại | Bộ nhớ | Không ghi đĩa | Hết 10 phút |
 
 Chế độ Trên máy (không tài khoản) giữ nguyên như trước ADR-0022: dữ liệu chỉ ở máy, `.tsubak` do người dùng tự xuất. Văn bản chỉ lên máy chủ đơn vị khi văn thư/lãnh đạo tự chọn ở "Đưa văn bản lên đơn vị" (TT7, T69).

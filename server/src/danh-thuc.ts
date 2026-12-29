@@ -179,9 +179,11 @@ export class MayGuiFcm {
     } catch {
       return 'thu_lai';
     }
-    if (loi === 'UNREGISTERED' || loi === 'SENDER_ID_MISMATCH') return 'bo_ma';
+    if (loi === 'UNREGISTERED') return 'bo_ma';
     // Mã lỗi của Google là hằng số trong tài liệu, không chứa mã máy.
     console.error(JSON.stringify({ su_kien: 'fcm_loi', trang_thai: r.status, loi }));
+    // Mã thuộc dự án Firebase khác. Ghi nhật ký vì có thể do app và máy chủ cấu hình lệch dự án, khi đó mọi máy đều gặp.
+    if (loi === 'SENDER_ID_MISMATCH') return 'bo_ma';
     if (r.status === 401) this.dem = null;
     return r.status === 400 ? 'xong' : 'thu_lai';
   }

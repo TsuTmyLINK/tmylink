@@ -23,6 +23,7 @@ import 'system_share.dart';
 import 'unit_background.dart';
 import 'unit_mode.dart';
 import 'unit_repository.dart';
+import 'unit_wake.dart';
 
 const _uniqueName = 'tmylink.unit';
 
@@ -30,7 +31,7 @@ const _uniqueName = 'tmylink.unit';
 const unitTaskName = 'unit.sync';
 
 /// Android: 15 phút một lượt (mức nhỏ nhất của WorkManager; hệ điều hành tự hoãn khi Doze), cần mạng, pin không yếu. Không dịch vụ tiền
-/// cảnh, không báo thức chính xác. FCM (mốc C) sẽ lo việc báo tức thì.
+/// cảnh, không báo thức chính xác. Việc báo tức thì do FCM lo (`unit_wake_native.dart`).
 final class WorkManagerUnitBackground implements UnitBackground {
   WorkManagerUnitBackground();
 
@@ -73,12 +74,14 @@ Future<void> stopUnitTask() async {
 }
 
 /// Lượt nền (isolate riêng do WorkManager dựng, cùng tiến trình với giao diện nếu app đang mở).
-Future<void> runUnitTask() {
+///
+/// [wake] ⇒ lượt do máy chủ đánh thức qua FCM: hạn ngắn hơn hẳn, chỉ kéo + thông báo.
+Future<void> runUnitTask({bool wake = false}) {
   _stopRequested = false;
-  return _running = _runUnitTask();
+  return _running = _runUnitTask(wake);
 }
 
-Future<void> _runUnitTask() async {
+Future<void> _runUnitTask(bool wake) async {
   final env = unitBuildEnv();
   final keys = platformDeviceKeyStore();
   if (env == null || keys == null) return;
@@ -101,6 +104,7 @@ Future<void> _runUnitTask() async {
     open: RustUnitEngine.openBackground,
   );
   final settings = SettingsStore(await SharedPreferences.getInstance());
+  final wakeSource = platformWakeSource();
   final result = await runUnitBackground(
     repo: repo,
     notifier: LocalReminderNotifier(),
@@ -108,7 +112,33 @@ Future<void> _runUnitTask() async {
     localizations: lookupAppLocalizations(SettingsStore.appLocale),
     now: DateTime.now,
     stopRequested: () => _stopRequested,
-    share: (c) => _shareSystems(repo, settings, storage, c),
+    wake: wake,
+    share: wake
+        ? null
+        : (c) async {
+            // Hạn riêng trong 20 giây chung: phần này chậm không làm mất phần kia. Lượt đã dừng (có thể vừa bị thu hồi) thì không
+            // đăng ký mã nữa.
+            try {
+              await _shareSystems(repo, settings, storage, c).timeout(const Duration(seconds: 12));
+            } on Object {
+              // Lượt sau gửi lại.
+            }
+            if (repo.running) {
+              await WakeRegistrar(
+                repo: repo,
+                source: wakeSource,
+                settings: settings,
+                account: c.profile.account,
+                device: c.profile.device,
+                now: DateTime.now,
+              ).sync(force: false);
+            }
+          },
+    connectTimeout: Duration(seconds: wake ? 10 : 45),
+    // Vẫn dài hơn nhịp gửi `da_toi` 3 giây của lõi. FCM đã nhận tin thì máy chủ không đánh thức lại: lượt hụt chờ lượt 15 phút.
+    quiet: Duration(seconds: wake ? 4 : 5),
+    settleTimeout: Duration(seconds: wake ? 8 : 40),
+    overall: wake ? const Duration(seconds: 13) : null,
   );
   switch (result) {
     case UnitBackgroundResult.inactive || UnitBackgroundResult.revoked:
@@ -116,11 +146,12 @@ Future<void> _runUnitTask() async {
       if ((await repo.activator.current())?.confirmed ?? false) return;
       // Bản tạm đã giải mã của tệp đơn vị không ở lại máy tới lần mở app sau.
       await const SystemAttachmentFiles().purge();
+      await forgetWake(wakeSource, settings);
       await Workmanager().cancelByUniqueName(_uniqueName);
     case UnitBackgroundResult.busy:
       // Lõi vừa thúc giao diện nối lại; giữ tiến trình thức một lúc để nó kịp kéo + thông báo (Android đóng băng tiến trình nền ngay
       // khi tác vụ xong).
-      await Future<void>.delayed(const Duration(seconds: 20));
+      await Future<void>.delayed(Duration(seconds: wake ? 10 : 20));
     case UnitBackgroundResult.synced || UnitBackgroundResult.offline:
       break;
   }

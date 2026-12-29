@@ -2616,6 +2616,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get uwErrTooMany => 'Người nhận vừa được đôn đốc văn bản này trong 60 phút qua.';
 
   @override
+  String get uwWakeTitle => 'Có nhắc việc mới';
+
+  @override
+  String get uwWakeBody => 'Mở khoá máy rồi mở Tmy LINK để xem.';
+
+  @override
   String get uwNudgeTitle => 'Đôn đốc xử lý văn bản';
 
   @override

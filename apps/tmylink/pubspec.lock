@@ -792,6 +792,13 @@ packages:
       relative: true
     source: path
     version: "0.0.1"
+  tmylink_wake:
+    dependency: "direct main"
+    description:
+      path: wake
+      relative: true
+    source: path
+    version: "0.0.1"
   tsumind_ui:
     dependency: "direct main"
     description:

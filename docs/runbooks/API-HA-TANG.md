@@ -57,6 +57,17 @@ Website vẫn ở Environment `production` và tự lên.
 - Token cũ `tsutmylink-ci-quantri` đã thu hồi, secret `CLOUDFLARE_ADMIN_API_TOKEN` đã xoá khỏi Environment `production` (26/12/2026).
 - Lượt không ai duyệt trong 30 ngày thì GitHub tự huỷ; chạy lại workflow trên `main`.
 
+## 2b. Firebase chỉ FCM cho app Android (ADR-0030)
+
+1. Dự án `tmylink-tsumind`, gói miễn phí, không gắn thanh toán; Google Analytics TẮT, không bật dịch vụ nào khác (Crashlytics, Firestore...).
+2. Thêm app Android `com.tsumind.tmylink`. Không tải `google-services.json` vào repo: app chỉ cần bốn giá trị.
+3. Giới hạn khoá API của app Android: đúng gói `com.tsumind.tmylink` kèm vân tay mọi chứng thư ký (bản GitHub và Play App Signing), chỉ hai API
+   Firebase Installations và FCM Registration.
+4. Biến repo GitHub `TMY_FCM` (Actions variables, không phải secret: các giá trị này nằm sẵn trong APK) = `projectId|appId|senderId|apiKey`.
+   Thiếu hoặc sai khuôn ⇒ `release.yml` dừng.
+5. Tài khoản dịch vụ riêng cho máy chủ, chỉ vai trò tự tạo có quyền `cloudmessaging.messages.create`; khoá vào `FCM_TAI_KHOAN` theo mục 2 điểm 9.
+6. Kiểm: máy chủ thử đánh thức được một máy Android đang đóng app; APK không có mã đo lường (job `android` trong `flutter.yml`).
+
 ## 3. Nghiệm thu staging (TT1)
 
 ```sh

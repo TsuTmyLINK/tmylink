@@ -25,7 +25,7 @@ import { type BocDek, LoiKhoa, bocDek, docKek, moBocDek, taoDek } from './khoa-d
 import { BamBan, type DauBan, type O, docBan, dongBang, dongDau, dongHet, dongO } from './ban-sao-luu';
 import { type KetQuaSaoLuu, lanSaoLuuKe, maHoaLuong, nenGzip, ngayVietNam, taiNhieuPhan } from './sao-luu';
 import { CAU_HINH_NHAC_MAC_DINH, type MocNhac, congNgay, docCauHinhNhac, laNgayLamViec, lanNhacKe, lanNhacSauDoiGio, mocHomNay } from './nhac';
-import { uuidV7 } from './khoa-thiet-bi';
+import { mocUuidV7, uuidV7 } from './khoa-thiet-bi';
 import {
   type BanGhi,
   type Nguoi,
@@ -1001,9 +1001,9 @@ export class DonVi extends DurableObject<Env> {
 
   // Ghi việc cần đánh thức, CÙNG giao dịch với bản ghi nhắc/đôn đốc. Bên gọi đặt lại Alarm sau giao dịch.
   // Máy có vẻ đang nối thì chờ thêm WS_IM_MS rồi mới xét: có thể nó vừa mất sóng mà kết nối chưa đóng.
-  private xepDanhThuc(nguoi: ReadonlySet<string>): void {
+  // `bay` là đúng mốc nằm trong mã UUIDv7 của các bản ghi vừa tạo: `daToi` so hai mốc này.
+  private xepDanhThuc(nguoi: ReadonlySet<string>, bay: number): void {
     if (nguoi.size === 0 || !this.coFcm()) return;
-    const bay = Date.now();
     let co = false;
     const may = this.sql
       .exec<{ id: string; tai_khoan: string }>("SELECT t.id, t.tai_khoan FROM danh_thuc d JOIN thiet_bi t ON t.id = d.thiet_bi WHERE d.boc IS NOT NULL AND t.trang_thai = 'hoat_dong'")
@@ -1114,13 +1114,15 @@ export class DonVi extends DurableObject<Env> {
     const vbs = this.sql
       .exec<Dong>("SELECT * FROM van_ban WHERE xoa_luc IS NULL AND trang_thai IN ('moi', 'dang_xu_ly') AND han_xu_ly IS NOT NULL")
       .toArray();
+    // Mã và mốc đánh thức theo giờ tạo thật: `luc` là mốc của lịch, có thể cũ gần một ngày khi Alarm nổ trễ.
+    const bay = Date.now();
     const tao = this.ctx.storage.transactionSync(() => {
       let n = 0;
       const nhanMoi = new Set<string>();
       const them = (vb: string, nguoi: string, moc: MocNhac | 'tong_hop'): void => {
         const co = this.sql.exec('SELECT 1 FROM nhac WHERE van_ban = ? AND nguoi_nhan = ? AND moc = ? AND ngay = ?', vb, nguoi, moc, ngay).toArray();
         if (co.length > 0) return;
-        const id = uuidV7(luc);
+        const id = uuidV7(bay);
         const seq = this.seqKe();
         this.sql.exec('INSERT INTO nhac (id, van_ban, nguoi_nhan, moc, ngay, version, seq) VALUES (?, ?, ?, ?, ?, 1, ?)', id, vb, nguoi, moc, ngay, seq);
         this.ghiThayDoi('nhac', id, 1, seq, 'he_thong:nhac', 'nhac', ['van_ban', 'nguoi_nhan', 'moc', 'ngay']);
@@ -1148,7 +1150,7 @@ export class DonVi extends DurableObject<Env> {
         for (const ng of ds) if (ng.vai_tro === 'lanh_dao' && quaHan.some((q) => duocXemVanBan(ng, q))) them('', ng.id, 'tong_hop');
       if (n > 0)
         this.ghiNhatKy({ nguoi: 'he_thong:nhac', thiet_bi: null, hanh_dong: 'chay_nhac', doi_tuong: `ngay:${ngay}`, ket_qua: `tao:${String(n)}`, bam_truoc: null, bam_sau: null });
-      this.xepDanhThuc(nhanMoi);
+      this.xepDanhThuc(nhanMoi, bay);
       return n;
     });
     if (tao > 0) this.dayTatCa();
@@ -1206,7 +1208,7 @@ export class DonVi extends DurableObject<Env> {
       const sau = this.sql.exec<Dong>('SELECT * FROM don_doc WHERE id = ?', id).one();
       this.ghiNhatKy({ nguoi: nguoi.id, thiet_bi: thietBi, hanh_dong: 'don_doc', doi_tuong: `don_doc:${id}`, ket_qua: 'ap', bam_truoc: null, bam_sau: sha256Hex(JSON.stringify(sau)) });
     }
-    this.xepDanhThuc(new Set(ds));
+    this.xepDanhThuc(new Set(ds), luc);
     return { khoa: l.khoa, ket_qua: 'ap', seq };
   }
 
@@ -1235,7 +1237,8 @@ export class DonVi extends DurableObject<Env> {
 
   // Thông điệp WebSocket `{v: 1, loai: "da_toi", id: [...]}` (dong-bo.md mục 5): thiết bị đã nhận nhắc/đôn đốc. Chỉ bản ghi người của kết nối
   // là người nhận và chưa có dấu "đã tới"; mã khác bị bỏ qua im lặng (không lộ tồn tại). Trả false khi thông điệp sai khuôn.
-  private daToi(nguoi: Nguoi, tho: string | ArrayBuffer): boolean {
+  // Máy báo đã nhận bản ghi của lần xếp đánh thức gần nhất thì khỏi đánh thức nữa, kể cả khi nó đóng app ngay sau đó hoặc máy khác đã báo trước.
+  private daToi(nguoi: Nguoi, thietBi: string, tho: string | ArrayBuffer): boolean {
     if (typeof tho !== 'string' || tho.length > TRAN_WS_VAO || new TextEncoder().encode(tho).length > TRAN_WS_VAO) return false;
     let x: unknown;
     try {
@@ -1251,10 +1254,13 @@ export class DonVi extends DurableObject<Env> {
     const luc = Date.now();
     const doi = this.ctx.storage.transactionSync(() => {
       let co = false;
+      let moiNhat = 0;
       for (const id of new Set(ids)) {
         for (const [bang, cot] of [['nhac', 'da_toi'], ['don_doc', 'toi_luc']] as const) {
-          const d = this.sql.exec<Dong>(`SELECT * FROM ${bang} WHERE id = ? AND nguoi_nhan = ? AND ${cot} IS NULL`, id, nguoi.id).toArray()[0];
+          const d = this.sql.exec<Dong>(`SELECT * FROM ${bang} WHERE id = ? AND nguoi_nhan = ?`, id, nguoi.id).toArray()[0];
           if (d === undefined) continue;
+          moiNhat = Math.max(moiNhat, mocUuidV7(id));
+          if (d[cot] !== null) continue;
           const seq = this.seqKe();
           const version = Number(d['version']) + 1;
           this.sql.exec(`UPDATE ${bang} SET ${cot} = ?, version = ?, seq = ? WHERE id = ?`, luc, version, seq, id);
@@ -1262,6 +1268,7 @@ export class DonVi extends DurableObject<Env> {
           co = true;
         }
       }
+      if (moiNhat > 0) this.sql.exec('UPDATE danh_thuc SET cho = NULL, sau = NULL WHERE thiet_bi = ? AND cho <= ?', thietBi, moiNhat);
       return co;
     });
     if (doi) this.dayTatCa();
@@ -2477,7 +2484,7 @@ export class DonVi extends DurableObject<Env> {
     const n = moiCua ? 1 : (a.n ?? 0) + 1;
     if (n > WS_VAO_MOI_PHUT) { dongWs(ws, DONG.thongDiepLa, 'qua_nhieu'); return; }
     ws.serializeAttachment({ ...a, n, cs: moiCua ? bay : a.cs });
-    if (!this.daToi(nguoi, tho)) dongWs(ws, DONG.thongDiepLa, 'thong_diep_la');
+    if (!this.daToi(nguoi, a.tb, tho)) dongWs(ws, DONG.thongDiepLa, 'thong_diep_la');
   }
 
   // Đẩy tới MỘT kết nối mọi thay đổi từ con trỏ của nó, cùng hàm `keo` với HTTP (chiếu quyền theo người của TỪNG kết nối). Không có gì người

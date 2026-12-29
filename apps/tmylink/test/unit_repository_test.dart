@@ -105,6 +105,9 @@ final class _Engine implements UnitEngine {
   Future<void> shareSystemsStatus(List<UnitSystemState> systems) async {}
 
   @override
+  Future<bool> registerWake(String token) async => true;
+
+  @override
   Future<UnitHistory> history(String document, int? before) async => const UnitHistory(edits: [], more: false);
 
   @override
