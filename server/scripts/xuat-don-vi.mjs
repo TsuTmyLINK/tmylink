@@ -1,6 +1,6 @@
 // CHỦ DỰ ÁN chạy trên máy của mình: tạo gói dữ liệu trao cho một đơn vị đã ngừng sử dụng (runbook API-HA-TANG mục 5a, thoả thuận Điều 5).
-//   set -a; . <tệp khoá production>; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-//   node scripts/xuat-don-vi.mjs --don-vi <mã> --ra <thư mục> [--moi-truong staging] [--chua-ngung]
+//   set -a; . <tệp khoá production>; set +a
+//   tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/xuat-don-vi.mjs --don-vi <mã> --ra <thư mục> [--moi-truong staging] [--chua-ngung]
 // Cần: AGE_DANH_TINH (staging: AGE_DANH_TINH_THU), KEK_TEP, CLOUDFLARE_API_TOKEN (chỉ đọc D1 và R2 là đủ). Chỉ ĐỌC máy chủ, không ghi gì lên đó.
 // Ra: <thư mục>/tsutmylink-<mã>-<ngày>.zip (AES-256) và một tệp mật khẩu quyền 600 ở ~/.config/tsumind. KHÔNG in mật khẩu hay khoá.
 import { createHash, randomInt } from 'node:crypto';
@@ -86,7 +86,8 @@ let loi = null;
 try {
   // Mã TypeScript dùng chung với máy chủ ⇒ gộp thành một tệp tạm rồi nạp.
   const mo = path.join(tam, 'ban-xuat.mjs');
-  await build({ entryPoints: [path.join(GOC, 'cong-cu/ban-xuat.ts')], bundle: true, platform: 'node', format: 'esm', outfile: mo, logLevel: 'error' });
+  // esbuild tra tên thư mục không phân biệt hoa thường: cạnh `TsuTmyLINK/` có liên kết `tsutmylink` thì nó đi nhầm vào liên kết. Giữ đường dẫn gốc.
+  await build({ entryPoints: [path.join(GOC, 'cong-cu/ban-xuat.ts')], bundle: true, platform: 'node', format: 'esm', outfile: mo, logLevel: 'error', preserveSymlinks: true });
   const { taoBanXuat, kiemBanXuat } = await import(pathToFileURL(mo).href);
 
   // 32 chữ trong bảng 32 ký tự dễ đọc (bỏ i, l, o, 0, 1...) = 160 bit.
