@@ -116,7 +116,11 @@ void main() {
     expect((await h.setPinned(id: first.id, pinned: true)).pinned, isTrue);
     expect((await h.installedPacks()).single.signerFingerprints, [preview.fingerprint]);
 
-    // Bản dựng test không có nguồn Danh bạ hệ thống ⇒ không ghép gì.
+    // Bản danh bạ kèm theo bộ cài ghép được khi chưa có mạng, trùng liên kết với gói thì không lặp mục và giữ ghim; lần hai không đổi gì.
+    expect(await h.applySystemDirectory(dir: '$path.danhba'), isTrue);
+    final merged = await h.systems();
+    expect(merged.map((x) => x.url).toSet(), hasLength(merged.length));
+    expect(merged.singleWhere((x) => x.url == first.url).pinned, isTrue);
     expect(await h.applySystemDirectory(dir: '$path.danhba'), isFalse);
 
     // Mở lại bằng khoá sai ⇒ không đọc được.
@@ -125,6 +129,7 @@ void main() {
 
     expect(await h.removePack(packId: preview.packId), greaterThan(0));
     expect((await h.installedPacks()), isEmpty);
+    expect(await h.systems(), isNotEmpty, reason: 'gỡ gói không làm mất mục của danh bạ');
   }, skip: skip);
 
   test('sổ văn bản qua cầu: thêm, lọc quá hạn, lỗi trường, cỡ trang lạ quy về mốc', () async {
