@@ -10,6 +10,10 @@
         <meta-data
             android:name="delivery_metrics_exported_to_big_query_enabled"
             android:value="false" />
+        <!-- Mặc định SDK uỷ quyền cho Google Play services tự hiện thông báo dưới tên app, không qua WakeService. -->
+        <meta-data
+            android:name="firebase_messaging_notification_delegation_enabled"
+            android:value="false" />
         <service
             android:name="com.tsumind.tmylink.WakeService"
             android:exported="false">

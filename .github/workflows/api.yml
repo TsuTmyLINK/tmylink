@@ -45,7 +45,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Dựng bộ kiểm tệp (WASM từ lõi Rust)
         id: wasm
         run: |
@@ -99,7 +99,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Dựng bộ kiểm tệp (WASM từ lõi Rust)
         env:
           KIEM_TEP_SHA256: ${{ needs.kiem.outputs.kiem_tep }}
@@ -179,7 +179,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Dựng bộ kiểm tệp (WASM từ lõi Rust)
         env:
           KIEM_TEP_SHA256: ${{ needs.kiem.outputs.kiem_tep }}

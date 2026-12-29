@@ -2,8 +2,8 @@
 """Chặn phát hành bản có chế độ Đơn vị khi chưa đủ điều kiện ADR-0044 mục 2.3 của bộ quy ước.
 
 release.yml gọi ở job đầu tiên, trước mọi bước dựng và ký, cho cả bản thử (-beta.N, -rc.N). Điều kiện ghi ở
-data/phat-hanh/dieu-kien-don-vi.json: chỉ đổi `dat` thành true khi việc đã xong thật, kèm ngày và bằng chứng (đường dẫn trong repo
-hoặc câu mô tả nơi giữ hồ sơ; không ghi dữ liệu cá nhân). Thiếu tệp, sai khuôn hay thiếu mục đều coi là chưa đạt.
+data/phat-hanh/dieu-kien-don-vi.json: chỉ đổi `dat` thành true khi việc đã xong thật, kèm ngày và bằng chứng là đường dẫn một tệp
+.md trong docs/ (hồ sơ giữ ngoài repo thì tệp đó ghi loại hồ sơ, ngày, nơi giữ; không ghi dữ liệu cá nhân). Thiếu tệp, sai khuôn hay thiếu mục đều coi là chưa đạt.
 """
 from __future__ import annotations
 
@@ -12,11 +12,20 @@ import json
 import pathlib
 import sys
 
-TEP = pathlib.Path(__file__).resolve().parents[2] / "data" / "phat-hanh" / "dieu-kien-don-vi.json"
-BAT_BUOC = ("noi_luu_du_lieu", "ho_so_phap_ly", "cong_bo_rieng_tu", "ra_doc_lap_w1_w8")
+GOC = pathlib.Path(__file__).resolve().parents[2]
+TEP = GOC / "data" / "phat-hanh" / "dieu-kien-don-vi.json"
+BAT_BUOC = ("may_chu_production", "hop_dong_xu_ly_du_lieu", "cong_bo_rieng_tu", "ra_doc_lap_w1_w8")
 
 
-def kiem(du_lieu: object, hom_nay: dt.date) -> list[str]:
+def tep_bang_chung(bang_chung: object, goc: pathlib.Path) -> bool:
+    """Bằng chứng phải là tệp .md có thật, không rỗng, nằm trong docs/ của repo."""
+    if not isinstance(bang_chung, str) or not bang_chung.startswith("docs/") or not bang_chung.endswith(".md"):
+        return False
+    tep = (goc / bang_chung).resolve()
+    return tep.is_relative_to((goc / "docs").resolve()) and tep.is_file() and bool(tep.read_bytes().strip())
+
+
+def kiem(du_lieu: object, hom_nay: dt.date, goc: pathlib.Path = GOC) -> list[str]:
     """Danh sách lý do chưa được phát hành; rỗng là đạt."""
     if not isinstance(du_lieu, dict) or du_lieu.get("v") != 1 or not isinstance(du_lieu.get("dieu_kien"), list):
         return ["tệp điều kiện sai khuôn"]
@@ -39,9 +48,8 @@ def kiem(du_lieu: object, hom_nay: dt.date) -> list[str]:
             continue
         if ngay > hom_nay:
             loi.append(f"{ten} - ngày {ngay} ở tương lai")
-        bang_chung = m.get("bang_chung")
-        if not isinstance(bang_chung, str) or not bang_chung.strip():
-            loi.append(f"{ten} - thiếu bằng chứng")
+        if not tep_bang_chung(m.get("bang_chung"), goc):
+            loi.append(f"{ten} - bằng chứng phải là đường dẫn tệp .md có thật trong docs/")
     return loi
 
 

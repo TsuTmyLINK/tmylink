@@ -8,6 +8,10 @@
   "update_gate": {
     "since": "26.12.0201",
     "test": "apps/tmylink/test/update_gate_test.dart",
+    "no_skip_test": {
+      "test": "apps/tmylink/test/update_gate_test.dart",
+      "case": "bản cũ thấy yêu cầu cập nhật: modal khoá, nguyên văn vi, đúng hai nút"
+    },
     "silent_test": "crates/tmylink-core/src/integrity/update.rs",
     "unofficial_test": "apps/tmylink/test/device_guard_test.dart",
     "relaunch": {

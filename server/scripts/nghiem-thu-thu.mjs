@@ -2,8 +2,8 @@
 // `POST /v1/lenh` (tạo/sửa văn bản, seq, trộn, xung đột, quyền, idempotency) ⇒ thu hồi có hiệu lực ngay ⇒ kiểm toán ⇒ sao lưu age ⇒ khôi phục.
 // Cần: biến KHOA_THU (secret staging) và AGE_DANH_TINH_THU (khoá riêng age CỦA STAGING) nạp từ tệp env, KHÔNG in;
 //       CLOUDFLARE_API_TOKEN đọc được R2 (wrangler r2 object get).
-//   set -a; . ~/.config/tsumind/tsutmylink-api-thu.env; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-//   node scripts/nghiem-thu-thu.mjs
+//   set -a; . ~/.config/tsumind/tsutmylink-api-thu.env; set +a
+//   tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/nghiem-thu-thu.mjs
 // Khoá riêng chỉ đi qua stdin của `age -d`; bản rõ chỉ ở bộ nhớ; bản mã tải về thư mục tạm 700 rồi xoá.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';

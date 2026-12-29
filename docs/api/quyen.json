@@ -244,11 +244,7 @@
       "doi_tuong": "thiet_bi",
       "kenh": "quan_tri_web",
       "cho_phep": { "quan_tri": ["thap_hon"] },
-      "ghi_chu": "Người dùng tự thu hồi thiết bị của mình qua lệnh thu_hoi_thiet_bi_cua_minh."
-    },
-    "thu_hoi_thiet_bi_cua_minh": {
-      "doi_tuong": "thiet_bi",
-      "cho_phep": { "lanh_dao": ["ban_than"], "truong_bo_phan": ["ban_than"], "van_thu": ["ban_than"], "cong_chuc": ["ban_than"], "quan_tri": ["ban_than"] }
+      "ghi_chu": "Người dùng mất máy thì nhờ quản trị đơn vị thu hồi; không có lệnh tự thu hồi."
     },
     "sua_co_cau": {
       "doi_tuong": "bo_phan",

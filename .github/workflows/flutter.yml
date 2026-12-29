@@ -169,7 +169,9 @@ jobs:
       - name: Manifest winget + Scoop từ tệp vừa đóng gói (tên tệp khớp packaging/package.json)
         shell: pwsh
         run: python -I packaging/tools/sinh_manifest.py --version $env:TMY_V --dist out --out out/kenh
+      # Chỉ khi bấm chạy tay để lấy gói thử: ai đăng nhập GitHub cũng tải được artifact của repo công khai.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: tmylink-windows-x64-goi
           path: out/

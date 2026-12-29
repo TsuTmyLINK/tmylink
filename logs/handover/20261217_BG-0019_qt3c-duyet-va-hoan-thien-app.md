@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0019
 - **Từ**: `agent-tsutmylink` - **Đến**: phiên sau của `agent-tsutmylink`
 - **Thời điểm**: 17/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 30/12/2026
 - **Thay cho**: BG-0016, BG-0017, BG-0018 (đã đóng). Còn đọc: `BG-0015` mục 2-3 (yêu cầu PR3c), `LO-0049` (chỉ còn spike)
 
 ## 1. Chủ dự án đã chốt (17/12/2026)
@@ -73,3 +73,4 @@ Linux, macOS, iOS: DỪNG (ADR-0009), không làm.
 
 - **Đã làm**: mục 3 điểm 1 XONG: rà opus (ĐẠT CÓ GÓP Ý, đã sửa: giấy phép Apache-2.0 biểu tượng, `Object.hasOwn`, test `giam_sat`), CI xanh, gộp #117 bằng `duyet-pr.py`, deploy production xanh, `/` và `/nhay/api/con-han` vẫn 302. Điểm 2 (PR3c staging) xong mã + hạ tầng 17/12, chờ 👤 nghiệm thu giao diện: phiếu `BG-0020`. Còn: điểm 3 trở đi; phiếu vẫn MỞ.
 - **Ngày**: 17/12/2026
+- **Đóng 30/12/2026**: QT3c, PR3c, QT4 xong; các việc còn lại theo dõi ở `docs/PLAN.md` Phase PH1 (thử máy thật: mục 7; câu chữ: mục 5; phát hành: mục 8).

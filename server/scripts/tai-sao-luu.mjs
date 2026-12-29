@@ -1,7 +1,7 @@
 // CHỦ DỰ ÁN chạy trên máy của mình: tải bản sao lưu đạt mới nhất của một đơn vị (hoặc của ngày chỉ định), giải mã, kiểm băm với sổ ở D1, ghi ra tệp .ndjson.gz để chọn ở
 // trang quản trị, mục "Khôi phục từ bản sao lưu" (runbook API-HA-TANG mục 5). Chỉ ĐỌC máy chủ.
-//   set -a; . <tệp khoá production>; . ~/.config/tsumind/cloudflare-tsumind-workers.env; set +a
-//   node scripts/tai-sao-luu.mjs --don-vi <mã> --ra <thư mục> [--ngay YYYY-MM-DD] [--moi-truong staging]
+//   set -a; . <tệp khoá production>; set +a
+//   tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- node scripts/tai-sao-luu.mjs --don-vi <mã> --ra <thư mục> [--ngay YYYY-MM-DD] [--moi-truong staging]
 // Tệp ra là BẢN RÕ (họ tên, trích yếu): xoá ngay sau khi khôi phục xong.
 import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';

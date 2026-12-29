@@ -41,7 +41,10 @@ jobs:
       pre: ${{ steps.v.outputs.pre }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 }
+      # Tệp điều kiện và mọi cổng đọc từ commit của thẻ ⇒ commit đó phải là mã đã duyệt trên main.
+      - name: Thẻ phải trỏ commit đã có trên main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo "::error::Thẻ $GITHUB_REF_NAME trỏ commit chưa có trên main"; exit 1; }
       - id: v
         run: |
           set -euo pipefail

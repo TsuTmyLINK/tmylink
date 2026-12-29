@@ -40,7 +40,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: admin/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Target WASM cho bộ kiểm liên kết (toolchain ghim trong rust-toolchain.toml)
         run: rustup target add wasm32-unknown-unknown
       - name: Bất biến cấu hình (workers_dev/preview_urls tắt, run_worker_first, D1 riêng, khớp network-egress.json)
@@ -120,7 +120,7 @@ jobs:
           node-version: "26.15.0"
           cache: npm
           cache-dependency-path: admin/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Cấu hình đủ để deploy (database_id, ACCESS_AUD không trống)
         run: node scripts/kiem-cau-hinh.mjs --deploy production
       - name: Dựng bộ kiểm liên kết WASM (Worker dùng từ QT3)
