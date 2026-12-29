@@ -116,10 +116,14 @@ Future<void> _runUnitTask(bool wake) async {
     share: wake
         ? null
         : (c) async {
-            // Lấy mã của Google có thể chậm ⇒ làm sau, không ăn vào hạn của phần chia sẻ.
+            // Hạn riêng trong 20 giây chung: phần này chậm không làm mất phần kia. Lượt đã dừng (có thể vừa bị thu hồi) thì không
+            // đăng ký mã nữa.
             try {
-              await _shareSystems(repo, settings, storage, c);
-            } finally {
+              await _shareSystems(repo, settings, storage, c).timeout(const Duration(seconds: 12));
+            } on Object {
+              // Lượt sau gửi lại.
+            }
+            if (repo.running) {
               await WakeRegistrar(
                 repo: repo,
                 source: wakeSource,

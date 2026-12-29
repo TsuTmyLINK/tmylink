@@ -179,12 +179,14 @@ Future<bool> _until(UnitRepository repo, Duration limit, bool Function(UnitRepos
 /// [onData] chạy ngay khi vừa nối và sau mỗi đợt thay đổi.
 Future<void> _settle(UnitRepository repo, Duration quiet, Duration limit, {Future<void> Function()? onData}) async {
   final clock = Stopwatch()..start();
+  // Chụp số đợt TRƯỚC khi thông báo: dữ liệu về giữa lúc đang thông báo phải được tính là đợt mới.
+  var revision = repo.revision;
   await onData?.call();
   while (repo.running) {
     final left = limit - clock.elapsed;
     if (left <= Duration.zero) return;
-    final revision = repo.revision;
     if (!await _until(repo, left < quiet ? left : quiet, (r) => r.revision != revision || !r.running)) return;
+    revision = repo.revision;
     if (repo.running) await onData?.call();
   }
 }

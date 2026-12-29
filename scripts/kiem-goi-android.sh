@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Kiểm gói Android đã dựng (chưa cần ký): quyền gộp, dịch vụ đánh thức FCM, mã đo lường, cấu hình Firebase, bí danh kích hoạt.
+# Kiểm gói Android đã dựng (chưa cần ký): quyền gộp, dịch vụ đánh thức FCM, mã đo lường, cấu hình Firebase, bí danh kích hoạt
+# (trạng thái bật của bí danh chỉ đọc được ở APK).
 # Dùng ở flutter.yml và release.yml. Cách gọi: kiem-goi-android.sh <github|play> <tệp .apk|.aab>
 set -euo pipefail
 kenh=${1:?thiếu kênh}; goi=${2:?thiếu tệp gói}
@@ -31,6 +32,7 @@ case "$goi" in
     "$aapt2" dump permissions "$goi" | sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" | sort -u > "$tam/quyen"
     "$aapt2" dump xmltree --file AndroidManifest.xml "$goi" > "$tam/manifest"
     "$aapt2" dump resources "$goi" > "$tam/tai-nguyen"
+    mau='string/%s\b'
     grep -A4 'name(0x01010003)="[^"]*\.UnitActivationLink"' "$tam/manifest" > "$tam/bi-danh" || bao "thiếu bí danh UnitActivationLink"
     grep -q 'enabled(0x0101000e)=true' "$tam/bi-danh" || bao "bí danh UnitActivationLink chưa bật"
     ;;
@@ -40,7 +42,9 @@ case "$goi" in
     unzip -p "$goi" base/resources.pb > "$tam/tai-nguyen"
     # Ba quyền dưới chỉ là khoá bảo vệ thành phần của thư viện, app không xin; AAB không tách được hai loại.
     printf '%s\n' android.permission.DUMP android.permission.BIND_JOB_SERVICE com.google.android.c2dm.permission.SEND >> "$tam/cho-phep"
-    grep -aoE '[A-Za-z0-9_.]*\.permission\.[A-Z0-9_]+' "$tam/manifest" | sort -u > "$tam/quyen" || true
+    mau='%s'
+    grep -aq 'com\.tsumind\.tmylink\.UnitActivationLink' "$tam/manifest" || bao "thiếu bí danh UnitActivationLink"
+    grep -aoE '[A-Za-z0-9_.]*\.permission\.[A-Z0-9_]+|com\.android\.vending\.[A-Z_]+' "$tam/manifest" | sort -u > "$tam/quyen" || true
     ;;
   *) echo "tệp lạ: $goi" >&2; exit 2 ;;
 esac
@@ -60,7 +64,8 @@ fi
 grep -aq 'com\.tsumind\.tmylink\.WakeService' "$tam/manifest" || bao "thiếu WakeService"
 if grep -aEqi 'crashlytics|AppMeasurement|google_analytics|AD_ID' "$tam/manifest"; then bao "có mã đo lường"; fi
 for chuoi in project_id google_app_id gcm_defaultSenderId google_api_key; do
-  grep -aq "$chuoi" "$tam/tai-nguyen" || bao "thiếu chuỗi $chuoi"
+  # shellcheck disable=SC2059  # mẫu cố định ở trên
+  grep -aq "$(printf "$mau" "$chuoi")" "$tam/tai-nguyen" || bao "thiếu chuỗi $chuoi"
 done
 unzip -l "$goi" > "$tam/ds"
 grep -q 'lib/arm64-v8a/libtmylink_ffi.so' "$tam/ds" || bao "thiếu lõi Rust"

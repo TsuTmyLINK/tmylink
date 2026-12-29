@@ -281,6 +281,25 @@ void main() {
       expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
     });
 
+    test('nối xong rồi im lặng ⇒ thời gian chờ yên cũng bị trần chung cắt', () async {
+      final u = unitPlatform(role: 'cong_chuc');
+      final clock = Stopwatch()..start();
+      final r = runUnitBackground(
+        repo: u.platform.unitData!,
+        notifier: u.platform.notifier,
+        settings: settings,
+        localizations: AppLocalizationsVi(),
+        now: u.platform.now,
+        wake: true,
+        quiet: const Duration(seconds: 30),
+        overall: const Duration(milliseconds: 600),
+      );
+      await _tick();
+      u.engine.emit(UnitEventKind.online);
+      expect(await r, UnitBackgroundResult.synced);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
+    });
+
     test('lượt 15 phút khi máy khoá, hoặc đánh thức mà chỉ mất mạng ⇒ không báo chung', () async {
       final u = unitPlatform(role: 'cong_chuc');
       u.platform.notifier.allowed = true;
