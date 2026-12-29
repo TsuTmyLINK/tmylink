@@ -24,7 +24,8 @@
 
 - **30/12 - PH1**: bộ quy ước lên `v13.181.0` (PR #244). Nghiệm thu staging trên `main` sau #242: 59/59 ĐẠT, gồm sao lưu, khôi phục, tệp 30 MiB, bản xuất. Lượt đầu trượt bản xuất do
   esbuild đi nhầm vào liên kết `~/projects/tsutmylink` (chỉ ở máy này), đã sửa ở `xuat-don-vi.mjs`. Token Cloudflare nay lấy từ kho (`tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers`),
-  runbook đã đổi. Câu chữ website và `PRIVACY.md` đã chốt theo ủy quyền 30/12 (PR nháp #236, gộp lúc phát hành). Rà độc lập TT8 (hai lượt opus: máy chủ, app) đang chạy.
+  runbook đã đổi. Câu chữ website và `PRIVACY.md` đã chốt theo ủy quyền 30/12 (PR nháp #236, gộp lúc phát hành). Rà độc lập TT8 XONG, không mức cao, đã sửa 3 mức vừa (PR #246,
+  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 gắn Firebase vào `tmylink-tsumind`, 👤 duyệt deploy API/Admin mới nhất, rồi nghiệm thu production bằng đơn vị giả.
 - **29/12 - PH1**: mục 2 XONG - danh bạ production bản số 1 (10 mục, 5 nhóm) đã phát, bộ cài mang sẵn đúng byte (`crates/tmylink-core/danhba/production.bin`).
   PR #239 (FCM phần máy chủ) đã gộp, staging đã deploy. Firebase: dự án Google Cloud `tmylink-tsumind` đã tạo, chờ gắn Firebase (👤 chấp nhận điều khoản).
   👤 còn: duyệt deploy production `API`/`Admin` đang chờ (không gấp).

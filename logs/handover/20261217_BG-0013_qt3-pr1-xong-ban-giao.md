@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0013
 - **Từ**: `agent-tsutmylink` - **Đến**: phiên sau của `agent-tsutmylink`
 - **Thời điểm**: 17/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 30/12/2026
 
 ## 1. Đã xong
 
@@ -41,3 +41,4 @@ PR2 XONG (nhánh `qt3/danh-ba-soan-nhap`, 102 test, rà opus ĐẠT CÓ GÓP Ý;
 - Lệnh nhập `nhap-tu-goi.mjs` không ghi `dm_nguoi_sua` (FK tới tai_khoan) ⇒ PR3 coi nháp chưa từng phát hành (`ban_phat` trống) là phải có người duyệt thứ hai, hoặc thêm cờ nháp-từ-lệnh-nhập.
 - Worker ký kiểm lại cả bản phát bằng chính lõi Rust (NFC `Maybe`, ký tự bidi/độ rộng 0 còn lọt ở `hienThi`; lõi cũng chỉ chặn control).
 - Bảng `ban_phat` đã có trong migration 0003; PR3 chỉ thêm logic.
+- **Đóng 30/12/2026**: PR3 xong qua PR3a, 3b, 3c; staging nghiệm thu 17/12 (BG-0020), bản production số 1 phát 29/12/2026.

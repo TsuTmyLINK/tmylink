@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0014
 - **Từ**: `agent-tsutmylink` - **Đến**: phiên sau của `agent-tsutmylink`
 - **Thời điểm**: 17/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 30/12/2026
 
 ## 1. Đã xong
 
@@ -26,3 +26,4 @@ Theo kế hoạch "Thiết kế chính" (BG-0013 mục 2 + kế hoạch QT3 PR3)
 ## 4. Kết quả xử lý
 
 (điền khi xong)
+- **Đóng 30/12/2026**: PR3b, PR3c và QT4 đã xong theo các lưu ý ở mục 3; bản production số 1 phát 29/12/2026, `kiem-ban-phat.mjs --env production` đạt.

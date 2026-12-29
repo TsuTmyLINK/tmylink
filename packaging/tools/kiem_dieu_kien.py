@@ -14,7 +14,7 @@ import sys
 
 GOC = pathlib.Path(__file__).resolve().parents[2]
 TEP = GOC / "data" / "phat-hanh" / "dieu-kien-don-vi.json"
-BAT_BUOC = ("hop_dong_xu_ly_du_lieu", "cong_bo_rieng_tu", "ra_doc_lap_w1_w8")
+BAT_BUOC = ("may_chu_production", "hop_dong_xu_ly_du_lieu", "cong_bo_rieng_tu", "ra_doc_lap_w1_w8")
 
 
 def tep_bang_chung(bang_chung: object, goc: pathlib.Path) -> bool:

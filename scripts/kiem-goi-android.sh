@@ -76,7 +76,8 @@ thuoc_tinh() {
     END { chot(); exit !dat }' "$tam/cay"
 }
 thuoc_tinh service com.tsumind.tmylink.WakeService 'exported.0x01010010.=false' || bao "WakeService không khai exported=false"
-for khoa in firebase_messaging_auto_init_enabled firebase_data_collection_default_enabled delivery_metrics_exported_to_big_query_enabled; do
+for khoa in firebase_messaging_auto_init_enabled firebase_data_collection_default_enabled delivery_metrics_exported_to_big_query_enabled \
+  firebase_messaging_notification_delegation_enabled; do
   thuoc_tinh meta-data "$khoa" 'value.0x01010024.=false' || bao "$khoa phải là false"
 done
 if grep -aEqi 'crashlytics|AppMeasurement|google_analytics|AD_ID' "$tam/manifest"; then bao "có mã đo lường"; fi

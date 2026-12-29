@@ -1148,7 +1148,7 @@ máy lãnh đạo; nhắc quá hạn đúng 07:30. **Mô hình**: Opus → Sonne
 
 ### Phase TT8 - Gia cố, pháp lý, ra mắt hệ thống tập trung
 
-- [ ] Rà độc lập opus toàn hệ (API, DO, quyền, giao thức, app, FCM); kiểm thử xâm nhập ma trận quyền bằng công cụ tự viết; sửa hết mức cao
+- [x] (30/12/2026, `docs/security/ra-doc-lap-tt8.md`) Rà độc lập opus toàn hệ (API, DO, quyền, giao thức, app, FCM); kiểm thử xâm nhập ma trận quyền bằng công cụ tự viết; sửa hết mức cao
   - [x] Công cụ thử xâm nhập theo thời gian `server/test/xam-nhap.test.ts` (25/12/2026): lệnh ngẫu nhiên của mọi vai trò xen đổi quyền, khoá; đối chiếu từng người
     thấy gì với bộ phán quyết viết tay. Chạy 3 hạt giống ở mỗi PR, chạy dài bằng `XAM_NHAP=<hạt>:<số hạt>:<số bước>`
   - [x] Rà máy chủ + trang quản trị (25/12/2026): 0 cao, 1 vừa, 5 thấp. Đã sửa: trần theo số lệnh, niêm phong nơi cũ khi chuyển đơn vị, lịch sao lưu sống lại
@@ -1156,7 +1156,7 @@ máy lãnh đạo; nhắc quá hạn đúng 07:30. **Mô hình**: Opus → Sonne
     nơi cũ đóng hẳn sau khi chuyển, tệp bị từ chối tính chung trần. Trần lệnh hợp lệ siết lại ở Phase KP0. Chấp nhận: suy ra khoá/mở khoá (THREAT_MODEL mục 4)
   - [x] Rà app + giao thức (25/12/2026): 0 cao, 2 vừa, 6 thấp. Đã sửa ở mốc E: khoá TPM lỗi tạm không còn bị báo mất khoá, hạn 15 giây bắt tay TLS, dừng
     được khi kẹt lúc nối, `429` chỉ hoãn gửi, dọn dữ liệu và hộp thoại khi bị thu hồi, báo số việc chưa gửi sẽ mất. Rà lại bản sửa: 5 góp ý thấp, đã sửa
-  - [ ] FCM: rà khi làm TT5 mốc C (chờ O7)
+  - [x] FCM: rà mã xong 30/12/2026; thử trên máy thật ở PH1 mục 3 và 7
 - [x] Tải thử: 1 đơn vị 50 tài khoản, 20.000 văn bản; đo p95 đồng bộ, thời gian kích hoạt, hạn mức Cloudflare (25/12/2026, `server/scripts/tai-thu.mjs`,
   máy chủ cục bộ workerd trên máy phát triển - staging gói Free chỉ cho 100.000 dòng ghi/ngày). Đẩy tới 50 máy: p50 26 ms, p95 42 ms. Kích hoạt + mở phiên 50 máy
   cùng lúc: p95 1,1 giây. Nối lại 50 máy cùng lúc: p95 1,0 giây. Ảnh chụp đầu 50 máy cùng lúc: 190 giây ⇒ 19,5 giây sau khi bỏ truy vấn con thừa và
@@ -1339,12 +1339,12 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 - [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); còn: gắn Firebase vào `tmylink-tsumind`, đặt secret `FCM_TAI_KHOAN` + biến `TMY_FCM`, thử trên staging và máy thật
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
-- [ ] 6. Rà độc lập toàn hệ (TT8), chạy lại nghiệm thu staging (KP0), 👤 điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
+- [ ] 6. Rà độc lập toàn hệ (TT8, xong 30/12), chạy lại nghiệm thu staging (KP0, 59/59 ngày 30/12), 👤 còn điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
 - [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; thí điểm một đơn vị (O8)
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
 
 Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
-- [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; cả 4 điều kiện đang chưa đạt)
+- [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; từ 30/12 gồm: máy chủ production, hợp đồng với đơn vị, công bố riêng tư, rà độc lập; mới đạt rà độc lập)
 - [x] `docs/certification/microsoft-store.md` viết lại theo chế độ Đơn vị, bỏ đồng bộ mạng nội bộ (27/12/2026)
 - [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5). Nội dung đã viết ở PR nháp #236, **chỉ gộp lúc phát hành**; thêm FCM thì sửa tiếp `/privacy`
 - [ ] `assetlinks.json` thêm vân tay Play App Signing
