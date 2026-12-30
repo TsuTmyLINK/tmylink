@@ -1354,7 +1354,8 @@ Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trư�
 - [ ] Trước khi phát hành: xác nhận không máy nào kích hoạt bằng bản dựng từ `39e6445` hoặc `9a9c31d`; hồ sơ của chúng không ghi máy chủ nên bản
       mới sẽ dọn như dữ liệu thử (rà PR #235)
 - [x] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (27/12/2026)
-- [x] Kiểm bí danh App Link đang bật cả trên AAB `play` (`kiem-goi-android.sh`, 30/12/2026); bí danh bật theo cùng cờ `TMY_UNIT` nên cũng là phép kiểm cờ tới bản dựng (rà PR #235)
+- [x] Kiểm bí danh App Link đang bật cả trên AAB `play` (`kiem-goi-android.sh`, 30/12/2026); phép kiểm chứng minh cờ `TMY_UNIT` đã tới bản dựng, không phân biệt `production` với
+      `staging` vì cả hai đều bật bí danh; giá trị `production` ghi cứng trong `release.yml` (rà PR #235)
 - [x] Hồ sơ đơn vị trên máy ghi môi trường máy chủ: bản chính thức cài đè bản thử thì tự dọn dữ liệu thử; chiều ngược lại không dùng và không xoá (27/12/2026)
 - [x] (27/12/2026) Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
 - [x] `docs/security/{masvs-l2,asvs-l2}.md`: phạm vi đã có máy chủ đơn vị, các chương máy chủ ghi "chờ rà TT8" (27/12/2026)
