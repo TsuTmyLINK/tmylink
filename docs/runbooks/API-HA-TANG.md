@@ -112,6 +112,10 @@ Bước `sau` phải chạy cùng một nơi với bước `truoc` (mốc so sá
 4. Cấp mã mới cho Văn thư, chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc sau`: đơn vị đã sang bản khôi phục, văn bản, việc đã giao và hai tệp còn đúng từng byte, ghi tiếp được.
 5. Xoá `~/khoi-phuc-thu` (bản rõ). Ngừng sử dụng đơn vị giả theo mục 5a; vẫn phải bấm "Xác nhận đã trao bản xuất" với lý do "đơn vị giả", không thì máy chủ giữ mãi.
 
+**Kết quả đã ghi (bằng chứng cho `data/phat-hanh/dieu-kien-don-vi.json`, mục `may_chu_production`)**: ngày 27/12/2026, trên máy chủ production, bước `truoc` và `sau` đều ĐẠT
+(#228, #230): kích hoạt và quyền đúng, giao việc đúng, tệp 100 KB và 30 MiB gửi và tải đúng từng byte (30 MiB gửi trong 5,5 giây), khôi phục từ bản sao lưu 02:30 có chuyển
+đúng số văn bản và tệp, đăng nhập lại sau 15 phút đạt. Máy chủ production nay chạy `558887a`; bộ thử staging 59/59 ngày 30/12 đạt.
+
 `tai-sao-luu.mjs` cũng là cách lấy bản sao lưu khi phải khôi phục đơn vị thật (mục 5); dữ liệu đã hỏng từ trước bản mới nhất thì thêm `--ngay YYYY-MM-DD`.
 
 ## 4. Sao lưu
