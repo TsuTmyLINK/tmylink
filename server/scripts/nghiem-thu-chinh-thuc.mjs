@@ -191,7 +191,7 @@ const pdf = (co) => {
   return p;
 };
 
-if (!cucBo && a.buoc !== 'danh-thuc') await kiemDuongGui();
+if (!cucBo && (a['chi-do'] || a.buoc !== 'danh-thuc')) await kiemDuongGui();
 if (a['chi-do']) process.exit(0);
 
 const suc = await (await fetch(`${GOC}/v1/suc-khoe`)).json();
@@ -241,7 +241,11 @@ if (a.buoc === 'truoc') {
   const cc = [...(await docBanGhi(ld, 'tai_khoan'))].filter(([, t]) => t.vai_tro === 'cong_chuc' && t.bo_phan);
   if (cc.length !== 1) dung(`cần đúng một công chức có bộ phận, đang có ${String(cc.length)}`);
   const [idCc, tkCc] = cc[0];
-  for (let lan = 1; ; lan++) {
+  // `toi_luc` chỉ cho biết app đã nhận, không cho biết nhờ đường nào: app còn mở hoặc lượt nền 15 phút rơi đúng lúc cũng ra kết quả này.
+  // Vì vậy phải đủ 3 lượt nhận được, mỗi lượt đôn đốc sau ít nhất 2 phút đóng app.
+  const CAN = 3;
+  let nhan = 0;
+  for (let lan = 1; nhan < CAN; lan++) {
     await dangNhap(ld);
     const vb = uuid7();
     const t = await lenh(ld, { loai: 'tao_van_ban', id: vb, du_lieu: { chieu: 'den', so_ky_hieu: `${String(lan)}/THU-FCM`, trich_yeu: 'Văn bản giả thử đánh thức', do_khan: 0 } });
@@ -249,10 +253,11 @@ if (a.buoc === 'truoc') {
     const g = await lenh(ld, { loai: 'giao_viec', id: vb, base_version: t.ban_ghi?.version, du_lieu: { bo_phan_chu_tri: tkCc.bo_phan, nguoi_chu_tri: idCc, han_xu_ly: '2099-01-01' } });
     kiem(g.ket_qua === 'ap', `lượt ${String(lan)}: giao việc${g.ma_loi ? ` (${g.ma_loi})` : ''}`);
     if (g.ket_qua !== 'ap') break;
-    process.stdout.write('Đóng app trên điện thoại, chờ 2 phút rồi Enter để đôn đốc (gõ x rồi Enter để thôi): ');
+    process.stdout.write('Mở app một lần cho việc mới hiện ra, đóng app rồi Enter; công cụ tự chờ 2 phút trước khi đôn đốc (gõ x rồi Enter để thôi): ');
     const r = await dong.next();
     process.stdout.write('\n');
     if (r.done || r.value.trim() !== '') break;
+    if (!cucBo) await new Promise((x) => setTimeout(x, 120_000));
     await dangNhap(ld);
     const d = await lenh(ld, { loai: 'don_doc', du_lieu: { van_ban: vb, nguoi_nhan: [idCc], loi_nhan: 'Nhắc giả thử đánh thức' } });
     kiem(d.ket_qua === 'ap', `lượt ${String(lan)}: đôn đốc${d.ma_loi ? ` (${d.ma_loi})` : ''}`);
@@ -263,7 +268,9 @@ if (a.buoc === 'truoc') {
       if ([...(await docBanGhi(ld, 'don_doc')).values()].some((x) => x.van_ban === vb && x.toi_luc)) toi = Date.now() - luc;
     }
     kiem(toi !== null, `lượt ${String(lan)}: ${toi === null ? 'sau 60 giây app chưa nhận' : `app nhận trong ${String(Math.round(toi / 1000))} giây`}`);
+    if (toi !== null) nhan++;
   }
+  kiem(nhan >= CAN, `app nhận được ${String(nhan)}/${String(CAN)} lượt cần có`);
 } else {
   let nho;
   try {
