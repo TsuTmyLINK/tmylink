@@ -2,7 +2,8 @@
 // Máy chủ chính thức không có đường /thu/, nên kịch bản đi đúng đường của app: mã kích hoạt lấy ở trang quản trị, khoá P-256, phiên, lệnh, tệp.
 //   node scripts/nghiem-thu-chinh-thuc.mjs --buoc truoc    hỏi 3 mã (văn thư, lãnh đạo, công chức), tạo văn bản và tệp, thử quyền
 //   node scripts/nghiem-thu-chinh-thuc.mjs --buoc sau      hỏi 1 mã (văn thư) sau khi khôi phục có chuyển: dữ liệu và tệp còn đúng
-//   node scripts/nghiem-thu-chinh-thuc.mjs --chi-do        chỉ đo đường gửi lên, không hỏi mã, không ghi gì
+//   node scripts/nghiem-thu-chinh-thuc.mjs --buoc danh-thuc hỏi 1 mã (lãnh đạo), đôn đốc công chức giả đang dùng app Android: thử FCM (mục 2b)
+//   node scripts/nghiem-thu-chinh-thuc.mjs --chi-do     chỉ đo đường gửi lên, không hỏi mã, không ghi gì
 // Mã gõ vào không hiện ra và không được ghi lại. Khoá thiết bị giả chỉ ở bộ nhớ. Dừng ngay nếu tên đơn vị không có chữ "thử".
 import { createHash, randomBytes, webcrypto } from 'node:crypto';
 import { lookup } from 'node:dns';
@@ -20,7 +21,7 @@ const dung = (m) => {
   console.error(`LỖI: ${m}`);
   process.exit(2);
 };
-if (a['chi-do'] !== true && a.buoc !== 'truoc' && a.buoc !== 'sau') dung('cần --buoc truoc hoặc --buoc sau');
+if (a['chi-do'] !== true && !['truoc', 'sau', 'danh-thuc'].includes(a.buoc)) dung('cần --buoc truoc, --buoc sau hoặc --buoc danh-thuc');
 if (a['cuc-bo'] !== undefined && !/^\d{4,5}$/.test(a['cuc-bo'])) dung('--cuc-bo là số cổng của chay-cuc-bo.sh');
 const cucBo = a['cuc-bo'] !== undefined;
 const GOC = cucBo ? `http://127.0.0.1:${a['cuc-bo']}` : 'https://api-tmylink.tsumind.com';
@@ -170,17 +171,18 @@ const taiTep = async (m, id) => {
   const r = await fetch(`${GOC}/v1/tep/${id}`, { headers: { authorization: `Bearer ${m.phien}` } });
   return { status: r.status, bam: sha(Buffer.from(await r.arrayBuffer())) };
 };
-async function docVanBan(m) {
+async function docBanGhi(m, kieu) {
   const ra = new Map();
   for (let trang = ''; ; ) {
     const r = await fetch(`${GOC}/v1/anh-chup${trang}`, { headers: { authorization: `Bearer ${m.phien}` } });
     if (r.status !== 200) dung(`ảnh chụp trả ${r.status}`);
     const j = await r.json();
-    for (const b of j.ban_ghi) if (b.kieu === 'van_ban') ra.set(b.id, b.du_lieu);
+    for (const b of j.ban_ghi) if (b.kieu === kieu) ra.set(b.id, b.du_lieu);
     if (j.trang_tiep === null) return ra;
     trang = `?trang=${encodeURIComponent(j.trang_tiep)}`;
   }
 }
+const docVanBan = (m) => docBanGhi(m, 'van_ban');
 const pdf = (co) => {
   const p = Buffer.alloc(co, 0x20);
   p.write('%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n');
@@ -189,7 +191,7 @@ const pdf = (co) => {
   return p;
 };
 
-if (!cucBo) await kiemDuongGui();
+if (!cucBo && (a['chi-do'] || a.buoc !== 'danh-thuc')) await kiemDuongGui();
 if (a['chi-do']) process.exit(0);
 
 const suc = await (await fetch(`${GOC}/v1/suc-khoe`)).json();
@@ -233,6 +235,42 @@ if (a.buoc === 'truoc') {
   mkdirSync(THU_MUC, { recursive: true, mode: 0o700 });
   writeFileSync(TEP_NHO, `${JSON.stringify({ don_vi: vt.dv, van_ban: vb, trich_yeu: chu, version, tep })}\n`, { mode: 0o600 });
   console.log(`\nĐơn vị: ${vt.dv}\nĐã ghi mốc so sánh vào ${TEP_NHO}`);
+} else if (a.buoc === 'danh-thuc') {
+  // Máy Android của công chức giả phải kích hoạt trước và đã cho phép thông báo. Mỗi lượt một văn bản mới: cùng văn bản chỉ đôn đốc được một lần trong 60 phút.
+  const ld = await vaoMay('lãnh đạo', 'lanh_dao', await hoiMa('lãnh đạo'));
+  const cc = [...(await docBanGhi(ld, 'tai_khoan'))].filter(([, t]) => t.vai_tro === 'cong_chuc' && t.bo_phan);
+  if (cc.length !== 1) dung(`cần đúng một công chức có bộ phận, đang có ${String(cc.length)}`);
+  const [idCc, tkCc] = cc[0];
+  // `toi_luc` chỉ cho biết app đã nhận, không cho biết nhờ đường nào: app còn mở hoặc lượt nền 15 phút rơi đúng lúc cũng ra kết quả này.
+  // Vì vậy phải đủ 3 lượt nhận được, mỗi lượt đôn đốc sau ít nhất 2 phút đóng app.
+  const CAN = 3;
+  let nhan = 0;
+  for (let lan = 1; nhan < CAN; lan++) {
+    await dangNhap(ld);
+    const vb = uuid7();
+    const t = await lenh(ld, { loai: 'tao_van_ban', id: vb, du_lieu: { chieu: 'den', so_ky_hieu: `${String(lan)}/THU-FCM`, trich_yeu: 'Văn bản giả thử đánh thức', do_khan: 0 } });
+    kiem(t.ket_qua === 'ap', `lượt ${String(lan)}: tạo văn bản${t.ma_loi ? ` (${t.ma_loi})` : ''}`);
+    const g = await lenh(ld, { loai: 'giao_viec', id: vb, base_version: t.ban_ghi?.version, du_lieu: { bo_phan_chu_tri: tkCc.bo_phan, nguoi_chu_tri: idCc, han_xu_ly: '2099-01-01' } });
+    kiem(g.ket_qua === 'ap', `lượt ${String(lan)}: giao việc${g.ma_loi ? ` (${g.ma_loi})` : ''}`);
+    if (g.ket_qua !== 'ap') break;
+    process.stdout.write('Mở app một lần cho việc mới hiện ra, đóng app rồi Enter; công cụ tự chờ 2 phút trước khi đôn đốc (gõ x rồi Enter để thôi): ');
+    const r = await dong.next();
+    process.stdout.write('\n');
+    if (r.done || r.value.trim() !== '') break;
+    if (!cucBo) await new Promise((x) => setTimeout(x, 120_000));
+    await dangNhap(ld);
+    const d = await lenh(ld, { loai: 'don_doc', du_lieu: { van_ban: vb, nguoi_nhan: [idCc], loi_nhan: 'Nhắc giả thử đánh thức' } });
+    kiem(d.ket_qua === 'ap', `lượt ${String(lan)}: đôn đốc${d.ma_loi ? ` (${d.ma_loi})` : ''}`);
+    const luc = Date.now();
+    let toi = null;
+    while (toi === null && Date.now() - luc < 60_000) {
+      await new Promise((x) => setTimeout(x, 3000));
+      if ([...(await docBanGhi(ld, 'don_doc')).values()].some((x) => x.van_ban === vb && x.toi_luc)) toi = Date.now() - luc;
+    }
+    kiem(toi !== null, `lượt ${String(lan)}: ${toi === null ? 'sau 60 giây app chưa nhận' : `app nhận trong ${String(Math.round(toi / 1000))} giây`}`);
+    if (toi !== null) nhan++;
+  }
+  kiem(nhan >= CAN, `app nhận được ${String(nhan)}/${String(CAN)} lượt cần có`);
 } else {
   let nho;
   try {

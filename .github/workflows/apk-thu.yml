@@ -11,6 +11,8 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.50.3'
   FLUTTER_COMMIT: '493b58a7f990b9f69491a0116208c713946ece77'
+  # SHA-256 chứng thư debug của máy thử `dell` (công khai, không phải bí mật).
+  VAN_TAY_MAY_THU: '88c47783af1fb9b3b09bd37808b60c83aec2c601acc35cb81b81f301617b748d'
 
 jobs:
   apk:
@@ -32,6 +34,11 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: '17' }
+      # App tự so chứng thư ký với vân tay ghim lúc dựng (THREAT_MODEL T29) và chặn bản ký khoá khác. Phép kiểm vẫn bật: bản chép trong lượt chạy này ghim
+      # khoá debug của máy thử thay cho khoá phát hành; tệp trong repo và release.yml không đổi. Tệp đính kèm ký bằng khoá debug của máy chạy nên chưa dùng
+      # được: phải ký lại tại máy thử (runbook API-HA-TANG mục 2b).
+      - name: Ghim vân tay khoá debug của máy thử
+        run: echo "$VAN_TAY_MAY_THU" > data/android/apk-signing-cert.sha256
       - name: Dựng APK (kênh github, máy chủ production, FCM thật)
         working-directory: apps/tmylink
         env:

@@ -77,6 +77,19 @@ Website vẫn ở Environment `production` và tự lên.
 5. Tài khoản dịch vụ riêng cho máy chủ, chỉ vai trò tự tạo có quyền `cloudmessaging.messages.create`; khoá vào `FCM_TAI_KHOAN` theo mục 2 điểm 9.
 6. Kiểm: máy chủ thử đánh thức được một máy Android đang đóng app; APK không có mã đo lường (job `android` trong `flutter.yml`).
 
+**Thử đánh thức từ máy chủ chính thức** (chỉ với "Đơn vị thử nghiệm", mục 3a). APK ký khoá debug bị chặn ở hai nơi, đều đúng thiết kế: app tự kiểm chứng thư ký
+("Phiên bản không chính thức"), và khoá API Android của Firebase chỉ nhận vân tay bản phát hành (31/12/2026: vân tay phát hành `200`, vân tay khác `403`). Vì vậy:
+
+1. 👤 Google Cloud Console, dự án `tmylink-tsumind`, API và dịch vụ > Thông tin xác thực > khoá API Android: thêm tạm một dòng gói `com.tsumind.tmylink` với SHA-1
+   của khoá debug máy thử (`keytool -list -v -keystore ~/.android/debug.keystore`). Giữ nguyên dòng của bản phát hành. Thử xong thì xoá dòng tạm.
+2. Chạy workflow "APK thử" trên `main`, tải tệp về, ký lại bằng `apksigner sign --ks ~/.android/debug.keystore`, cài lên máy thử.
+   Máy đang có bản ký khoá khác (bản phát hành hoặc APK thử cũ) thì phải gỡ trước, hệ điều hành không cho cài đè; bản phát hành có dữ liệu thật thì dùng máy khác.
+3. Kích hoạt app bằng mã của tài khoản Công chức giả, cho phép thông báo. Chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc danh-thuc`, gõ mã của Lãnh đạo giả,
+   rồi đóng app và làm theo lời nhắc. Màn hình điện thoại phải đang mở khoá: máy khoá vẫn hiện thông báo chung nhưng chưa ký được nên không báo đã nhận.
+4. Đạt khi công cụ báo ĐẠT (đủ 3 lượt "app nhận trong ... giây") và thông báo không lộ trích yếu. Công cụ chỉ biết app đã nhận, không biết nhờ FCM: app còn mở
+   hoặc lượt nền 15 phút rơi đúng lúc cũng ra kết quả này, nên phải đóng app thật và nhìn thông báo hiện trên máy.
+5. Dọn: xoá dòng vân tay tạm, gỡ app thử, thu hồi hai thiết bị ở trang quản trị. Văn bản giả còn lại trong "Đơn vị thử nghiệm" không cần xoá.
+
 ## 3. Nghiệm thu staging (TT1)
 
 ```sh
