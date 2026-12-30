@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Kiểm gói Android đã dựng (chưa cần ký): quyền gộp, dịch vụ đánh thức FCM, mã đo lường, cấu hình Firebase, bí danh kích hoạt
-# (trạng thái bật của bí danh chỉ đọc được ở APK).
+# Kiểm gói Android đã dựng (chưa cần ký): quyền gộp, dịch vụ đánh thức FCM, mã đo lường, cấu hình Firebase, bí danh kích hoạt đang bật
+# (cùng cờ TMY_UNIT với chế độ Đơn vị trong mã Dart).
 # Dùng ở flutter.yml và release.yml. Cách gọi: kiem-goi-android.sh <github|play> <tệp .apk|.aab>
 set -euo pipefail
 kenh=${1:?thiếu kênh}; goi=${2:?thiếu tệp gói}
@@ -34,8 +34,6 @@ case "$goi" in
     cp "$tam/manifest" "$tam/cay"
     "$aapt2" dump resources "$goi" > "$tam/tai-nguyen"
     mau='string/%s\b'
-    grep -A4 'name(0x01010003)="[^"]*\.UnitActivationLink"' "$tam/manifest" > "$tam/bi-danh" || bao "thiếu bí danh UnitActivationLink"
-    grep -q 'enabled(0x0101000e)=true' "$tam/bi-danh" || bao "bí danh UnitActivationLink chưa bật"
     ;;
   *.aab)
     # Manifest và tài nguyên của AAB là protobuf: chuỗi nằm nguyên văn, byte độ dài đứng trước có thể trông như một chữ cái.
@@ -48,7 +46,6 @@ case "$goi" in
     # Ba quyền dưới chỉ là khoá bảo vệ thành phần của thư viện, app không xin; AAB không tách được hai loại.
     printf '%s\n' android.permission.DUMP android.permission.BIND_JOB_SERVICE com.google.android.c2dm.permission.SEND >> "$tam/cho-phep"
     mau='%s'
-    grep -aq 'com\.tsumind\.tmylink\.UnitActivationLink' "$tam/manifest" || bao "thiếu bí danh UnitActivationLink"
     grep -aoE '[A-Za-z0-9_.]*\.permission\.[A-Z0-9_]+|com\.android\.vending\.[A-Z_]+' "$tam/manifest" | sort -u > "$tam/quyen" || true
     ;;
   *) echo "tệp lạ: $goi" >&2; exit 2 ;;
@@ -75,6 +72,7 @@ thuoc_tinh() {
     /^ *A: / && dung { if (index($0, ten)) co_ten = 1; if ($0 ~ tt "( |$)") co_tt = 1 }
     END { chot(); exit !dat }' "$tam/cay"
 }
+thuoc_tinh activity-alias com.tsumind.tmylink.UnitActivationLink 'enabled.0x0101000e.=true' || bao "thiếu bí danh UnitActivationLink hoặc bí danh chưa bật"
 thuoc_tinh service com.tsumind.tmylink.WakeService 'exported.0x01010010.=false' || bao "WakeService không khai exported=false"
 for khoa in firebase_messaging_auto_init_enabled firebase_data_collection_default_enabled delivery_metrics_exported_to_big_query_enabled \
   firebase_messaging_notification_delegation_enabled; do
