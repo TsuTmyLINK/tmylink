@@ -61,8 +61,9 @@ Website vẫn ở Environment `production` và tự lên.
 
 ## 2b. Firebase chỉ FCM cho app Android (ADR-0030)
 
-> Hiện trạng 30/12/2026: điểm 1, 2, 4, 5 xong; điểm 3 còn thiếu vân tay Play App Signing (thêm khi có bản trên Play); điểm 6 mới kiểm phần máy chủ: staging lấy được
-> token Google, gửi mã giả sai khuôn thì nhận `400 INVALID_ARGUMENT`, không phải lỗi khoá hay quyền. Máy Android thật chưa thử (PLAN PH1 mục 7).
+> Hiện trạng 30/12/2026: điểm 1, 2, 4, 5 xong; điểm 3 còn thiếu vân tay Play App Signing (thêm khi có bản trên Play); điểm 6 đạt trên staging với máy thật (Samsung
+> SM-M325FV, Android 13): app đã đóng, đôn đốc gửi 18:05:58, hệ thống dựng tiến trình qua `FirebaseInstanceIdReceiver` 18:06:00, thông báo hiện 18:06:01 và không lộ trích yếu.
+> Chưa gửi FCM từ production; chưa thử tin có sẵn chữ (`notification`, `proxy: ALLOW`) (PLAN PH1 mục 7).
 > Vai trò `tmylinkGuiFcm`, tài khoản dịch vụ `tmylink-may-chu-fcm`, hai khoá riêng: staging (tên khoá kết thúc `03404b`), production (`852841`).
 > Gắn Firebase vào dự án Google Cloud có sẵn phải làm một lần trên Firebase Console (chấp nhận điều khoản); gọi `addFirebase` trước bước đó bị 403 dù tài khoản đủ quyền.
 
