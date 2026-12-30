@@ -1,6 +1,6 @@
 // Ảnh chụp màn hình THẬT của app cho website tmylink.tsumind.com (PLAN P10 mốc M2): dựng đúng các màn của app với dữ
 // liệu GIẢ của test (miền `.example`, tên người/đơn vị giả - support.dart), xuất PNG ở mật độ điểm ảnh 2.
-// Không chạy trong CI thường: chỉ chạy khi đặt WEBSITE_SHOTS_DIR, bằng Flutter ghim 3.47.8 (phông giống golden):
+// Không chạy trong CI thường: chỉ chạy khi đặt WEBSITE_SHOTS_DIR, bằng Flutter ghim 3.50.3 (phông giống golden):
 //   WEBSITE_SHOTS_DIR=$PWD/../../site/anh-goc flutter test test/website_shots_test.dart
 // rồi `npm run anh` trong site/ để sinh AVIF/WebP nhiều cỡ.
 import 'dart:convert';
