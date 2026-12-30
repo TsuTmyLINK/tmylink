@@ -63,7 +63,8 @@ Website vẫn ở Environment `production` và tự lên.
 
 > Hiện trạng 30/12/2026: điểm 1, 2, 4, 5 xong; điểm 3 còn thiếu vân tay Play App Signing (thêm khi có bản trên Play); điểm 6 đạt trên staging với máy thật (Samsung
 > SM-M325FV, Android 13): app đã đóng, đôn đốc gửi 18:05:58, hệ thống dựng tiến trình qua `FirebaseInstanceIdReceiver` 18:06:00, thông báo hiện 18:06:01 và không lộ trích yếu.
-> Chưa gửi FCM từ production; chưa thử tin có sẵn chữ (`notification`, `proxy: ALLOW`) (PLAN PH1 mục 7).
+> Tin có sẵn chữ, cùng máy, 21:46-21:48: bốn kiểu (chỉ mã; có `notification`; có thêm `proxy: ALLOW`; chỉ có chữ, không mã) đều đánh thức app đã đóng sau 2-3 giây, không kiểu nào hiện chữ,
+> kể cả dưới tên Google Play services; kiểu `proxy: ALLOW` thử lại khi máy bị ép ngủ sâu (Doze) cũng vậy. Thử bằng bản riêng, flavor `play` ký khoá debug. Chưa gửi FCM từ production.
 > Vai trò `tmylinkGuiFcm`, tài khoản dịch vụ `tmylink-may-chu-fcm`, hai khoá riêng: staging (tên khoá kết thúc `03404b`), production (`852841`).
 > Gắn Firebase vào dự án Google Cloud có sẵn phải làm một lần trên Firebase Console (chấp nhận điều khoản); gọi `addFirebase` trước bước đó bị 403 dù tài khoản đủ quyền.
 

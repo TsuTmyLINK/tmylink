@@ -63,6 +63,8 @@ chạy`, `asset` đúng khuôn, `size`, SHA-256). Cùng khoá updater `tmylink-u
    Mở lại (sửa 15/12/2026, HD-0214 + LO-0041): `InstallResultActivity` nhận `STATUS_SUCCESS` ⇒ mở `MainActivity`; Android 15+ chặn lượt mở
    này (`BAL_BLOCK`, giới hạn nền tảng) ⇒ receiver `MY_PACKAGE_REPLACED` hiện thông báo "Đã cập nhật - chạm để mở lại", gỡ khi app mở. Cả hai
    chỉ chạy khi chính app là bên cài, trong 5 phút, đúng một lần (`UpdateRules.shouldRelaunch`).
+   Android có thể huỷ thông báo ngay sau khi cài đè (KN-0106, 30/12/2026) ⇒ receiver kiểm lại sau 1,5, 3,5 và 6 giây, mất thì hiện lại, app đã
+   mở thì thôi. Giới hạn: người dùng tự gạt thông báo trong 6 giây đầu thì nó hiện lại.
    Người dùng chưa cho phép thông báo (Android 13+; app chỉ hỏi khi bật nhắc việc) ⇒ không có thông báo, phải tự mở app; câu ở bước cài nói rõ.
    `commit` chỉ gọi khi app đang ở trước mặt (app ở nền ⇒ chờ quay lại, vì màn xác nhận sẽ bị chặn); phiên không có kết quả sau 60 giây app
    ở trước mặt (3 phút khi hệ điều hành đã hỏi xác nhận, vì có thể đang cài thật) ⇒ bỏ phiên, về modal để bấm lại.
