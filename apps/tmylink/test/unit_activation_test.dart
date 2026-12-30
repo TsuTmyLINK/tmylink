@@ -375,7 +375,7 @@ void main() {
   // Máy chủ thử chỉ tới được qua `UnitEnv.staging`, chỉ sinh ở `unitBuildEnv` khi có `TMY_UNIT=staging`; mọi lệnh dựng phát hành
   // phải truyền đúng một cờ, giá trị `production` (thiếu cờ ⇒ bản phát hành mất chế độ Đơn vị mà không báo lỗi).
   test('mọi lệnh dựng phát hành trỏ máy chủ chính thức, không tới máy chủ thử', () {
-    const soLenh = {'release.yml': 4, 'flutter.yml': 3};
+    const soLenh = {'release.yml': 4, 'flutter.yml': 3, 'apk-thu.yml': 1};
     // Mọi workflow và script đóng gói, để lệnh dựng thêm ở tệp mới cũng bị đếm (mặc định 0).
     final tep =
         [

@@ -11,10 +11,10 @@ on:
       - 'packs/**'
       - 'Cargo.*'
       - 'rust-toolchain.toml'
-      - 'scripts/gen-bridge.sh'
-      - 'scripts/kiem-goi-android.sh'
       - 'packaging/**'
-      - '.github/workflows/flutter.yml'
+      # unit_activation_test.dart đếm lệnh dựng ở MỌI workflow và script: sửa chỗ nào cũng phải chạy lại test.
+      - 'scripts/**'
+      - '.github/**'
   push:
     branches: [main]
   workflow_dispatch:
