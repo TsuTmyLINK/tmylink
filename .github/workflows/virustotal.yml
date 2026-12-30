@@ -1,0 +1,27 @@
+# Quét lại một Release ĐÃ CÔNG BỐ trên VirusTotal, chỉ chạy tay (HD-0322). Bản mới được quét ngay trong release.yml lúc còn nháp.
+# Không đưa Release về nháp và không sửa ghi chú: gỡ một bản đang công khai làm hỏng link cập nhật của máy đã cài, việc đó người quyết.
+# Kết quả ở phần tóm tắt của lượt chạy; ghi vào docs/store/antivirus.md. Có hãng gắn cờ ⇒ lượt chạy đỏ.
+name: Quét VirusTotal
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Thẻ Release cần quét, ví dụ v26.12.2301
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+jobs:
+  quet:
+    name: Quét
+    permissions: { contents: write } # workflow dùng chung khai mức này; hai cờ dưới tắt mọi bước ghi
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@99e6a3df187eaa453a6ff888755240a72d66387f # PR #23 (HD-0322)
+    with:
+      tag: ${{ inputs.tag }}
+      patterns: '*-setup.exe *-portable.zip *.apk'
+      draft-on-flag: false
+      write-notes: false
+    secrets:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
