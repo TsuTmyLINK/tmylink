@@ -22,9 +22,9 @@
   `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a).
 - 30/12: Firebase XONG phần cấu hình (`API-HA-TANG.md` mục 2b): app Android, khoá API giới hạn, `TMY_FCM`, `FCM_TAI_KHOAN` staging + production; staging gửi tới Google đạt.
   Điện thoại thật (Samsung SM-M325FV, Android 13), staging: app đã đóng vẫn nhận đôn đốc sau khoảng 3 giây, không lộ trích yếu. Bản `26.12.2301` cài mới và mở được, icon launcher
-  đúng (HD-0163, phần Android); bản `github` ký khoá khác bị khoá màn "Phiên bản không chính thức". Lỗi tìm thấy: công chức chưa có việc không được mời bật thông báo, sửa ở nhánh
-  `fix/moi-bat-thong-bao`. CÒN: thử tin có sẵn chữ, rồi dọn đồ tạm: nhánh `thu/fcm-may-that`, biến repo `TMY_FCM_THU`, khoá API `TAM - ban thu ky debug`, phiên đăng nhập Firebase
-  trên máy (`~/.local/share/tsumind/cong-cu-firebase/phien`), app thử trên điện thoại.
+  đúng (HD-0163, phần Android); bản `github` ký khoá khác bị khoá màn "Phiên bản không chính thức". Lỗi tìm thấy: công chức chưa có việc không được mời bật thông báo, đã sửa
+  (#255). Tin có sẵn chữ không hiện chữ, kể cả khi máy ngủ sâu.
+  Đồ tạm đã dọn hết (khoá API tạm, phiên Firebase, app thử, nhánh và biến thử). CÒN: gửi từ production; thẻ mời bật thông báo mới kiểm bằng test, chưa xem trên máy thật.
 - 30/12: lần sửa `release.yml` kế thì nâng SHA ghim `virustotal.yml` lên `f212c03f972438a69f58081ec6ffa16956ce7ecd` (HD-0322, không gấp; tệp dùng lại không đổi).
 - 30/12: gom #249, #250 (`minimatch` 11.0.31, chỉ dùng lúc phát triển) theo ADR-0004 để đóng hai cảnh báo Dependabot mức vừa.
 - 30/12: đã quét VirusTotal bốn tệp của 26.12.2301: bộ cài bị một hãng gắn cờ (Trapmine, điểm học máy), ba tệp kia không có cờ. Đã gửi thư báo nhầm 30/12, chờ
@@ -33,10 +33,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- **30/12 - KN-0106**: Android có thể huỷ thông báo "Đã cập nhật - chạm để mở lại" sau khi cài đè ⇒ receiver kiểm lại sau 1,5, 3,5 và 6 giây, mất thì hiện lại (ADR-0012). Đo máy ảo
+  Android 14 và 16 đạt; số liệu ở phiếu.
 - **30/12 - PH1**: bộ quy ước lên `v13.181.0` (PR #244). Nghiệm thu staging trên `main` sau #242: 59/59 ĐẠT, gồm sao lưu, khôi phục, tệp 30 MiB, bản xuất. Lượt đầu trượt bản xuất do
   esbuild đi nhầm vào liên kết `~/projects/tsutmylink` (chỉ ở máy này), đã sửa ở `xuat-don-vi.mjs`. Token Cloudflare nay lấy từ kho (`tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers`),
   runbook đã đổi. Câu chữ website và `PRIVACY.md` đã chốt theo ủy quyền 30/12 (PR nháp #236, gộp lúc phát hành). Rà độc lập TT8 XONG, không mức cao, đã sửa 3 mức vừa (PR #246,
-  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 cấp ba mã giả để nghiệm thu production, thử nốt tin FCM có sẵn chữ trên điện thoại thật.
+  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 cấp ba mã giả để nghiệm thu production.
 - **29/12 - PH1**: mục 2 XONG - danh bạ production bản số 1 (10 mục, 5 nhóm) đã phát, bộ cài mang sẵn đúng byte (`crates/tmylink-core/danhba/production.bin`).
   PR #239 (FCM phần máy chủ) đã gộp, staging đã deploy. Firebase: dự án Google Cloud `tmylink-tsumind` đã tạo, chờ gắn Firebase (👤 chấp nhận điều khoản).
   👤 còn: duyệt deploy production `API`/`Admin` đang chờ (không gấp).

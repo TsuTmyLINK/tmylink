@@ -249,10 +249,21 @@ class InstallResultReceiver : BroadcastReceiver() {
 /**
  * Dự phòng: hệ điều hành báo gói của chính app vừa được thay ⇒ nếu đúng là cập nhật một chạm thì hiện thông báo "chạm để mở lại"
  * (`Relaunch`). KHÔNG mở activity từ đây: Android 10+ chặn im lặng (LO-0041).
+ *
+ * Khi cài đè, Android huỷ mọi thông báo của gói, có lúc SAU khi receiver này đã hiện (KN-0106) ⇒ hiện ngay rồi kiểm lại, mất thì hiện lại.
  */
 class PackageReplacedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Relaunch.notifyIfSelfUpdated(context)
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED || !Relaunch.notifyIfSelfUpdated(context)) return
+        // Giữ tiến trình tới lần kiểm cuối; tổng thời gian dưới hạn 10 giây của broadcast.
+        val result = goAsync()
+        val handler = Handler(Looper.getMainLooper())
+        for (delay in RECHECK_MS) handler.postDelayed({ Relaunch.restoreNotification(context) }, delay)
+        handler.postDelayed({ result.finish() }, RECHECK_MS.last() + 200)
+    }
+
+    private companion object {
+        val RECHECK_MS = longArrayOf(1500, 3500, 6000)
     }
 }
 

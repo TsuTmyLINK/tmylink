@@ -1336,11 +1336,11 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
 - [x] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4) - xong 29/12: bản số 1 phát 20:34 giờ máy, `kiem-ban-phat.mjs --env production` đạt; một người phát (T38)
-- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); 30/12: Firebase đã gắn, `TMY_FCM` và `FCM_TAI_KHOAN` (staging, production) đã đặt, đường máy chủ tới Google đạt trên staging; máy thật nhận đôn đốc khi app đã đóng, đạt trên staging (30/12, `API-HA-TANG.md` mục 2b); còn: thử tin có sẵn chữ (mục 7)
+- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); 30/12: Firebase đã gắn, `TMY_FCM` và `FCM_TAI_KHOAN` (staging, production) đã đặt, đường máy chủ tới Google đạt trên staging; máy thật nhận đôn đốc khi app đã đóng, đạt trên staging (30/12, `API-HA-TANG.md` mục 2b); tin có sẵn chữ không hiện chữ, đạt 30/12; còn: gửi từ production (sau khi nghiệm thu máy chủ chính thức)
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8, xong 30/12), chạy lại nghiệm thu staging (KP0, 59/59 ngày 30/12), 👤 còn điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
-- [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; gửi thử tin FCM có `notification` và `proxy: ALLOW`, app không được hiện chữ của tin (máy từng cài bản thử có FCM trước 30/12: cài lại trước); thí điểm một đơn vị (O8)
+- [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; gửi thử tin FCM có `notification` và `proxy: ALLOW`, app không được hiện chữ của tin (đạt 30/12 trên bản thử, Android 13; làm lại với bản ứng viên; máy từng cài bản thử có FCM trước 30/12: cài lại trước); thí điểm một đơn vị (O8)
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
 
 Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
@@ -1371,7 +1371,7 @@ issue + bản sửa + test hồi quy; phát hành v1.0.0. **Mô hình**: Opus �
 Việc dồn từ các Phase trước (ghi 09/12/2026):
 - [ ] Chế độ máy bay + đo proxy: đủ tính năng trừ kiểm cập nhật; 0 yêu cầu ngoài E1-E5 (phiếu NB1R)
 - [ ] Android thật: `FLAG_SECURE` (ảnh app gần đây bị che, chụp màn hình bị chặn; cho phép ở Cài đặt rồi chặn lại), APK ký lại bằng khoá
-      khác ⇒ modal "Phiên bản không chính thức" (P11 M1, M2)
+      khác ⇒ modal "Phiên bản không chính thức" (P11 M1, M2). 30/12: modal đạt; cờ bật trên cửa sổ app, còn thử chụp và đổi công tắc
 - [ ] Cài APK thật qua `adb` + quét VirusTotal bản `v26.12.0803` (P9 M7)
 - [ ] 👤 O5 duyệt câu chữ `privacy`/`terms` bản 09/12/2026 (P11 M8)
 
