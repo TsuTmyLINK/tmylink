@@ -18,8 +18,10 @@
 - Nhóm C còn mở (chi tiết ở mục dưới): O2 (khẩn), O4, O5, O6, O9. O10 XONG 03/12 (chủ dự án cài ffmpeg). O3 XONG (secret Cloudflare có trong
   Environment `production`, kiểm 03/12).
 
-- 30/12: API và Admin production đã deploy bản `558887a` (#246), chủ dự án duyệt. CHƯA nghiệm thu lại production: 👤 cấp ba mã giả rồi chạy
-  `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a).
+- 31/12: `may_chu_production` ĐẠT (#257, nghiệm thu 27/12; `kiem_dieu_kien.py` chỉ còn chặn `hop_dong_xu_ly_du_lieu` 👤 và `cong_bo_rieng_tu` lúc phát hành).
+- 31/12: thử FCM từ production CHƯA xong. APK thử (#258) cài và mở được trên M32, nhưng app chặn đúng thiết kế ("Phiên bản không chính thức") và khoá API Firebase chỉ nhận
+  vân tay bản phát hành. Đã sửa `apk-thu.yml` ghim khoá debug máy thử, thêm `nghiem-thu-chinh-thuc.mjs --buoc danh-thuc` (thử cục bộ đạt). Bước kế (`API-HA-TANG.md` mục 2b):
+  👤 thêm tạm vân tay debug vào khoá API Android, 👤 cấp mã Công chức + Lãnh đạo của "Đơn vị thử nghiệm"; xong thì xoá dòng tạm, gỡ app, thu hồi thiết bị.
 - 30/12: Firebase XONG phần cấu hình (`API-HA-TANG.md` mục 2b): app Android, khoá API giới hạn, `TMY_FCM`, `FCM_TAI_KHOAN` staging + production; staging gửi tới Google đạt.
   Điện thoại thật (Samsung SM-M325FV, Android 13), staging: app đã đóng vẫn nhận đôn đốc sau khoảng 3 giây, không lộ trích yếu. Bản `26.12.2301` cài mới và mở được, icon launcher
   đúng (HD-0163, phần Android); bản `github` ký khoá khác bị khoá màn "Phiên bản không chính thức". Lỗi tìm thấy: công chức chưa có việc không được mời bật thông báo, đã sửa
@@ -33,11 +35,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- **30/12 tối - DỪNG để chủ dự án khởi động lại máy.** Nhánh `fix/nghiem-thu-do-duong-truyen` (worktree `~/worktrees/TsuTmyLINK/tsutmylink/nghiem-thu`), PR nháp. Làm tiếp:
-  1. Thử công cụ đã sửa trên máy chủ cục bộ, CHƯA chạy được (máy quá tải, `wrangler` không lên trong 60 giây): `server/scripts/chay-cuc-bo.sh`, rồi `nghiem-thu-chinh-thuc.mjs
-     --cuc-bo <cổng>` qua proxy cắt lần gửi lớn đầu và nuốt câu trả lời lần hai. Đã chạy: phép đo đường truyền (Windows IPv6 3-7,7 MB/s, WSL IPv4 dừng trước khi hỏi mã). Đạt mới gộp.
-  2. `may_chu_production` trong `data/phat-hanh/dieu-kien-don-vi.json` còn `false` dù nghiệm thu production ĐẠT đủ `truoc` và `sau` ngày 27/12 (#228, #230). Đối chiếu mã máy chủ đổi từ
-     đó tới bản đang chạy `558887a` rồi quyết ghi đạt. Bằng chứng thêm 30/12: staging 59/59 (có tệp 30 MiB, khôi phục); production 14 mục đầu đạt, tệp 30 MiB hỏng do mạng.
+- **PH1 - việc còn từ 30/12:**
+  1. ~~Thử công cụ nghiệm thu trên máy chủ cục bộ~~ XONG 31/12 (#257).
+  2. ~~`may_chu_production`~~ XONG 31/12 (#257).
   3. App: mạng gửi lên dưới khoảng 105 KB/s không gửi được tệp 30 MiB (máy chủ nhận tối đa 5 phút một tệp, `xu-ly-tep.ts`). Máy này qua IPv4 của Cloudflare chỉ 10-100 KB/s, IPv6 bình
      thường. Xem app có báo rõ cho người dùng không trước khi thí điểm.
   4. 👤 Thu hồi ba "Máy nghiệm thu" của "Đơn vị thử nghiệm" ở trang quản trị (không gấp). Gửi FCM từ production.
