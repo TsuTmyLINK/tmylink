@@ -6325,6 +6325,7 @@ impl SseDecode for crate::api::unit_sync::UnitPendingFile {
         let mut var_size = <i64>::sse_decode(deserializer);
         let mut var_sha256 = <String>::sse_decode(deserializer);
         let mut var_code = <Option<String>>::sse_decode(deserializer);
+        let mut var_struggling = <bool>::sse_decode(deserializer);
         return crate::api::unit_sync::UnitPendingFile {
             id: var_id,
             document: var_document,
@@ -6332,6 +6333,7 @@ impl SseDecode for crate::api::unit_sync::UnitPendingFile {
             size: var_size,
             sha256: var_sha256,
             code: var_code,
+            struggling: var_struggling,
         };
     }
 }
@@ -8305,6 +8307,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::unit_sync::UnitPendingFile {
             self.size.into_into_dart().into_dart(),
             self.sha256.into_into_dart().into_dart(),
             self.code.into_into_dart().into_dart(),
+            self.struggling.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -10086,6 +10089,7 @@ impl SseEncode for crate::api::unit_sync::UnitPendingFile {
         <i64>::sse_encode(self.size, serializer);
         <String>::sse_encode(self.sha256, serializer);
         <Option<String>>::sse_encode(self.code, serializer);
+        <bool>::sse_encode(self.struggling, serializer);
     }
 }
 

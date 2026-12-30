@@ -4804,6 +4804,12 @@ abstract class AppLocalizations {
   /// **'Chờ gửi'**
   String get uwFileWaiting;
 
+  /// No description provided for @uwFileStruggling.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được sau nhiều lần thử, có thể do mạng quá chậm. Hãy đổi sang mạng khác; ứng dụng vẫn tự gửi lại.'**
+  String get uwFileStruggling;
+
   /// No description provided for @uwFileOnDevice.
   ///
   /// In vi, this message translates to:

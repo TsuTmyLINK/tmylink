@@ -1579,6 +1579,7 @@
   "uwFileQueued": "Đã đính kèm {count} tệp. Tệp được gửi khi có mạng.",
   "@uwFileQueued": {"placeholders": {"count": {"type": "int"}}},
   "uwFileWaiting": "Chờ gửi",
+  "uwFileStruggling": "Chưa gửi được sau nhiều lần thử, có thể do mạng quá chậm. Hãy đổi sang mạng khác; ứng dụng vẫn tự gửi lại.",
   "uwFileOnDevice": "Có sẵn trên máy",
   "uwFileDeleting": "Đang chờ xoá",
   "uwFileCancelOpen": "Thôi tải",

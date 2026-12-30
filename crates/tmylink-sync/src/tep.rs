@@ -59,7 +59,20 @@ pub struct TepGui {
     pub sha256: String,
     /// Mã lỗi khi máy chủ từ chối hẳn; `None` = đang chờ gửi.
     pub ma_loi: Option<String>,
+    /// Số lần gửi hỏng vì riêng tệp này (gồm mạng gửi lên quá chậm cho cỡ tệp).
+    pub lan_hong: u32,
 }
+
+impl TepGui {
+    /// Đã hỏng đủ nhiều để nhường tệp khác và báo người dùng.
+    #[must_use]
+    pub fn hay_hong(&self) -> bool {
+        self.lan_hong >= LAN_NHUONG
+    }
+}
+
+/// Cứ chừng này lần hỏng thì tệp nhường chỗ các tệp sau.
+pub(crate) const LAN_NHUONG: u32 = 3;
 
 fn loi_tep(e: AttachmentError) -> Loi {
     Loi::Kho(tmylink_core::Error::Attachment(e))
@@ -198,7 +211,7 @@ fn cat_dem(tx: &Connection, toi_da: i64, giu: &str) -> KetQua<()> {
     Ok(())
 }
 
-const COT_GUI: &str = "id, van_ban, ten, mime, co, sha256, ma_loi";
+const COT_GUI: &str = "id, van_ban, ten, mime, co, sha256, ma_loi, lan_hong";
 
 fn doc_gui(r: &rusqlite::Row<'_>) -> rusqlite::Result<TepGui> {
     Ok(TepGui {
@@ -209,6 +222,7 @@ fn doc_gui(r: &rusqlite::Row<'_>) -> rusqlite::Result<TepGui> {
         co: r.get(4)?,
         sha256: r.get(5)?,
         ma_loi: r.get(6)?,
+        lan_hong: r.get(7)?,
     })
 }
 
@@ -330,10 +344,10 @@ impl BanDem {
                 &format!(
                     "SELECT {COT_GUI}, than FROM tep_gui WHERE ma_loi IS NULL
                      AND EXISTS (SELECT 1 FROM ban_ghi b WHERE b.kieu = 'van_ban' AND b.id = tep_gui.van_ban)
-                     ORDER BY lan_hong / 3, thu_tu LIMIT 1"
+                     ORDER BY lan_hong / {LAN_NHUONG}, thu_tu LIMIT 1"
                 ),
                 [],
-                |r| Ok((doc_gui(r)?, r.get(7)?)),
+                |r| Ok((doc_gui(r)?, r.get(8)?)),
             )
             .optional()?)
     }
@@ -349,7 +363,7 @@ impl BanDem {
         Ok(())
     }
 
-    /// Máy chủ lỗi với riêng tệp này (5xx, trả lời không đọc được): cứ 3 lần thì nhường các tệp sau.
+    /// Gửi hỏng vì riêng tệp này (5xx, trả lời không đọc được, mạng quá chậm cho cỡ tệp): cứ 3 lần thì nhường các tệp sau.
     /// Trả số lần hỏng (0 = tệp không còn trong hàng).
     pub fn tep_gui_hong(&mut self, id: &str) -> KetQua<u32> {
         Ok(self

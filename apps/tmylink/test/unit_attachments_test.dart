@@ -167,6 +167,25 @@ void main() {
     expect(_key('unit-file-out-t1-lai'), findsNothing);
   });
 
+  testWidgets('tệp gửi hỏng nhiều lần vì mạng chậm ⇒ nói rõ, không coi là bị từ chối', (tester) async {
+    UnitPendingFile file({required bool struggling}) => UnitPendingFile(
+      id: 't1',
+      document: unitDocId(1),
+      name: 'Bản quét.pdf',
+      size: 30 << 20,
+      sha256: '',
+      struggling: struggling,
+    );
+    final (e, _) = await _pump(tester, before: (e) => e.outgoing.add(file(struggling: false)));
+    expect(find.textContaining('Chờ gửi'), findsOneWidget);
+    e.outgoing[0] = file(struggling: true);
+    e.emit(UnitEventKind.dataChanged);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('có thể do mạng quá chậm'), findsOneWidget);
+    expect(find.textContaining('Chờ gửi'), findsNothing);
+    expect(_key('unit-alert'), findsNothing);
+  });
+
   testWidgets('mở tệp ⇒ bản tạm; lưu ra máy; thôi tải thì không mở và không báo lỗi', (tester) async {
     final (e, p) = await _pump(tester, file: _file());
     await _tap(tester, _key('unit-file-open-$_fileId'));

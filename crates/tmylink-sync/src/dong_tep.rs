@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use tokio::sync::{Notify, mpsc, oneshot};
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep};
 
 use crate::ban_dem::{BanDem, TomTat};
 use crate::dong_bo::{BoPhien, SuKien, khoa};
@@ -14,7 +14,7 @@ use crate::ky::KyThietBi;
 use crate::loi::{KetQua, Loi};
 use crate::lui_dan::LuiDan;
 use crate::mang::{Mang, PhanHoi};
-use crate::tep::{NoiDung, TepGui};
+use crate::tep::{LAN_NHUONG, NoiDung, TepGui};
 use crate::thong_diep::doc_ket_qua_tep;
 
 /// Yêu cầu mở một tệp chưa có trong bản đệm.
@@ -43,9 +43,15 @@ pub(crate) struct DongTep<M: Mang, K: KyThietBi> {
     pub lui: LuiDan,
 }
 
+/// Lần gửi dài hơn chừng này mà hỏng (máy chủ báo quá chậm, mạng đứt giữa chừng) ⇒ mạng không kham nổi cỡ tệp, tính là tệp hỏng: gửi lại ngay
+/// chỉ tốn dữ liệu và chặn các tệp nhỏ phía sau. Bằng khoảng ân hạn đầu của máy chủ, dài hơn hạn kết nối (10 giây).
+const GUI_LAU: Duration = Duration::from_secs(15);
+/// Nghỉ ít nhất chừng này sau một lần gửi lâu mà hỏng.
+const NGHI_GUI_LAU: Duration = Duration::from_mins(1);
+
 /// Tệp được chọn mà đã hỏng từ 3 lần (tệp lành luôn đi trước) ⇒ nghỉ 1, 2, 4, 8 rồi 15 phút: gửi lại 30 MiB liên tục là đốt dữ liệu di động.
 fn nghi_tep_hong(lan: u32) -> Duration {
-    match lan / 3 {
+    match lan / LAN_NHUONG {
         0 => Duration::ZERO,
         n => Duration::from_mins((1 << (n - 1).min(4)).min(15)),
     }
@@ -103,28 +109,36 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
         let mut lui = self.lui.clone();
         loop {
             let mut nghi = Duration::ZERO;
+            let mut lau = false;
             let ke = self.bd().and_then(|b| b.tep_gui_ke());
             let loi = match ke {
                 Ok(None) => {
                     self.co_tep.notified().await;
                     continue;
                 }
-                Ok(Some((t, than))) => match self.gui_mot(&t, than).await {
+                Ok(Some((t, than))) => match self.gui_mot(&t, than, &mut lau).await {
                     Ok(()) => {
                         lui.dat_lai();
                         continue;
                     }
                     Err(e) => {
-                        // Mạng và giới hạn tần suất không phải lỗi của tệp: giữ nguyên thứ tự.
+                        // Mất mạng và giới hạn tần suất (trả lời ngay) không phải lỗi của tệp: giữ nguyên thứ tự.
                         let loi_cua_tep = match &e {
                             Loi::MayChu { trang_thai, .. } => !matches!(trang_thai, 401 | 408 | 429 | 503),
                             Loi::ThongDiep(_) => true,
                             _ => false,
-                        };
+                        } || lau;
                         if loi_cua_tep {
                             let hong = self.bd().and_then(|mut b| b.tep_gui_hong(&t.id)).unwrap_or(0);
                             // Tính theo lúc tệp được CHỌN: lần thứ ba vừa hỏng thì lượt kế là của tệp khác, chưa nghỉ dài.
                             nghi = nghi_tep_hong(hong.saturating_sub(1));
+                            if lau {
+                                nghi = nghi.max(NGHI_GUI_LAU);
+                            }
+                            if hong == LAN_NHUONG {
+                                // Vẽ lại: dòng "Chờ gửi" đổi thành lời giải thích.
+                                let _ = self.bao.send(SuKien::DuLieuDoi(TomTat::default()));
+                            }
                         }
                         e
                     }
@@ -134,7 +148,7 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
             let cho_may_chu = match &loi {
                 Loi::MayChu {
                     cho_giay: Some(g), ..
-                } => Some(Duration::from_secs(*g)),
+                } if !lau => Some(Duration::from_secs(*g)),
                 _ => None,
             };
             let cho = lui.tiep(cho_may_chu).max(nghi);
@@ -148,18 +162,24 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
     }
 
     /// `Ok` = tệp đã rời hàng chờ (máy chủ nhận, hoặc từ chối hẳn và đã ghi mã lỗi); `Err` = thử lại sau.
-    async fn gui_mot(&self, t: &TepGui, than: Vec<u8>) -> KetQua<()> {
+    /// `lau` = lần gửi này hỏng sau hơn [`GUI_LAU`].
+    async fn gui_mot(&self, t: &TepGui, than: Vec<u8>, lau: &mut bool) -> KetQua<()> {
         let dau = vec![
             ("x-van-ban", t.van_ban.clone()),
             ("x-ten-tep", ma_hoa_ten(&t.ten)),
             ("x-sha256", t.sha256.clone()),
         ];
         let phien = self.phien.lay().await?;
+        let dau_gui = Instant::now();
         let r = self
             .phien
             .mang
             .gui_tep(&format!("/v1/tep/{}", t.id), &phien.ma, dau, than)
-            .await?;
+            .await;
+        let qua_lau = dau_gui.elapsed() > GUI_LAU;
+        // Mạng đứt, 408, 429; mã khác đã tự xét ở dưới.
+        *lau = qua_lau && !matches!(&r, Ok(r) if !matches!(r.trang_thai, 408 | 429));
+        let r = r?;
         match r.trang_thai {
             200 | 201 => {
                 let b = doc_ket_qua_tep(&r.than, &t.id)?;

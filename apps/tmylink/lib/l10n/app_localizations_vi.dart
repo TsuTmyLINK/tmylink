@@ -2770,6 +2770,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get uwFileWaiting => 'Chờ gửi';
 
   @override
+  String get uwFileStruggling =>
+      'Chưa gửi được sau nhiều lần thử, có thể do mạng quá chậm. Hãy đổi sang mạng khác; ứng dụng vẫn tự gửi lại.';
+
+  @override
   String get uwFileOnDevice => 'Có sẵn trên máy';
 
   @override
