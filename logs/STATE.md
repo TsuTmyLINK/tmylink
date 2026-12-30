@@ -19,9 +19,9 @@
   Environment `production`, kiểm 03/12).
 
 - 31/12: `may_chu_production` ĐẠT (#257, nghiệm thu 27/12; `kiem_dieu_kien.py` chỉ còn chặn `hop_dong_xu_ly_du_lieu` 👤 và `cong_bo_rieng_tu` lúc phát hành).
-- 31/12: thử FCM từ production CHƯA xong. APK thử (#258) cài và mở được trên M32, nhưng app chặn đúng thiết kế ("Phiên bản không chính thức") và khoá API Firebase chỉ nhận
-  vân tay bản phát hành. Đã sửa `apk-thu.yml` ghim khoá debug máy thử, thêm `nghiem-thu-chinh-thuc.mjs --buoc danh-thuc` (thử cục bộ đạt). Bước kế (`API-HA-TANG.md` mục 2b):
-  👤 thêm tạm vân tay debug vào khoá API Android, 👤 cấp mã Công chức + Lãnh đạo của "Đơn vị thử nghiệm"; xong thì xoá dòng tạm, gỡ app, thu hồi thiết bị.
+- 31/12: thử FCM từ production CHƯA xong, còn chờ 👤. APK thử dựng từ `2e8bb32` (#259) ký lại bằng khoá debug của máy đã cài trên M32 và qua được màn chặn. Bước kế
+  (`API-HA-TANG.md` mục 2b): 👤 thêm tạm vân tay debug vào khoá API Android; 👤 cấp mã Công chức (gõ trên điện thoại) và Lãnh đạo (gõ vào `--buoc danh-thuc`) của "Đơn vị thử
+  nghiệm". Xong thì xoá dòng tạm, gỡ app, thu hồi thiết bị.
 - 30/12: Firebase XONG phần cấu hình (`API-HA-TANG.md` mục 2b): app Android, khoá API giới hạn, `TMY_FCM`, `FCM_TAI_KHOAN` staging + production; staging gửi tới Google đạt.
   Điện thoại thật (Samsung SM-M325FV, Android 13), staging: app đã đóng vẫn nhận đôn đốc sau khoảng 3 giây, không lộ trích yếu. Bản `26.12.2301` cài mới và mở được, icon launcher
   đúng (HD-0163, phần Android); bản `github` ký khoá khác bị khoá màn "Phiên bản không chính thức". Lỗi tìm thấy: công chức chưa có việc không được mời bật thông báo, đã sửa
@@ -38,8 +38,8 @@
 - **PH1 - việc còn từ 30/12:**
   1. ~~Thử công cụ nghiệm thu trên máy chủ cục bộ~~ XONG 31/12 (#257).
   2. ~~`may_chu_production`~~ XONG 31/12 (#257).
-  3. App: mạng gửi lên dưới khoảng 105 KB/s không gửi được tệp 30 MiB (máy chủ nhận tối đa 5 phút một tệp, `xu-ly-tep.ts`). Máy này qua IPv4 của Cloudflare chỉ 10-100 KB/s, IPv6 bình
-     thường. Xem app có báo rõ cho người dùng không trước khi thí điểm.
+  3. ~~App báo rõ khi mạng quá chậm cho tệp lớn~~ XONG 31/12 (#260, #261): nhường tệp khác sau 3 lần hỏng, nói rõ lý do, có nút "Thử lại". Chưa xem trên máy thật. #260 sửa
+     luôn test đếm lệnh dựng đỏ trên `main` từ #258; từ nay sửa bất kỳ workflow hoặc script nào cũng chạy job app.
   4. 👤 Thu hồi ba "Máy nghiệm thu" của "Đơn vị thử nghiệm" ở trang quản trị (không gấp). Gửi FCM từ production.
 - **30/12 - KN-0106**: Android có thể huỷ thông báo "Đã cập nhật - chạm để mở lại" sau khi cài đè ⇒ receiver kiểm lại sau 1,5, 3,5 và 6 giây, mất thì hiện lại (ADR-0012). Đo máy ảo
   Android 14 và 16 đạt; số liệu ở phiếu.
