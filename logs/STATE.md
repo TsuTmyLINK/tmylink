@@ -20,7 +20,8 @@
 
 - 30/12: API và Admin production đã deploy bản `558887a` (#246), chủ dự án duyệt. CHƯA nghiệm thu lại production: 👤 cấp ba mã giả rồi chạy
   `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a). 👤 Gắn Firebase vào dự án `tmylink-tsumind` (addFirebase vẫn 403).
-- 30/12: HD-0322 thêm bước quét VirusTotal vào `release.yml`; chưa tệp nào được quét. 👤 Tạo khoá `VT_API_KEY` trong kho và đồng ý gửi bốn tệp
+- 30/12: gom #249, #250 (`minimatch` 11.0.31, chỉ dùng lúc phát triển) theo ADR-0004 để đóng hai cảnh báo Dependabot mức vừa.
+- 30/12: HD-0322 thêm bước quét VirusTotal vào `release.yml`; chưa tệp nào được quét. 👤 Tạo khoá VirusTotal, đặt thành secret cấp repo `VT_API_KEY`, và đồng ý gửi bốn tệp
   của 26.12.2301 (`docs/store/antivirus.md`).
 - 10/12: winget #496348 còn `OPEN`. 👤 Nghiệm thu icon trên máy Windows + điện thoại Android thật (HD-0163) ở bản phát hành kế.
 

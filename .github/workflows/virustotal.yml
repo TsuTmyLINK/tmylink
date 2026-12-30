@@ -17,6 +17,7 @@ jobs:
   the:
     name: Kiểm thẻ
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     env: { TAG: '${{ inputs.tag }}' }
     steps:
       - run: |
