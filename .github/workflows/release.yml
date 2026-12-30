@@ -392,7 +392,7 @@ jobs:
     name: Quét VirusTotal
     needs: [version, publish]
     permissions: { contents: write }
-    uses: tsumind-org/.github/.github/workflows/virustotal.yml@99e6a3df187eaa453a6ff888755240a72d66387f # PR #23 (HD-0322)
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@4c8e4229eb95f0adbb9f0a510e1e2733ed30b97a # PR #24 (HD-0322)
     with:
       tag: ${{ github.ref_name }}
       patterns: '*-setup.exe *-portable.zip *.apk'

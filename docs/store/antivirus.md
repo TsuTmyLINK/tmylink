@@ -10,6 +10,7 @@ Chuẩn: `.standards/docs/DISTRIBUTION_TRUST.md` mục 3. Phiếu gốc: HD-0322
 - Cả hai cần secret `VT_API_KEY` ở cấp repo. Chưa có khoá thì job báo "bỏ qua" và vẫn xanh: **xanh không có nghĩa là sạch**, phải đọc bảng.
 - Tệp gửi lên VirusTotal thì đối tác của họ tải được. Chỉ gửi tệp đúng như bản công khai; không gửi gói cấu hình, bản sao lưu hay tệp của đơn vị.
 - Một tệp quét lỗi hoặc hết giờ thì job đỏ và không có bảng: chạy lại job, tệp đã quét xong được dùng lại kết quả.
+- Dưới 30 engine cho kết luận mà không có cờ thì chưa coi là sạch: job đỏ, chạy lại sau.
 - VirusTotal trả 404 là chưa quét, không phải sạch. Kết quả đi theo mã băm: bản mới phải quét lại từ đầu.
 - Có cờ mới: nộp báo nhầm trong 48 giờ, ghi vào bảng thứ hai.
 
