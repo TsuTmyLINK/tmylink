@@ -30,7 +30,7 @@ Lượt quét: GitHub Actions `52683363287`. Lượt này đỏ vì có cờ ở
 
 | Bản | Tệp | Hãng và tên nhận diện | Ngày nộp | Mã hồ sơ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| 26.12.2301 | `windows-x64-setup.exe` | Trapmine `malicious.moderate.ml.score` | chưa nộp, hạn 01/01/2027 | | Thư soạn sẵn ở dưới, chờ 👤 gửi |
+| 26.12.2301 | `windows-x64-setup.exe` | Trapmine `malicious.moderate.ml.score` | 30/12/2026 | chưa có (thư) | Đã gửi thư ở dưới (chủ dự án đồng ý); chờ trả lời |
 
 ## Nhận định về cờ Trapmine (30/12/2026)
 
@@ -57,7 +57,7 @@ Detection: malicious.moderate.ml.score
 Report: https://www.virustotal.com/gui/file/6cd1f13036f99cd0145d6d20c74e9875e40563635c48d51c6474ebf0e1872b68
 Download: https://github.com/TsuTmyLINK/tsutmylink/releases/tag/v26.12.2301
 
-Tmy LINK is a free desktop application for office staff: a directory of work websites, document tracking and reminders. The installer is not Authenticode-signed. It was built by GitHub Actions from the public source, and its provenance can be checked with:
+Tmy LINK is a free desktop application for office staff: a directory of work websites, document tracking and reminders. Its network use is limited to checking for and downloading updates, downloading a signed website directory, checking the availability of websites the user chooses to monitor, and syncing with the user's own paired devices over the local network. It sends no telemetry. The installer is not Authenticode-signed. It was built by GitHub Actions from the public source, and its provenance can be checked with:
 gh attestation verify <file> --repo TsuTmyLINK/tsutmylink
 
 Source code: https://github.com/TsuTmyLINK/tsutmylink
