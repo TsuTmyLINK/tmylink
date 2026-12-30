@@ -1336,7 +1336,7 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
 - [x] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4) - xong 29/12: bản số 1 phát 20:34 giờ máy, `kiem-ban-phat.mjs --env production` đạt; một người phát (T38)
-- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); còn: gắn Firebase vào `tmylink-tsumind`, đặt secret `FCM_TAI_KHOAN` + biến `TMY_FCM`, thử trên staging và máy thật
+- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); 30/12: Firebase đã gắn, `TMY_FCM` và `FCM_TAI_KHOAN` (staging, production) đã đặt, đường máy chủ tới Google đạt trên staging; còn: thử trên máy thật (mục 7)
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8, xong 30/12), chạy lại nghiệm thu staging (KP0, 59/59 ngày 30/12), 👤 còn điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
@@ -1347,7 +1347,7 @@ Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trư�
 - [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; từ 30/12 gồm: máy chủ production, hợp đồng với đơn vị, công bố riêng tư, rà độc lập; mới đạt rà độc lập)
 - [x] `docs/certification/microsoft-store.md` viết lại theo chế độ Đơn vị, bỏ đồng bộ mạng nội bộ (27/12/2026)
 - [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5). Nội dung đã viết ở PR nháp #236, **chỉ gộp lúc phát hành**; thêm FCM thì sửa tiếp `/privacy`
-- [ ] `assetlinks.json` thêm vân tay Play App Signing
+- [ ] `assetlinks.json` và khoá API Android trên Google Cloud thêm vân tay Play App Signing
 - [ ] Thử bản phát hành Android trên máy thật (mục 7)
 - [ ] Trước khi duyệt Environment `release`: commit của thẻ phải chứa `packaging/tools/kiem_dieu_kien.py` (thẻ chạy workflow của chính commit đó;
       `39e6445`, `9a9c31d` đã dựng production mà chưa có cổng) (rà PR #235)
