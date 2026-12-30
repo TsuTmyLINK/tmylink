@@ -19,6 +19,7 @@
   Environment `production`, kiểm 03/12).
 
 - 31/12: `may_chu_production` ĐẠT (#257, nghiệm thu 27/12; `kiem_dieu_kien.py` chỉ còn chặn `hop_dong_xu_ly_du_lieu` 👤 và `cong_bo_rieng_tu` lúc phát hành).
+- 31/12: HD-0330 (trễ phát hành): khai `release_freeze` tới 30/01/2027 theo quyết định 27/12; bản vá #246 không chạm mã có trong `26.12.2301`. Phát hành xong thì gỡ.
 - 31/12: thử FCM từ production CHƯA xong, còn chờ 👤. APK thử dựng từ `2e8bb32` (#259) ký lại bằng khoá debug của máy đã cài trên M32 và qua được màn chặn. Bước kế
   (`API-HA-TANG.md` mục 2b): 👤 thêm tạm vân tay debug vào khoá API Android; 👤 cấp mã Công chức (gõ trên điện thoại) và Lãnh đạo (gõ vào `--buoc danh-thuc`) của "Đơn vị thử
   nghiệm". Xong thì xoá dòng tạm, gỡ app, thu hồi thiết bị.
