@@ -387,14 +387,15 @@ jobs:
           [ "$PRE" = true ] && args+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" "${args[@]}"
 
-  # Có hãng gắn cờ ⇒ job đỏ, Release ở lại nháp. Tệp gửi lên VirusTotal thì đối tác của họ tải được: chỉ gửi đúng các tệp sẽ công khai.
+  # Có hãng gắn cờ ⇒ job đỏ. Không tự đưa về nháp: chạy lại job này sau khi đã công bố sẽ gỡ mất bản người dùng đang cập nhật. Tệp gửi lên VirusTotal thì đối tác của họ tải được: chỉ gửi đúng các tệp sẽ công khai.
   virustotal:
     name: Quét VirusTotal
-    needs: publish
+    needs: [version, publish]
     permissions: { contents: write }
     uses: tsumind-org/.github/.github/workflows/virustotal.yml@99e6a3df187eaa453a6ff888755240a72d66387f # PR #23 (HD-0322)
     with:
       tag: ${{ github.ref_name }}
       patterns: '*-setup.exe *-portable.zip *.apk'
+      draft-on-flag: false
     secrets:
       VT_API_KEY: ${{ secrets.VT_API_KEY }}

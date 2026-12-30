@@ -18,6 +18,10 @@
 - Nhóm C còn mở (chi tiết ở mục dưới): O2 (khẩn), O4, O5, O6, O9. O10 XONG 03/12 (chủ dự án cài ffmpeg). O3 XONG (secret Cloudflare có trong
   Environment `production`, kiểm 03/12).
 
+- 30/12: API và Admin production đã deploy bản `558887a` (#246), chủ dự án duyệt. CHƯA nghiệm thu lại production: 👤 cấp ba mã giả rồi chạy
+  `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a). 👤 Gắn Firebase vào dự án `tmylink-tsumind` (addFirebase vẫn 403).
+- 30/12: HD-0322 thêm bước quét VirusTotal vào `release.yml`; chưa tệp nào được quét. 👤 Tạo khoá `VT_API_KEY` trong kho và đồng ý gửi bốn tệp
+  của 26.12.2301 (`docs/store/antivirus.md`).
 - 10/12: winget #496348 còn `OPEN`. 👤 Nghiệm thu icon trên máy Windows + điện thoại Android thật (HD-0163) ở bản phát hành kế.
 
 ## Hàng đợi task (làm từ trên xuống)
