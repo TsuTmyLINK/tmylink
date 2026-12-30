@@ -92,7 +92,11 @@ thử bản sao lưu bị sửa. Mỗi lần chạy để lại một đơn vị
 ## 3a. Nghiệm thu máy chủ chính thức bằng đơn vị giả (👤 chạy)
 
 Cần "Đơn vị thử nghiệm" có bộ phận Văn phòng và ba tài khoản giả: Văn thư, Lãnh đạo (không gán bộ phận phụ trách), Công chức thuộc Văn phòng. Mã kích hoạt chỉ gõ vào cửa sổ
-lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`).
+lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`), ở cửa sổ lệnh riêng: dấu `!` của Claude Code không cho gõ mã.
+
+Công cụ đo đường gửi lên trước khi hỏi mã và dừng nếu dưới 150 KB/s. Nhà mạng có thể bóp riêng dải IPv4 của máy chủ (30/12/2026: 10-100 KB/s, IPv6 gần 2 MB/s) mà WSL không có
+IPv6 ⇒ chạy bằng Node của Windows, trong PowerShell: `node \\wsl.localhost\Ubuntu\home\<người dùng>\projects\TsuTmyLINK\tsutmylink\server\scripts\nghiem-thu-chinh-thuc.mjs --buoc truoc`.
+Bước `sau` phải chạy cùng một nơi với bước `truoc` (mốc so sánh nằm ở thư mục người dùng của hệ đó). `--chi-do` chỉ đo, không hỏi gì.
 
 1. Cấp sẵn mã cho cả ba tài khoản rồi chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc truoc`: kích hoạt, quyền, giao việc, tệp 100 KB và 30 MiB. Công cụ in mã đơn vị.
    Phải chạy lại thì chờ 15 phút (trần 10 lần kích hoạt mỗi IP), thu hồi các "Máy nghiệm thu" cũ (mỗi tài khoản tối đa 3 máy) và cấp mã mới.
@@ -107,6 +111,10 @@ lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`).
 3. Trang quản trị, mở đơn vị, "Khôi phục từ bản sao lưu": chọn tệp vừa tải, lần đầu KHÔNG đánh dấu chuyển; đúng số văn bản và tệp thì làm lại có chuyển.
 4. Cấp mã mới cho Văn thư, chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc sau`: đơn vị đã sang bản khôi phục, văn bản, việc đã giao và hai tệp còn đúng từng byte, ghi tiếp được.
 5. Xoá `~/khoi-phuc-thu` (bản rõ). Ngừng sử dụng đơn vị giả theo mục 5a; vẫn phải bấm "Xác nhận đã trao bản xuất" với lý do "đơn vị giả", không thì máy chủ giữ mãi.
+
+**Kết quả đã ghi (bằng chứng cho `data/phat-hanh/dieu-kien-don-vi.json`, mục `may_chu_production`)**: ngày 27/12/2026, trên máy chủ production, bước `truoc` và `sau` đều ĐẠT
+(#228, #230): kích hoạt và quyền đúng, giao việc đúng, tệp 100 KB và 30 MiB gửi và tải đúng từng byte (30 MiB gửi trong 5,5 giây), khôi phục từ bản sao lưu 02:30 có chuyển
+đúng số văn bản và tệp, đăng nhập lại sau 15 phút đạt. Máy chủ production nay chạy `558887a`; bộ thử staging 59/59 ngày 30/12 đạt.
 
 `tai-sao-luu.mjs` cũng là cách lấy bản sao lưu khi phải khôi phục đơn vị thật (mục 5); dữ liệu đã hỏng từ trước bản mới nhất thì thêm `--ngay YYYY-MM-DD`.
 

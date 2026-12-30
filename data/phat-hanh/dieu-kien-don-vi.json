@@ -6,9 +6,9 @@
       "ma": "may_chu_production",
       "noi_dung": "Máy chủ production đã dựng xong, nghiệm thu bằng đơn vị giả",
       "ai_xac_nhan": "agent, sau khi chủ dự án duyệt deploy",
-      "dat": false,
-      "ngay": null,
-      "bang_chung": null
+      "dat": true,
+      "ngay": "2026-12-27",
+      "bang_chung": "docs/runbooks/API-HA-TANG.md"
     },
     {
       "ma": "hop_dong_xu_ly_du_lieu",

@@ -2,21 +2,25 @@
 // Máy chủ chính thức không có đường /thu/, nên kịch bản đi đúng đường của app: mã kích hoạt lấy ở trang quản trị, khoá P-256, phiên, lệnh, tệp.
 //   node scripts/nghiem-thu-chinh-thuc.mjs --buoc truoc    hỏi 3 mã (văn thư, lãnh đạo, công chức), tạo văn bản và tệp, thử quyền
 //   node scripts/nghiem-thu-chinh-thuc.mjs --buoc sau      hỏi 1 mã (văn thư) sau khi khôi phục có chuyển: dữ liệu và tệp còn đúng
+//   node scripts/nghiem-thu-chinh-thuc.mjs --chi-do        chỉ đo đường gửi lên, không hỏi mã, không ghi gì
 // Mã gõ vào không hiện ra và không được ghi lại. Khoá thiết bị giả chỉ ở bộ nhớ. Dừng ngay nếu tên đơn vị không có chữ "thử".
 import { createHash, randomBytes, webcrypto } from 'node:crypto';
+import { lookup } from 'node:dns';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { request } from 'node:https';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
+import { clearTimeout, setTimeout } from 'node:timers';
 
-const { values: a } = parseArgs({ options: { buoc: { type: 'string' }, 'cuc-bo': { type: 'string' } } });
+const { values: a } = parseArgs({ options: { buoc: { type: 'string' }, 'cuc-bo': { type: 'string' }, 'chi-do': { type: 'boolean' } } });
 const dung = (m) => {
   console.error(`LỖI: ${m}`);
   process.exit(2);
 };
-if (a.buoc !== 'truoc' && a.buoc !== 'sau') dung('cần --buoc truoc hoặc --buoc sau');
+if (a['chi-do'] !== true && a.buoc !== 'truoc' && a.buoc !== 'sau') dung('cần --buoc truoc hoặc --buoc sau');
 if (a['cuc-bo'] !== undefined && !/^\d{4,5}$/.test(a['cuc-bo'])) dung('--cuc-bo là số cổng của chay-cuc-bo.sh');
 const cucBo = a['cuc-bo'] !== undefined;
 const GOC = cucBo ? `http://127.0.0.1:${a['cuc-bo']}` : 'https://api-tmylink.tsumind.com';
@@ -65,6 +69,51 @@ async function gui(duong, than, phien) {
   return { status: r.status, j: await r.json() };
 }
 
+// Đo tốc độ gửi lên bằng trang đo của Cloudflare nhưng đi qua đúng địa chỉ của máy chủ API: có nhà mạng bóp riêng dải địa chỉ này (30/12/2026: IPv4 10-100 KB/s,
+// IPv6 gần 2 MB/s). Máy chủ chỉ nhận một tệp trong 5 phút, tệp 30 MiB cần hơn 105 KB/s ⇒ đo TRƯỚC khi hỏi mã, kẻo mã bị dùng rồi mới hỏng.
+const TOC_DO_CAN = 150;
+function doGuiLen() {
+  const than = randomBytes(3_000_000);
+  return new Promise((xong) => {
+    let diaChi = '?';
+    let dau = Date.now();
+    const kq = (kbs) => xong({ kbs, diaChi });
+    const rq = request(
+      {
+        host: 'speed.cloudflare.com',
+        path: '/__up',
+        method: 'POST',
+        agent: false,
+        headers: { 'content-length': than.length },
+        lookup: (_ten, tuyChon, cb) => lookup(TEN_MIEN, tuyChon, cb),
+      },
+      (p) => {
+        p.resume();
+        p.on('end', () => kq(p.statusCode === 200 ? than.length / (Date.now() - dau) : null));
+      },
+    );
+    // Quá hạn là dưới mức cần (3 MB trong 20 giây = 150 KB/s).
+    const hen = setTimeout(() => {
+      kq(0);
+      rq.destroy();
+    }, than.length / TOC_DO_CAN + 5000);
+    rq.on('socket', (o) => o.on('secureConnect', () => {
+      diaChi = o.remoteAddress;
+      dau = Date.now();
+    }));
+    rq.on('error', () => kq(null));
+    rq.on('close', () => clearTimeout(hen));
+    rq.end(than);
+  });
+}
+async function kiemDuongGui() {
+  const { kbs, diaChi } = await doGuiLen();
+  const loai = diaChi.includes(':') ? 'IPv6' : 'IPv4';
+  if (kbs === null) dung('không đo được đường gửi lên. Chưa hỏi mã nào; kiểm mạng rồi chạy lại');
+  if (kbs < TOC_DO_CAN) dung(`đường gửi lên tới máy chủ (${loai}) dưới ${TOC_DO_CAN} KB/s, tệp 30 MiB sẽ quá hạn. Chưa hỏi mã nào. Chạy bằng Node của Windows (có IPv6) hoặc đổi mạng, xem runbook 3a`);
+  console.log(`ĐẠT   đường gửi lên (${loai}): ${String(Math.round(kbs))} KB/s`);
+}
+
 const loiCua = (r) => [r.j.loi ?? r.status, r.j.chi_tiet].filter(Boolean).join(' - ');
 async function vaoMay(ai, vaiTro, ma) {
   const khoa = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
@@ -76,11 +125,17 @@ async function vaoMay(ai, vaiTro, ma) {
   const dungLai = await gui('/v1/thiet-bi/kich-hoat', { v: 1, ma, khoa_cong_khai: spki, ten_thiet_bi: 'x', nen_tang: 'windows' });
   kiem(dungLai.status === 401, `${ai}: kích hoạt được, mã dùng lại bị từ chối`);
   const id = kh.j.thiet_bi;
-  const tt = (await gui('/v1/phien/thach-thuc', { v: 1, thiet_bi: id })).j.thach_thuc;
-  const ky = await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, khoa.privateKey, new TextEncoder().encode(`tmylink-phien-v1\n${id}\n${tt}\n${TEN_MIEN}`));
-  const p = await gui('/v1/phien', { v: 1, thiet_bi: id, thach_thuc: tt, chu_ky: b64u(ky) });
-  if (p.status !== 200) dung(`đăng nhập ${ai} bị từ chối: ${loiCua(p)}`);
-  return { phien: p.j.phien, tk: kh.j.tai_khoan, dv: kh.j.don_vi.id };
+  const m = { id, khoa: khoa.privateKey, ai, phien: '', tk: kh.j.tai_khoan, dv: kh.j.don_vi.id };
+  await dangNhap(m);
+  return m;
+}
+// Phiên chỉ sống 10 phút: gọi lại trước việc dài.
+async function dangNhap(m) {
+  const tt = (await gui('/v1/phien/thach-thuc', { v: 1, thiet_bi: m.id })).j.thach_thuc;
+  const ky = await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, m.khoa, new TextEncoder().encode(`tmylink-phien-v1\n${m.id}\n${tt}\n${TEN_MIEN}`));
+  const p = await gui('/v1/phien', { v: 1, thiet_bi: m.id, thach_thuc: tt, chu_ky: b64u(ky) });
+  if (p.status !== 200) dung(`đăng nhập ${m.ai} bị từ chối: ${loiCua(p)}`);
+  m.phien = p.j.phien;
 }
 
 const lenh = async (m, l) => {
@@ -94,6 +149,22 @@ const guiTep = async (m, id, vanBan, than) => {
     body: than,
   });
   return r.status;
+};
+// Mạng đứt giữa chừng hoặc máy chủ báo quá chậm (429) thì gửi lại, tối đa 3 lần. Lần trước đã tới nơi mà mất câu trả lời thì máy chủ trả 200 "trung".
+const guiTepLon = async (m, id, vanBan, than) => {
+  for (let lan = 1; ; lan++) {
+    await dangNhap(m);
+    let kq;
+    try {
+      kq = await guiTep(m, id, vanBan, than);
+    } catch (e) {
+      kq = e.cause?.code ?? e.name;
+    }
+    if (kq === 201 || (lan > 1 && kq === 200)) return true;
+    console.log(`      gửi lần ${String(lan)} không xong (${String(kq)})`);
+    if (lan === 3 || (typeof kq === 'number' && kq !== 429 && kq < 500)) return false;
+    await new Promise((x) => setTimeout(x, 5000));
+  }
 };
 const taiTep = async (m, id) => {
   const r = await fetch(`${GOC}/v1/tep/${id}`, { headers: { authorization: `Bearer ${m.phien}` } });
@@ -117,6 +188,9 @@ const pdf = (co) => {
   p.write('\n%%EOF\n', co - 7);
   return p;
 };
+
+if (!cucBo) await kiemDuongGui();
+if (a['chi-do']) process.exit(0);
 
 const suc = await (await fetch(`${GOC}/v1/suc-khoe`)).json();
 kiem(suc.moi_truong === (cucBo ? 'staging' : 'production'), `máy chủ ${suc.moi_truong}`);
@@ -146,7 +220,10 @@ if (a.buoc === 'truoc') {
   const tep = { nho: { id: uuid7(), bam: sha(nho) }, lon: { id: uuid7(), bam: sha(lon) } };
   kiem((await guiTep(cc, tep.nho.id, vb, nho)) === 201, 'gửi tệp 100 KB');
   let luc = Date.now();
-  kiem((await guiTep(cc, tep.lon.id, vb, lon)) === 201, `gửi tệp 30 MiB, ${String(Date.now() - luc)} ms`);
+  console.log('      đang gửi tệp 30 MiB, có thể mất vài phút...');
+  kiem(await guiTepLon(cc, tep.lon.id, vb, lon), `gửi tệp 30 MiB, ${String(Date.now() - luc)} ms`);
+  await dangNhap(vt);
+  await dangNhap(ld);
   kiem((await taiTep(vt, tep.nho.id)).bam === tep.nho.bam, 'văn thư tải tệp nhỏ, đúng từng byte');
   luc = Date.now();
   kiem((await taiTep(ld, tep.lon.id)).bam === tep.lon.bam, `lãnh đạo tải tệp 30 MiB, đúng từng byte, ${String(Date.now() - luc)} ms`);
