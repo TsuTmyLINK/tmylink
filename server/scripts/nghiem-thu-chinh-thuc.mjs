@@ -13,6 +13,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
+import { clearTimeout, setTimeout } from 'node:timers';
 
 const { values: a } = parseArgs({ options: { buoc: { type: 'string' }, 'cuc-bo': { type: 'string' }, 'chi-do': { type: 'boolean' } } });
 const dung = (m) => {
