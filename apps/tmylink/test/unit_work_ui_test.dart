@@ -53,6 +53,28 @@ void main() {
     );
   });
 
+  // Máy thật 30/12/2026: người vừa kích hoạt gặp màn trống, thẻ mời nằm ở nhánh có việc nên quyền thông báo không bao giờ được hỏi.
+  testWidgets('công chức chưa có việc ⇒ vẫn có thẻ mời bật thông báo; cho phép rồi thì thẻ ẩn', (tester) async {
+    final u = unitPlatform(role: 'cong_chuc');
+    u.engine.recordList.removeWhere((r) => r.kind != 'don_vi' && r.kind != 'bo_phan' && r.kind != 'tai_khoan');
+    u.platform.notifier.allowed = false;
+    await pumpApp(
+      tester,
+      platform: u.platform,
+      prefs: {'theme': 'light', 'unit.mode_on': true},
+      size: const Size(360, 640),
+    );
+    u.engine.emit(UnitEventKind.online);
+    await tester.pumpAndSettle();
+    expect(find.text(AppLocalizationsVi().uwMyWorkEmpty), findsOneWidget);
+    expect(find.byKey(const ValueKey('unit-notify-banner')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('unit-notify-enable')));
+    await tester.pumpAndSettle();
+    expect(u.platform.notifier.requests, 1);
+    expect(find.byKey(const ValueKey('unit-notify-banner')), findsNothing);
+    expect(find.text(AppLocalizationsVi().uwMyWorkEmpty), findsOneWidget);
+  });
+
   testWidgets('bấm ô Quá hạn ⇒ Văn bản đơn vị đã lọc; chọn văn bản ⇒ ngăn chi tiết bên phải', (tester) async {
     await _pump(tester);
     await tester.tap(find.byKey(const ValueKey('unit-kpi-overdue')));
