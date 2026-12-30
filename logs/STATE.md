@@ -33,12 +33,20 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- **30/12 tối - DỪNG để chủ dự án khởi động lại máy.** Nhánh `fix/nghiem-thu-do-duong-truyen` (worktree `~/worktrees/TsuTmyLINK/tsutmylink/nghiem-thu`), PR nháp. Làm tiếp:
+  1. Thử công cụ đã sửa trên máy chủ cục bộ, CHƯA chạy được (máy quá tải, `wrangler` không lên trong 60 giây): `server/scripts/chay-cuc-bo.sh`, rồi `nghiem-thu-chinh-thuc.mjs
+     --cuc-bo <cổng>` qua proxy cắt lần gửi lớn đầu và nuốt câu trả lời lần hai. Đã chạy: phép đo đường truyền (Windows IPv6 3-7,7 MB/s, WSL IPv4 dừng trước khi hỏi mã). Đạt mới gộp.
+  2. `may_chu_production` trong `data/phat-hanh/dieu-kien-don-vi.json` còn `false` dù nghiệm thu production ĐẠT đủ `truoc` và `sau` ngày 27/12 (#228, #230). Đối chiếu mã máy chủ đổi từ
+     đó tới bản đang chạy `558887a` rồi quyết ghi đạt. Bằng chứng thêm 30/12: staging 59/59 (có tệp 30 MiB, khôi phục); production 14 mục đầu đạt, tệp 30 MiB hỏng do mạng.
+  3. App: mạng gửi lên dưới khoảng 105 KB/s không gửi được tệp 30 MiB (máy chủ nhận tối đa 5 phút một tệp, `xu-ly-tep.ts`). Máy này qua IPv4 của Cloudflare chỉ 10-100 KB/s, IPv6 bình
+     thường. Xem app có báo rõ cho người dùng không trước khi thí điểm.
+  4. 👤 Thu hồi ba "Máy nghiệm thu" của "Đơn vị thử nghiệm" ở trang quản trị (không gấp). Gửi FCM từ production.
 - **30/12 - KN-0106**: Android có thể huỷ thông báo "Đã cập nhật - chạm để mở lại" sau khi cài đè ⇒ receiver kiểm lại sau 1,5, 3,5 và 6 giây, mất thì hiện lại (ADR-0012). Đo máy ảo
   Android 14 và 16 đạt; số liệu ở phiếu.
 - **30/12 - PH1**: bộ quy ước lên `v13.181.0` (PR #244). Nghiệm thu staging trên `main` sau #242: 59/59 ĐẠT, gồm sao lưu, khôi phục, tệp 30 MiB, bản xuất. Lượt đầu trượt bản xuất do
   esbuild đi nhầm vào liên kết `~/projects/tsutmylink` (chỉ ở máy này), đã sửa ở `xuat-don-vi.mjs`. Token Cloudflare nay lấy từ kho (`tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers`),
   runbook đã đổi. Câu chữ website và `PRIVACY.md` đã chốt theo ủy quyền 30/12 (PR nháp #236, gộp lúc phát hành). Rà độc lập TT8 XONG, không mức cao, đã sửa 3 mức vừa (PR #246,
-  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 cấp ba mã giả để nghiệm thu production.
+  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Nghiệm thu production KHÔNG cần làm lại (đạt 27/12, xem dòng trên cùng).
 - **29/12 - PH1**: mục 2 XONG - danh bạ production bản số 1 (10 mục, 5 nhóm) đã phát, bộ cài mang sẵn đúng byte (`crates/tmylink-core/danhba/production.bin`).
   PR #239 (FCM phần máy chủ) đã gộp, staging đã deploy. Firebase: dự án Google Cloud `tmylink-tsumind` đã tạo, chờ gắn Firebase (👤 chấp nhận điều khoản).
   👤 còn: duyệt deploy production `API`/`Admin` đang chờ (không gấp).
