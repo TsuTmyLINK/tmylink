@@ -1612,7 +1612,8 @@ async fn tep_gui_qua_cham_nhuong_tep_sau_va_bao_nguoi_dung() {
             }
             // `None` = máy giả trả lỗi mạng.
             (!dut).then(|| PhanHoi {
-                cho_giay: Some(60),
+                // Dài hơn mọi kỳ nghỉ của tệp: app phải bỏ qua số này.
+                cho_giay: Some(7200),
                 ..loi(429, "qua_nhieu")
             })
         });
@@ -1627,14 +1628,18 @@ async fn tep_gui_qua_cham_nhuong_tep_sau_va_bao_nguoi_dung() {
             let ds = t.dk.voi_ban_dem(|b| b.ds_tep_gui(None)).unwrap();
             ds.iter().find(|x| x.id == mot).unwrap().hay_hong()
         };
-        tokio::time::sleep(Duration::from_secs(30)).await;
+        let lan = |t: &Thu, id: &str| t.may.dem(&format!("PUT /v1/tep/{id}"));
+        tokio::time::sleep(Duration::from_secs(70)).await;
+        // `hai` xếp vào lúc `mot` đang gửi: không được cắt kỳ nghỉ một phút để gửi lại chính `mot`.
+        assert_eq!(lan(&t, &mot), 1);
         assert!(!hay_hong(&t), "một lần hỏng chưa phải lý do báo");
         // Sự kiện đầu tiên sau lúc nối phải là lần hỏng thứ ba, không phải lúc tệp sau gửi xong.
         t.cho(|s| matches!(s, SuKien::DuLieuDoi(TomTat { cap_nhat: 0, .. })))
             .await;
         assert!(hay_hong(&t));
-        let lan = |t: &Thu, id: &str| t.may.dem(&format!("PUT /v1/tep/{id}"));
-        assert_eq!((lan(&t, &mot), lan(&t, &hai)), (3, 0));
+        // Tệp sau được gửi ngay lúc này, không chờ hết kỳ nghỉ của tệp chậm.
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!((lan(&t, &mot), lan(&t, &hai)), (3, 1));
         tokio::time::sleep(Duration::from_secs(3600)).await;
         assert_eq!(lan(&t, &hai), 1);
         assert!(
@@ -1645,6 +1650,14 @@ async fn tep_gui_qua_cham_nhuong_tep_sau_va_bao_nguoi_dung() {
         let ba = t.dk.them_tep(&vb, "c.pdf", PDF).unwrap();
         tokio::time::sleep(Duration::from_secs(45)).await;
         assert_eq!(lan(&t, &ba), 1, "tệp mới không phải chờ tệp chậm");
+        // Người dùng đổi mạng rồi bấm "Thử lại" ⇒ gửi ngay, không chờ hết kỳ nghỉ dài.
+        cham.lock().unwrap().clear();
+        t.may.giay_gui.store(5, std::sync::atomic::Ordering::Relaxed);
+        let truoc = lan(&t, &mot);
+        assert!(t.dk.thu_lai_tep(&mot).unwrap());
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        assert_eq!(lan(&t, &mot), truoc + 1);
+        assert_eq!(t.dk.voi_ban_dem(|b| b.ds_tep_gui(None)).unwrap().len(), 0);
         t.dung_va_cho().await.unwrap();
     }
 }

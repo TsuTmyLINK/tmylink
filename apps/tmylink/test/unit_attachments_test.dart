@@ -178,12 +178,16 @@ void main() {
     );
     final (e, _) = await _pump(tester, before: (e) => e.outgoing.add(file(struggling: false)));
     expect(find.textContaining('Chờ gửi'), findsOneWidget);
+    expect(_key('unit-file-retry-t1'), findsNothing);
     e.outgoing[0] = file(struggling: true);
     e.emit(UnitEventKind.dataChanged);
     await tester.pumpAndSettle();
     expect(find.textContaining('có thể do mạng quá chậm'), findsOneWidget);
     expect(find.textContaining('Chờ gửi'), findsNothing);
     expect(_key('unit-alert'), findsNothing);
+    // Đổi mạng xong thì gửi ngay được, không phải chờ hết kỳ nghỉ.
+    await _tap(tester, _key('unit-file-retry-t1'));
+    expect(find.textContaining('Chờ gửi'), findsOneWidget);
   });
 
   testWidgets('mở tệp ⇒ bản tạm; lưu ra máy; thôi tải thì không mở và không báo lỗi', (tester) async {

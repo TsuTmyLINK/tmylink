@@ -932,7 +932,7 @@ impl UnitSync {
         Ok(self.dk.them_tep(&document, &name, &data)?)
     }
 
-    /// Gửi lại tệp bị từ chối.
+    /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
     pub fn retry_file(&self, id: String) -> ApiResult<bool> {
         Ok(self.dk.thu_lai_tep(&id)?)
     }
