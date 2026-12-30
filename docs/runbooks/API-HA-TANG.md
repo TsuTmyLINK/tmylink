@@ -31,9 +31,10 @@ Không dùng Cron Trigger: tài khoản gói Free chỉ có 5 cron cho mọi Wor
 8. `KEK_TEP` (khoá chủ bọc khoá tệp, dong-bo.md mục 6): `printf '%s' "$KEK_TEP" | npx wrangler secret put KEK_TEP [--env staging]`. Staging - agent sinh,
    lưu ở `~/.config/tsumind/tsutmylink-api-thu.env`. Production - **chủ dự án** sinh (cùng công cụ ở điểm 4) và cất trong kho bí mật TRƯỚC
    khi đặt: **mất KEK là mất mọi tệp đính kèm**, Cloudflare không cho đọc lại secret. Không đặt lại giá trị khác khi đã có tệp - xoay theo mục 7.
-9. `FCM_TAI_KHOAN` (JSON tài khoản dịch vụ Google chỉ có vai trò gửi FCM, dong-bo.md mục 5a): đưa thẳng từ kho bí mật qua stdin vào `npx wrangler secret put FCM_TAI_KHOAN [--env staging]`, không in,
+9. `FCM_TAI_KHOAN` (JSON tài khoản dịch vụ Google chỉ có vai trò gửi FCM, dong-bo.md mục 5a): tạo khoá bằng API IAM rồi đưa thẳng giá trị qua stdin vào `npx wrangler secret put FCM_TAI_KHOAN [--env staging]`, không in,
    không để tệp khoá trên ổ Windows hay trong repo. Chưa đặt thì API vẫn chạy, chỉ không đánh thức. Nhật ký `danh_thuc_loi` `tai_khoan_sai_khuon`/`khoa_sai`/`token_400` ⇒ khoá sai hoặc đã thu hồi.
    Sau khi khôi phục có chuyển kho, thông báo đẩy im tới khi từng app mở lại hoặc chạy lượt nền trong ngày; lượt nền 15 phút vẫn lo nhắc việc.
+   Khoá không cất ở đâu khác: mất hoặc nghi lộ thì tạo khoá mới. Mỗi môi trường một khoá.
    Xoay: tạo khoá mới ở Google, đặt lại secret, thử một đôn đốc, rồi xoá khoá cũ.
 10. CI tầng 0: Environment GitHub `staging` (chỉ nhánh `main`) chứa `CLOUDFLARE_API_TOKEN` (token CI riêng: Workers Scripts Edit, D1 Edit, Workers
    Routes Edit trên zone `tsumind.com`, hạn ≤ 30 ngày) + `CLOUDFLARE_ACCOUNT_ID`; bật biến repo `API_STAGING_DEPLOY_ENABLED=true`. Production:
@@ -59,6 +60,11 @@ Website vẫn ở Environment `production` và tự lên.
 - Lượt không ai duyệt trong 30 ngày thì GitHub tự huỷ; chạy lại workflow trên `main`.
 
 ## 2b. Firebase chỉ FCM cho app Android (ADR-0030)
+
+> Hiện trạng 30/12/2026: điểm 1, 2, 4, 5 xong; điểm 3 còn thiếu vân tay Play App Signing (thêm khi có bản trên Play); điểm 6 mới kiểm phần máy chủ: staging lấy được
+> token Google, gửi mã giả sai khuôn thì nhận `400 INVALID_ARGUMENT`, không phải lỗi khoá hay quyền. Máy Android thật chưa thử (PLAN PH1 mục 7).
+> Vai trò `tmylinkGuiFcm`, tài khoản dịch vụ `tmylink-may-chu-fcm`, hai khoá riêng: staging (tên khoá kết thúc `03404b`), production (`852841`).
+> Gắn Firebase vào dự án Google Cloud có sẵn phải làm một lần trên Firebase Console (chấp nhận điều khoản); gọi `addFirebase` trước bước đó bị 403 dù tài khoản đủ quyền.
 
 1. Dự án `tmylink-tsumind`, gói miễn phí, không gắn thanh toán; Google Analytics TẮT, không bật dịch vụ nào khác (Crashlytics, Firestore...).
 2. Thêm app Android `com.tsumind.tmylink`. Không tải `google-services.json` vào repo: app chỉ cần bốn giá trị.

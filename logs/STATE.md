@@ -19,10 +19,12 @@
   Environment `production`, kiểm 03/12).
 
 - 30/12: API và Admin production đã deploy bản `558887a` (#246), chủ dự án duyệt. CHƯA nghiệm thu lại production: 👤 cấp ba mã giả rồi chạy
-  `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a). 👤 Gắn Firebase vào dự án `tmylink-tsumind` (addFirebase vẫn 403).
+  `nghiem-thu-chinh-thuc.mjs --buoc truoc` (`API-HA-TANG.md` mục 3a).
+- 30/12: Firebase XONG phần cấu hình (`API-HA-TANG.md` mục 2b): app Android, khoá API giới hạn, `TMY_FCM`, `FCM_TAI_KHOAN` staging + production; staging gửi tới Google đạt.
+  CHƯA thử trên điện thoại thật (PH1 mục 7).
 - 30/12: gom #249, #250 (`minimatch` 11.0.31, chỉ dùng lúc phát triển) theo ADR-0004 để đóng hai cảnh báo Dependabot mức vừa.
-- 30/12: đã quét VirusTotal bốn tệp của 26.12.2301: bộ cài bị một hãng gắn cờ (Trapmine, điểm học máy), ba tệp kia không có cờ. 👤 Gửi thư báo nhầm soạn sẵn ở
-  `docs/store/antivirus.md` (hạn 01/01/2027).
+- 30/12: đã quét VirusTotal bốn tệp của 26.12.2301: bộ cài bị một hãng gắn cờ (Trapmine, điểm học máy), ba tệp kia không có cờ. Đã gửi thư báo nhầm 30/12, chờ
+  trả lời (`docs/store/antivirus.md`).
 - 10/12: winget #496348 còn `OPEN`. 👤 Nghiệm thu icon trên máy Windows + điện thoại Android thật (HD-0163) ở bản phát hành kế.
 
 ## Hàng đợi task (làm từ trên xuống)
@@ -30,7 +32,7 @@
 - **30/12 - PH1**: bộ quy ước lên `v13.181.0` (PR #244). Nghiệm thu staging trên `main` sau #242: 59/59 ĐẠT, gồm sao lưu, khôi phục, tệp 30 MiB, bản xuất. Lượt đầu trượt bản xuất do
   esbuild đi nhầm vào liên kết `~/projects/tsutmylink` (chỉ ở máy này), đã sửa ở `xuat-don-vi.mjs`. Token Cloudflare nay lấy từ kho (`tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers`),
   runbook đã đổi. Câu chữ website và `PRIVACY.md` đã chốt theo ủy quyền 30/12 (PR nháp #236, gộp lúc phát hành). Rà độc lập TT8 XONG, không mức cao, đã sửa 3 mức vừa (PR #246,
-  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 gắn Firebase vào `tmylink-tsumind`, 👤 duyệt deploy API/Admin mới nhất, rồi nghiệm thu production bằng đơn vị giả.
+  `docs/security/ra-doc-lap-tt8.md`); thử xâm nhập 30 hạt x 400 bước đạt. Bước kế: 👤 cấp ba mã giả để nghiệm thu production, thử FCM trên điện thoại thật (Firebase đã cấu hình 30/12).
 - **29/12 - PH1**: mục 2 XONG - danh bạ production bản số 1 (10 mục, 5 nhóm) đã phát, bộ cài mang sẵn đúng byte (`crates/tmylink-core/danhba/production.bin`).
   PR #239 (FCM phần máy chủ) đã gộp, staging đã deploy. Firebase: dự án Google Cloud `tmylink-tsumind` đã tạo, chờ gắn Firebase (👤 chấp nhận điều khoản).
   👤 còn: duyệt deploy production `API`/`Admin` đang chờ (không gấp).
