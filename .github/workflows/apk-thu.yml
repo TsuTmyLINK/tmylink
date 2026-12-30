@@ -44,7 +44,7 @@ jobs:
           ../../scripts/kiem-goi-android.sh github build/app/outputs/flutter-apk/app-github-release.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tmylink-apk-thu
+          name: tmylink-apk-thu-DEBUG-khong-phai-ban-phat-hanh
           path: apps/tmylink/build/app/outputs/flutter-apk/app-github-release.apk
           retention-days: 1
           if-no-files-found: error
