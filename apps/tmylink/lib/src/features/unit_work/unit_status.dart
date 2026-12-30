@@ -232,7 +232,7 @@ class _RejectedTile extends StatelessWidget {
   }
 }
 
-/// "Thử lại" / "Bỏ" cho tệp bị từ chối; chỉ "Bỏ" cho tệp đang chờ gửi.
+/// "Thử lại" / "Bỏ" cho tệp bị từ chối hoặc hỏng nhiều lần vì mạng; chỉ "Bỏ" cho tệp đang chờ gửi.
 class UnitOutgoingActions extends StatelessWidget {
   const UnitOutgoingActions({super.key, required this.file});
   final UnitOutgoingFile file;
@@ -254,7 +254,7 @@ class UnitOutgoingActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (file.code != null)
+        if (file.code != null || file.struggling)
           TextButton(
             key: ValueKey('unit-file-retry-${file.id}'),
             onPressed: () => unawaited(run(c.repo.retryFile)),

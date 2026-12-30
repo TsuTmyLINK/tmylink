@@ -110,6 +110,7 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
         loop {
             let mut nghi = Duration::ZERO;
             let mut lau = false;
+            let mut nhuong = false;
             let ke = self.bd().and_then(|b| b.tep_gui_ke());
             let loi = match ke {
                 Ok(None) => {
@@ -135,6 +136,7 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
                             if lau {
                                 nghi = nghi.max(NGHI_GUI_LAU);
                             }
+                            nhuong = hong >= LAN_NHUONG;
                             if hong == LAN_NHUONG {
                                 // Vẽ lại: dòng "Chờ gửi" đổi thành lời giải thích.
                                 let _ = self.bao.send(SuKien::DuLieuDoi(TomTat::default()));
@@ -155,8 +157,8 @@ impl<M: Mang, K: KyThietBi> DongTep<M, K> {
             tokio::select! {
                 () = sleep(cho) => {}
                 () = self.noi_ngay.notified(), if cho_may_chu.is_none() => {}
-                // Đang nghỉ dài vì tệp hỏng: tệp mới xếp vào thì gửi ngay.
-                () = self.co_tep.notified(), if cho_may_chu.is_none() && !nghi.is_zero() => {}
+                // Đang nghỉ dài vì tệp hỏng: tệp mới xếp vào thì gửi ngay. Chưa đủ số lần để nhường thì lượt kế vẫn là tệp đó, không cắt kỳ nghỉ.
+                () = self.co_tep.notified(), if cho_may_chu.is_none() && nhuong && !nghi.is_zero() => {}
             }
         }
     }

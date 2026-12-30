@@ -8628,7 +8628,7 @@ class UnitSyncImpl extends RustOpaque implements UnitSync {
   Future<bool> retryFailed({required String key, PlatformInt64? baseVersion}) =>
       RustLib.instance.api.crateApiUnitSyncUnitSyncRetryFailed(that: this, key: key, baseVersion: baseVersion);
 
-  /// Gửi lại tệp bị từ chối.
+  /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
   Future<bool> retryFile({required String id}) =>
       RustLib.instance.api.crateApiUnitSyncUnitSyncRetryFile(that: this, id: id);
 

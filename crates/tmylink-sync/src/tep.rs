@@ -386,13 +386,13 @@ impl BanDem {
             > 0)
     }
 
-    /// Đưa tệp bị từ chối về hàng chờ. `du_lieu_sai` = mã tệp đã dùng (vd. máy chủ nhận rồi người khác xoá) ⇒ đổi mã mới. Trả `false` nếu không
+    /// Đưa tệp bị từ chối, hoặc tệp đang nghỉ dài vì hỏng nhiều lần, về hàng chờ như mới. `du_lieu_sai` = mã tệp đã dùng (vd. máy chủ nhận rồi người khác xoá) ⇒ đổi mã mới. Trả `false` nếu không
     /// có tệp đó.
     pub fn thu_lai_tep_gui(&mut self, id: &str) -> KetQua<bool> {
         Ok(self.conn.execute(
             "UPDATE tep_gui SET id = CASE ma_loi WHEN 'du_lieu_sai' THEN ?2 ELSE id END, ma_loi = NULL, lan_hong = 0
-             WHERE id = ?1 AND ma_loi IS NOT NULL",
-            [id, &uuid_moi()],
+             WHERE id = ?1 AND (ma_loi IS NOT NULL OR lan_hong >= ?3)",
+            params![id, uuid_moi(), LAN_NHUONG],
         )? > 0)
     }
 
@@ -803,6 +803,14 @@ mod tests {
         );
         assert!(b.thu_lai_tep_gui(&mot).unwrap());
         assert!(!b.thu_lai_tep_gui(&mot).unwrap());
+        // Hỏng đủ số lần (mạng chậm) ⇒ thử lại được, giữ mã tệp, đếm lại từ đầu.
+        for lan in 1..=LAN_NHUONG {
+            assert!(!b.thu_lai_tep_gui(&mot).unwrap());
+            assert_eq!(b.tep_gui_hong(&mot).unwrap(), lan);
+        }
+        assert_eq!(b.tep_gui_ke().unwrap().unwrap().0.id, hai);
+        assert!(b.thu_lai_tep_gui(&mot).unwrap());
+        assert_eq!(b.tep_gui_ke().unwrap().unwrap().0.id, mot);
         // Nhận xong ⇒ rời hàng, mở được ngay không cần tải.
         b.xong_tep_gui(&mot, &vb(&v, 2, &[(&mot, PDF)])).unwrap();
         assert_eq!(b.ds_tep_gui(None).unwrap().len(), 1);

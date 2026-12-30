@@ -137,7 +137,7 @@ abstract class UnitSync implements RustOpaqueInterface {
   /// Đưa lệnh bị từ chối về hàng đợi (vd. sau xung đột, với `base_version` mới người dùng đã xem).
   Future<bool> retryFailed({required String key, PlatformInt64? baseVersion});
 
-  /// Gửi lại tệp bị từ chối.
+  /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
   Future<bool> retryFile({required String id});
 
   /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ. Mã không phải của danh bạ có chữ ký ⇒
