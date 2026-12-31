@@ -18,4 +18,5 @@
   nếu mục đó chưa có.
 - `scoop-bucket` cần thêm `bucket/tmylink.json` ở bản kế; mục `tsutmylink` cũ trỏ sang tệp tên mới. Máy cài gói Scoop tên
   cũ vẫn cập nhật qua Scoop: app nhận cả hai tên thư mục và chạy `scoop update` đúng gói đang cài.
+  Hai tệp trong bucket phải cập nhật cùng lúc: app đọc `latest` của mã mới, tệp cũ chậm hơn thì app khoá mà chưa có bản để cập nhật.
 - Mẫu `data/updater/mau` ký lại bằng khoá dùng một lần, không giữ khoá riêng. Khoá updater và khoá ký APK không đổi.
