@@ -1,5 +1,5 @@
 {
-  "name": "tsutmylink-website",
+  "name": "tmylink-website",
   "private": true,
   "type": "module",
   "description": "Trang sản phẩm tmylink.tsumind.com (Astro, trang tĩnh; JavaScript phía trình duyệt chỉ có public/theme.js)",

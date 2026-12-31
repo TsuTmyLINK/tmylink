@@ -6,9 +6,9 @@
 #        -Out out [-MsixRelease <thư mục dựng TMY_CHANNEL=msstore>]
 #
 # Ra (tên theo VERSIONING.md 2 + packaging/package.json "assets"/"msix"):
-#   tsutmylink_<V>_windows-x64-setup.exe     NSIS cài theo người dùng (packaging/windows/tmylink.nsi)
-#   tsutmylink_<V>_windows-x64-portable.zip  bản giải nén chạy ngay (Scoop)
-#   tsutmylink_<V>_windows-x64.msix          CHỈ khi có -MsixRelease; chưa ký - nộp Microsoft Store (Store ký lại)
+#   tmylink_<V>_windows-x64-setup.exe     NSIS cài theo người dùng (packaging/windows/tmylink.nsi)
+#   tmylink_<V>_windows-x64-portable.zip  bản giải nén chạy ngay (Scoop)
+#   tmylink_<V>_windows-x64.msix          CHỈ khi có -MsixRelease; chưa ký - nộp Microsoft Store (Store ký lại)
 # Trước khi đóng gói: kiểm thông tin phiên bản của tmylink.exe (DISTRIBUTION_TRUST 1.1 điểm 4) - sai là dừng.
 [CmdletBinding()]
 param(

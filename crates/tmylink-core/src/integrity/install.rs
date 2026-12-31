@@ -22,7 +22,7 @@ pub const WAIT_EXIT_SECS: u32 = 60;
 pub enum InstallRoute {
     /// Bộ cài NSIS (tải từ GitHub hoặc cài bằng winget): tải gói + chạy `setup.exe /S /UPDATE /RELAUNCH`.
     Nsis,
-    /// Scoop: chạy ẩn `scoop update tsutmylink` rồi mở lại - không tự ghi đè tệp Scoop quản lý.
+    /// Scoop: chạy ẩn `scoop update tmylink` rồi mở lại - không tự ghi đè tệp Scoop quản lý.
     Scoop,
     /// Gói MSIX (Microsoft Store): mở trang sản phẩm Store - nền tảng tự cập nhật.
     Store,
@@ -108,7 +108,7 @@ pub fn scoop_script(pid: u32, exe: &str) -> String {
     )
 }
 
-/// `...\scoop\apps\tsutmylink\<phiên bản>\x.exe` ⇒ `...\scoop\apps\tsutmylink\current\x.exe`.
+/// `...\scoop\apps\tmylink\<phiên bản>\x.exe` ⇒ `...\scoop\apps\tmylink\current\x.exe`.
 fn scoop_current_exe(exe: &str) -> Option<String> {
     let norm = exe.replace('/', "\\");
     let marker = format!("\\scoop\\apps\\{PRODUCT}\\");
@@ -180,11 +180,11 @@ mod tests {
                 InstallRoute::Store,
             ),
             (
-                r"C:\Users\an\scoop\apps\tsutmylink\26.12.0401\tmylink.exe",
+                r"C:\Users\an\scoop\apps\tmylink\26.12.0401\tmylink.exe",
                 InstallRoute::Scoop,
             ),
             (
-                r"C:\Users\an\scoop\apps\tsutmylink\current\tmylink.exe",
+                r"C:\Users\an\scoop\apps\tmylink\current\tmylink.exe",
                 InstallRoute::Scoop,
             ),
             (
@@ -201,7 +201,7 @@ mod tests {
             ),
             // Scoop của sản phẩm khác không phải kênh Scoop của app này.
             (
-                r"C:\Users\an\scoop\apps\tsutmylink-beta\1\tmylink.exe",
+                r"C:\Users\an\scoop\apps\tmylink-beta\1\tmylink.exe",
                 InstallRoute::Nsis,
             ),
         ];
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn chi_tuyen_scoop_doi_kenh_ban_ke() {
-        let scoop = route_for_exe(r"C:\Users\an\scoop\apps\tsutmylink\current\tmylink.exe");
+        let scoop = route_for_exe(r"C:\Users\an\scoop\apps\tmylink\current\tmylink.exe");
         assert_eq!(scoop.manifest_channel(Channel::Github), Channel::Scoop);
         for route in [InstallRoute::Nsis, InstallRoute::Store, InstallRoute::Manual] {
             for built in [Channel::Github, Channel::Play, Channel::MsStore] {
@@ -225,12 +225,12 @@ mod tests {
     fn lenh_scoop_mo_lai_qua_current_va_thoat_nhay() {
         let s = scoop_script(
             42,
-            r"C:\Users\O'Hara\scoop\apps\tsutmylink\26.12.0401\tmylink.exe",
+            r"C:\Users\O'Hara\scoop\apps\tmylink\26.12.0401\tmylink.exe",
         );
         assert!(s.starts_with("Wait-Process -Id 42 -Timeout 60"));
-        assert!(s.contains("scoop update tsutmylink;"));
+        assert!(s.contains("scoop update tmylink;"));
         assert!(
-            s.contains(r"'C:\Users\O''Hara\scoop\apps\tsutmylink\current\tmylink.exe'"),
+            s.contains(r"'C:\Users\O''Hara\scoop\apps\tmylink\current\tmylink.exe'"),
             "{s}"
         );
         assert!(s.ends_with("-ArgumentList '--after-update'"));

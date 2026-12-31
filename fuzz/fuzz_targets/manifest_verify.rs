@@ -20,7 +20,7 @@ fuzz_target!(|data: &[u8]| {
     let sig = format!("{h}..{}", B64.encode(sig.to_bytes()));
     if let Ok(m) = verify(data, sig.as_bytes(), 0, None, &keys) {
         for (c, p) in [(Channel::Github, Platform::Windows), (Channel::Play, Platform::Android)] {
-            let _ = decide(&m, "tsutmylink", c, p, "26.12.0201");
+            let _ = decide(&m, "tmylink", c, p, "26.12.0201");
         }
     }
 });

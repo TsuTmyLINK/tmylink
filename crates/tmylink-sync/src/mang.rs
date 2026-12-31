@@ -201,7 +201,7 @@ pub(crate) fn nen_http(cho_phep_http_cuc_bo: bool) -> reqwest::ClientBuilder {
         .redirect(reqwest::redirect::Policy::none())
         .https_only(!cho_phep_http_cuc_bo)
         .no_proxy()
-        .user_agent(concat!("TsuTmyLINK-sync/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("TmyLINK-sync/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(10))
 }
 

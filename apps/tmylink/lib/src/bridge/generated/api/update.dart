@@ -40,7 +40,7 @@ Future<void> updateInstall({required String tempDir, required UpdatePackage pack
 String updateCheckedPath({required String tempDir, required UpdateTarget target, required UpdatePackage package}) =>
     RustLib.instance.api.crateApiUpdateUpdateCheckedPath(tempDir: tempDir, target: target, package: package);
 
-/// Kênh Scoop: chạy ẩn `scoop update tsutmylink` (chờ app thoát) rồi mở lại. `Ok` ⇒ thoát app ngay.
+/// Kênh Scoop: chạy ẩn `scoop update tmylink` (chờ app thoát) rồi mở lại. `Ok` ⇒ thoát app ngay.
 Future<void> updateInstallScoop() => RustLib.instance.api.crateApiUpdateUpdateInstallScoop();
 
 /// Dọn tệp tạm cập nhật (sau huỷ/lỗi, và ở lần mở đầu tiên với `--after-update`).

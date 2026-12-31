@@ -12,7 +12,7 @@
 # chỉ nâng `latest` SAU khi Release đã công bố và tải được (PACKAGING.md 9, APP_INTEGRITY 2.1.3) - workflow kenh-phat-hanh.yml (VK-0001,
 # HD-0088). CỐ Ý không có job `nang-latest` ở đây: Release nháp ⇒ máy chủ từ chối; lý do đầy đủ ở đầu kenh-phat-hanh.yml.
 #
-# Tệp lên Release (`tsutmylink_<V>_windows-x64-<loại>`): `-setup.exe` (NSIS theo người dùng), `-portable.zip`,
+# Tệp lên Release (`tmylink_<V>_windows-x64-<loại>`): `-setup.exe` (NSIS theo người dùng), `-portable.zip`,
 # `_update-windows-x64.json(.sig)` (mô tả gói cho cập nhật một chạm), `_sbom.cdx.json`,
 # `_provenance.intoto.jsonl`, `SHA256SUMS.txt(.sigstore.json)`; bản ổn định thêm `_winget-manifest.zip` + `_scoop.json` (P8 M7, nguyên liệu
 # nộp winget-pkgs/scoop-bucket - repo này KHÔNG giữ token ghi vào kênh, PACKAGING.md 3.1). MSIX (chưa ký) chỉ là artifact 30 ngày để nộp Store - không lên
@@ -136,7 +136,7 @@ jobs:
             -MsixRelease "$env:RUNNER_TEMP/rel-msstore"
       - name: Kiểm cài thật (cài im lặng, chạy, gỡ sạch, giữ dữ liệu)
         shell: pwsh
-        run: ./packaging/windows/test-install.ps1 -Setup "out/tsutmylink_$($env:BASE)_windows-x64-setup.exe" -Version $env:BASE
+        run: ./packaging/windows/test-install.ps1 -Setup "out/tmylink_$($env:BASE)_windows-x64-setup.exe" -Version $env:BASE
       - name: Tên tệp bản thử (-beta.N/-rc.N) và tách MSIX
         shell: bash
         run: |
@@ -184,15 +184,15 @@ jobs:
           chung=(--release --build-name="$BASE" --dart-define=TMY_APP_VERSION="$BASE" --split-debug-info="$RUNNER_TEMP/ky-hieu")
           flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
             --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64
-          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-arm64.apk"
+          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tmylink_${V}_android-arm64.apk"
           flutter build apk "${chung[@]}" --flavor github --dart-define=TMY_CHANNEL=github --dart-define=TMY_UNIT=production \
             --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64,android-arm,android-x64
-          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsutmylink_${V}_android-universal.apk"
+          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tmylink_${V}_android-universal.apk"
           flutter build appbundle "${chung[@]}" --flavor play --dart-define=TMY_CHANNEL=play --dart-define=TMY_UNIT=production \
             --dart-define=TMY_FCM="$TMY_FCM" --target-platform android-arm64,android-arm,android-x64
-          cp build/app/outputs/bundle/playRelease/app-play-release.aab "../../out-android/tsutmylink_${V}_android-universal.aab"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab "../../out-android/tmylink_${V}_android-universal.aab"
           for goi in ../../out-android/*.apk; do ../../scripts/kiem-goi-android.sh github "$goi"; done
-          ../../scripts/kiem-goi-android.sh play "../../out-android/tsutmylink_${V}_android-universal.aab"
+          ../../scripts/kiem-goi-android.sh play "../../out-android/tmylink_${V}_android-universal.aab"
           ls -l ../../out-android
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # Tên KHÔNG bắt đầu bằng `build-` ⇒ job publish không bao giờ gom nhầm tệp chưa ký phát hành.
@@ -250,7 +250,7 @@ jobs:
           echo "Vân tay chứng thư trong kho khoá: $kho_vt - ghim: $ghim"
           [ "$kho_vt" = "$ghim" ] || { echo "::error::Kho khoá TMYLINK_APK_STORE chứa chứng thư $kho_vt ≠ vân tay ghim $ghim - secret và tệp ghim không cùng khoá; dừng"; exit 1; }
           for arch in arm64 universal; do
-            f="android/tsutmylink_${V}_android-${arch}.apk"
+            f="android/tmylink_${V}_android-${arch}.apk"
             "$bt/apksigner" sign --ks "$RUNNER_TEMP/kho-apk" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
               --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --v1-signing-enabled false --out "dist/${f#android/}" "$f"
             # build-tools <= 36: "Signer #1 certificate SHA-256 digest: <hex>"; 37: "V3.0 Signer: certificate SHA-256 digest: <hex>"
@@ -277,7 +277,7 @@ jobs:
           fi
           umask 077
           printf '%s' "$STORE" | base64 -d > "$RUNNER_TEMP/kho-upload"
-          f="tsutmylink_${V}_android-universal.aab"
+          f="tmylink_${V}_android-universal.aab"
           # Gradle đã ký AAB bằng khoá debug; jarsigner KÝ THÊM chứ không thay ⇒ gỡ chữ ký cũ trước.
           cp "android/$f" "$RUNNER_TEMP/aab"
           zip -q -d "$RUNNER_TEMP/aab" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' || true
@@ -324,7 +324,7 @@ jobs:
         with:
           path: .
           format: cyclonedx-json
-          output-file: dist/tsutmylink_${{ needs.version.outputs.v }}_sbom.cdx.json
+          output-file: dist/tmylink_${{ needs.version.outputs.v }}_sbom.cdx.json
           upload-artifact: false
           upload-release-assets: false
       - name: Manifest winget + Scoop (chỉ bản ổn định; sinh từ packaging/package.json, ghim SHA-256 của chính tệp - PACKAGING.md 3-4)
@@ -332,8 +332,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I packaging/tools/sinh_manifest.py --version "$V" --dist dist --out kenh
-          (cd kenh/winget && zip -qrX "../../dist/tsutmylink_${V}_winget-manifest.zip" manifests)
-          cp kenh/scoop/tsutmylink.json "dist/tsutmylink_${V}_scoop.json"
+          (cd kenh/winget && zip -qrX "../../dist/tmylink_${V}_winget-manifest.zip" manifests)
+          cp kenh/scoop/tmylink.json "dist/tmylink_${V}_scoop.json"
       - name: SHA256SUMS
         working-directory: dist
         run: |
@@ -347,10 +347,10 @@ jobs:
       - name: Chứng thực nguồn gốc bản dựng (SLSA)
         id: prov
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with: { subject-path: 'dist/tsutmylink_*' }
+        with: { subject-path: 'dist/tmylink_*' }
       - name: Bundle chứng thực để kiểm ngoại tuyến
         env: { B: '${{ steps.prov.outputs.bundle-path }}' }
-        run: cp "$B" "dist/tsutmylink_${V}_provenance.intoto.jsonl"
+        run: cp "$B" "dist/tmylink_${V}_provenance.intoto.jsonl"
       - name: Tạo bản phát hành (NHÁP - chủ dự án công bố)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -371,12 +371,12 @@ jobs:
           - Đã bỏ đồng bộ thiết bị qua mạng nội bộ: chuyển dữ liệu sang máy khác bằng tệp sao lưu \`.tsubak\` (tệp này không gồm tệp đính kèm).
 
           **Tải về (Windows 10/11 x64; Windows 11 ARM chạy bản x64)**
-          - \`tsutmylink_${V}_windows-x64-setup.exe\` - bộ cài theo người dùng, không cần quyền quản trị.
-          - \`tsutmylink_${V}_windows-x64-portable.zip\` - giải nén rồi chạy \`tmylink.exe\`.
+          - \`tmylink_${V}_windows-x64-setup.exe\` - bộ cài theo người dùng, không cần quyền quản trị.
+          - \`tmylink_${V}_windows-x64-portable.zip\` - giải nén rồi chạy \`tmylink.exe\`.
 
           **Tải về (Android 8.0 trở lên)**
-          - \`tsutmylink_${V}_android-arm64.apk\` - hầu hết điện thoại đời mới.
-          - \`tsutmylink_${V}_android-universal.apk\` - máy 32-bit, máy ảo, khi không chắc chọn tệp nào.
+          - \`tmylink_${V}_android-arm64.apk\` - hầu hết điện thoại đời mới.
+          - \`tmylink_${V}_android-universal.apk\` - máy 32-bit, máy ảo, khi không chắc chọn tệp nào.
           Bản APK ký bằng khoá riêng của Tmy LINK, khác bản trên Google Play - hai bản KHÔNG cập nhật chéo được; đã cài từ đâu thì cập
           nhật từ đó (app tự làm bằng nút **Cập nhật ngay**).
 

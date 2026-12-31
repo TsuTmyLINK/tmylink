@@ -38,8 +38,8 @@ class SinhManifest(unittest.TestCase):
         self.dist = pathlib.Path(self.tmp.name) / "dist"
         self.out = pathlib.Path(self.tmp.name) / "out"
         self.dist.mkdir()
-        self.setup = self.dist / f"tsutmylink_{V}_windows-x64-setup.exe"
-        self.zip = self.dist / f"tsutmylink_{V}_windows-x64-portable.zip"
+        self.setup = self.dist / f"tmylink_{V}_windows-x64-setup.exe"
+        self.zip = self.dist / f"tmylink_{V}_windows-x64-portable.zip"
         self.setup.write_bytes(b"setup-not-real")
         self.zip.write_bytes(b"zip-not-real")
 
@@ -64,7 +64,7 @@ class SinhManifest(unittest.TestCase):
         self.assertEqual(k["PackageIdentifier"], ident)
         self.assertEqual(k["PackageVersion"], V)
         self.assertEqual(k["ProductCode"], "TsuTmyLINK")
-        self.assertIn(f"https://github.com/TsuTmyLINK/tsutmylink/releases/download/v{V}/tsutmylink_{V}_windows-x64-setup.exe", inst)
+        self.assertIn(f"https://github.com/TsuTmyLINK/tsutmylink/releases/download/v{V}/tmylink_{V}_windows-x64-setup.exe", inst)
         for p in d.iterdir():
             t = p.read_text(encoding="utf-8")
             # Dòng đầu khai schema đúng ManifestType của tệp (winget validate cảnh báo nếu thiếu), rồi dòng "Sinh tự động".
@@ -98,14 +98,14 @@ class SinhManifest(unittest.TestCase):
 
     def test_scoop_hash_va_autoupdate(self):
         self.run_ok()
-        s = json.loads((self.out / "scoop" / "tsutmylink.json").read_text(encoding="utf-8"))
+        s = json.loads((self.out / "scoop" / "tmylink.json").read_text(encoding="utf-8"))
         self.assertEqual(s["version"], V)
         self.assertEqual(s["architecture"]["64bit"]["hash"], hashlib.sha256(b"zip-not-real").hexdigest())
         self.assertEqual(s["bin"], "tmylink.exe")
         self.assertEqual(s["autoupdate"]["architecture"]["64bit"]["hash"]["url"],
                          "https://github.com/TsuTmyLINK/tsutmylink/releases/download/v$version/SHA256SUMS.txt")
         # checkver phải bắt được tên tệp thật trong JSON của API GitHub
-        api = f'"name": "tsutmylink_{V}_windows-x64-portable.zip"'
+        api = f'"name": "tmylink_{V}_windows-x64-portable.zip"'
         rx = s["checkver"]["regex"].replace("(?<version>", "(?P<version>")
         self.assertEqual(re.search(rx, api).group("version"), V)
 

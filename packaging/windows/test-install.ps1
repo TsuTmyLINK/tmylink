@@ -4,7 +4,7 @@
 # Rồi cập nhật một chạm (ADR-0011 mục 2.1, APP_INTEGRITY.md 2.7) trên bản cài ở CHỖ CŨ: chờ app đóng → thay → mở lại;
 #   cùng phiên bản bị từ chối; tệp bị khoá ⇒ trả lại bản cũ. "Bản N" = cùng bộ cài với DisplayVersion hạ xuống.
 #
-#   pwsh packaging/windows/test-install.ps1 -Setup out/tsutmylink_26.12.0201_windows-x64-setup.exe -Version 26.12.0201
+#   pwsh packaging/windows/test-install.ps1 -Setup out/tmylink_26.12.0201_windows-x64-setup.exe -Version 26.12.0201
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)] [string] $Setup,

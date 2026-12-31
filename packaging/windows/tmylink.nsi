@@ -63,7 +63,7 @@ VIAddVersionKey /LANG=0 "FileDescription" "${PRODUCT} - bộ cài đặt / Setup
 VIAddVersionKey /LANG=0 "FileVersion" "${VERSION}.0"
 VIAddVersionKey /LANG=0 "ProductVersion" "${VERSION}.0"
 VIAddVersionKey /LANG=0 "LegalCopyright" "Copyright (C) 2026 ${COMPANY}. All rights reserved."
-VIAddVersionKey /LANG=0 "OriginalFilename" "tsutmylink_${VERSION}_windows-x64-setup.exe"
+VIAddVersionKey /LANG=0 "OriginalFilename" "tmylink_${VERSION}_windows-x64-setup.exe"
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${MUI_ICON}"

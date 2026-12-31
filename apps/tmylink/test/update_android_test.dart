@@ -62,7 +62,7 @@ final class _Core implements UpdateCore {
 
 final _pkg = UpdatePackage(
   version: '26.12.1501',
-  asset: 'tsutmylink_26.12.1501_android-arm64.apk',
+  asset: 'tmylink_26.12.1501_android-arm64.apk',
   size: BigInt.one,
   sha256: 'ab',
 );
@@ -79,7 +79,7 @@ void main() {
     final last = await u.download('26.12.1501').last;
     expect(c.targets, [UpdateTarget.androidArm64]);
     await u.install(last.package);
-    expect(b.installs, ['/c/update/tsutmylink_26.12.1501_android-arm64.apk']);
+    expect(b.installs, ['/c/update/tmylink_26.12.1501_android-arm64.apk']);
 
     b.abi = 'universal';
     await u.download('26.12.1501').last;
