@@ -23,6 +23,7 @@
   không đổi so với `558887a` đang chạy, chỉ vá công cụ dựng `ws` (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr). Agent không có quyền duyệt môi trường này.
 - 31/12: HD-0319 và HD-0248 XONG (kho Scoop `https://tsumind.com/git/scoop-bucket`, website thật quét đạt). Ghi chú phát hành và mô tả gói cho bản có chế độ Đơn vị: #264.
 - 31/12: **ĐỔI HƯỚNG** (chủ dự án): nội bộ, đôn đốc văn bản gửi hai phòng, chuyển về hệ UBND (`xanuicam.vn`). ADR-0031 + Phase UB0-UB6 ở `docs/PLAN.md`; PH1 cũ tạm gác.
+- 31/12: **BÀN GIAO MÁY GHI** (chủ dự án): mọi dự án UBND, gồm repo này, phát triển tiếp trên máy `TSUMIND-DEV` (nhãn `vp`). Máy `dell` đã đẩy hết: `origin/main` và `web/don-vi-ph1` (PR #236 nháp) khớp bản trên dell, 0 tệp chưa commit. Phiên `vp` clone về `~/projects/TsuTmyLINK/tsutmylink`, chạy `kiem-mot-may.py` rồi làm tiếp UB1-UB6 (`docs/PLAN.md`); từ nay `dell` chỉ đọc (ADR-0055). Tệp Excel chỉnh lý chứa dữ liệu thật nằm ngoài repo, chủ dự án chép tay sang `vp`.
   Phiếu `XD.tmylink-01` đã đặt ở `xanuicam/ubnd` `logs/handover/` (chưa commit, không có phiên UBND mở); chờ phiên UBND trả lời bốn câu hỏi. Tệp Excel chỉnh lý (ngoài repo): 203 mục 👤 chuyên viên Văn phòng xác nhận (UB1).
 - 31/12: HD-0330 (trễ phát hành): khai `release_freeze` tới 30/01/2027 theo quyết định 27/12; bản vá #246 không chạm mã có trong `26.12.2301`. Phát hành xong thì gỡ.
 - 31/12: thử FCM từ production CHƯA xong, còn chờ 👤. APK thử dựng từ `2e8bb32` (#259) ký lại bằng khoá debug của máy đã cài trên M32 và qua được màn chặn. Bước kế
