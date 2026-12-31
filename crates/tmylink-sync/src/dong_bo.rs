@@ -584,7 +584,12 @@ impl<M: Mang, K: KyThietBi> DongBo<M, K> {
                     return Err(loi);
                 }
                 Loi::MayChu { trang_thai: 401, .. } => self.bo_phien_dang_dung().await,
-                Loi::Mang(_) | Loi::MayChu { .. } | Loi::ThongDiep(_) | Loi::Ky => {}
+                Loi::Mang(_)
+                | Loi::MayChu { .. }
+                | Loi::ThongDiep(_)
+                | Loi::Ky
+                | Loi::DangNhapLai
+                | Loi::DangNhap(_) => {}
             }
             let cho_may_chu = match &loi {
                 Loi::MayChu {

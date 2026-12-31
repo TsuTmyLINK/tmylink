@@ -4,9 +4,12 @@
 //! - [`ban_dem`]: bản đệm SQLCipher riêng của chế độ Đơn vị + hàng đợi lệnh bền (gửi lại cùng `khoa` ⇒ không áp hai lần).
 //! - [`dong_bo`] (tính năng `mang`): bộ máy kết nối - phiên ký ES256, ảnh chụp, kéo thay đổi, WebSocket, gửi lô lệnh,
 //!   thu hồi, nối lại có lùi dần.
+//! - [`dang_nhap`] (tính năng `mang`): đăng nhập OIDC của hệ UBND, giữ và làm mới phiên (ADR-0031, Phase UB5).
 //! - [`tep`]: tệp đính kèm trong bản đệm; [`dong_tep`] (tính năng `mang`): gửi/tải tệp song song với đồng bộ văn bản.
 
 pub mod ban_dem;
+#[cfg(feature = "mang")]
+pub mod dang_nhap;
 #[cfg(feature = "mang")]
 pub mod dong_bo;
 #[cfg(feature = "mang")]

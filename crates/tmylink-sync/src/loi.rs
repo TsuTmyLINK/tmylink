@@ -56,6 +56,12 @@ pub enum Loi {
     /// Ký thách thức phiên thất bại (kho khoá phần cứng từ chối, người dùng huỷ xác thực).
     #[error("ký thất bại")]
     Ky,
+    /// Chưa đăng nhập hệ UBND, hoặc phiên đã hết hạn/bị thu hồi: cần đăng nhập lại.
+    #[error("cần đăng nhập lại")]
+    DangNhapLai,
+    /// Lượt đăng nhập không thành: `khong_khop` (địa chỉ quay về không thuộc lượt này), `tu_choi` (người dùng huỷ), `may_chu`.
+    #[error("đăng nhập: {0}")]
+    DangNhap(&'static str),
     /// Bộ máy đồng bộ đã dừng.
     #[error("đã dừng")]
     DaDung,
@@ -76,6 +82,8 @@ impl Loi {
             Self::MayChu { .. } => "may_chu",
             Self::ThuHoi => "thu_hoi",
             Self::Ky => "ky_that_bai",
+            Self::DangNhapLai => "dang_nhap_lai",
+            Self::DangNhap(_) => "dang_nhap",
             Self::DaDung => "da_dung",
         }
     }
