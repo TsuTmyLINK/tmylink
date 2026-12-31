@@ -188,6 +188,23 @@ fn kho_goc() -> rustls::RootCertStore {
     k
 }
 
+/// Nền client HTTP chung: chỉ kho gốc Mozilla, không chuyển hướng, không proxy; `https` trừ khi test với máy chủ local.
+pub(crate) fn nen_http(cho_phep_http_cuc_bo: bool) -> reqwest::ClientBuilder {
+    // reqwest dựng TLS bằng nhà cung cấp mặc định của tiến trình; cài nếu chưa có (lần sau trả "đã cài" - bỏ qua).
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    reqwest::Client::builder()
+        .tls_certs_only(
+            webpki_root_certs::TLS_SERVER_ROOT_CERTS
+                .iter()
+                .filter_map(|c| reqwest::Certificate::from_der(c.as_ref()).ok()),
+        )
+        .redirect(reqwest::redirect::Policy::none())
+        .https_only(!cho_phep_http_cuc_bo)
+        .no_proxy()
+        .user_agent(concat!("TsuTmyLINK-sync/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(10))
+}
+
 impl MangThat {
     /// Dựng client theo cấu hình: `goc` phải là `https://<miền>` (hoặc `http://127.0.0.1|localhost[:cổng]` khi
     /// `cho_phep_http_cuc_bo`).
@@ -210,21 +227,7 @@ impl MangThat {
             .map_err(|_| Loi::CauHinh("tls"))?
             .with_root_certificates(kho_goc())
             .with_no_client_auth();
-        let goc_chung: Vec<reqwest::Certificate> = webpki_root_certs::TLS_SERVER_ROOT_CERTS
-            .iter()
-            .filter_map(|c| reqwest::Certificate::from_der(c.as_ref()).ok())
-            .collect();
-        // reqwest dựng TLS bằng nhà cung cấp mặc định của tiến trình; cài nếu chưa có (lần sau trả "đã cài" - bỏ qua).
-        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-        let chung = || {
-            reqwest::Client::builder()
-                .tls_certs_only(goc_chung.clone())
-                .redirect(reqwest::redirect::Policy::none())
-                .https_only(!ch.cho_phep_http_cuc_bo)
-                .no_proxy()
-                .user_agent(concat!("TsuTmyLINK-sync/", env!("CARGO_PKG_VERSION")))
-                .connect_timeout(Duration::from_secs(10))
-        };
+        let chung = || nen_http(ch.cho_phep_http_cuc_bo);
         let http = chung()
             // Hạn theo lần đọc (mạng im 30 giây ⇒ lỗi), không theo cả yêu cầu: trang ảnh chụp vài MiB trên 3G yếu phải tải
             // xong được. Trần tổng 5 phút chặn máy chủ nhỏ giọt vô hạn.
@@ -273,7 +276,7 @@ fn loi_mang(e: &reqwest::Error) -> Loi {
 }
 
 /// Gửi yêu cầu và đọc trọn thân, tối đa `toi_da` byte.
-async fn doc_phan_hoi(yc: reqwest::RequestBuilder, toi_da: usize) -> KetQua<PhanHoi> {
+pub(crate) async fn doc_phan_hoi(yc: reqwest::RequestBuilder, toi_da: usize) -> KetQua<PhanHoi> {
     let mut r = yc.send().await.map_err(|e| loi_mang(&e))?;
     let trang_thai = r.status().as_u16();
     let cho_giay = r

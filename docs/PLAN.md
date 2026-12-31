@@ -1390,12 +1390,12 @@ Theo `APPLE_CICD.md`; Keychain; App Store Connect.
 ### Phase UB0 - Chốt kế hoạch và gửi phiếu
 - [x] Chủ dự án chốt hướng + năm phương án (31/12/2026); ADR-0031.
 - [x] Tệp Excel chỉnh lý (ngoài repo): 578 văn bản, đối chiếu từng dòng, nhật ký sửa, danh sách cần xác nhận.
-- [ ] Phiếu `XD` gửi repo `xanuicam/ubnd`; phiên UBND trả lời bốn câu hỏi mở (ADR-0031 mục 6).
+- [ ] Phiếu `XD` gửi repo `xanuicam/ubnd`; phiên UBND trả lời bốn câu hỏi mở (ADR-0031 mục 6). 31/12: đã gửi (kênh #32, kèm kết quả khảo sát chỉ đọc), chờ trả lời.
 - Nghiệm thu: phiếu có kết quả của phiên UBND; PLAN cập nhật theo trả lời.
 
 ### Phase UB1 - Dữ liệu Excel sẵn sàng nhập
 - [ ] 👤 Chuyên viên Văn phòng xác nhận 203 mục "Cần xác nhận" (hạn thiếu, số kết quả thiếu, trùng, thiếu số/ngày).
-- [ ] Xuất tệp nhập (CSV/JSON) đúng khung bảng của `ubnd`, ngoài repo công khai.
+- [ ] Xuất tệp nhập (CSV/JSON) đúng khung bảng của `ubnd`, ngoài repo công khai. 31/12: đã xuất bản trung gian 578 dòng, 578 `ma_dong_bo` khác nhau, 0 ô công thức lỗi, chưa loại dòng trùng nào; khớp khung bảng khi UBND chốt (UB2).
 - Nghiệm thu: số dòng khớp 578 trừ dòng trùng đã loại có ghi nhật ký; không ô công thức lỗi.
 
 ### Phase UB2 - Lõi phân hệ ở `ubnd` (phiên UBND)
@@ -1416,6 +1416,8 @@ Theo `APPLE_CICD.md`; Keychain; App Store Connect.
 
 ### Phase UB5 - App Windows/Android độc lập nối API UBND
 - [ ] Đăng nhập OIDC `id.xanuicam.vn`, token trong kho bảo mật hệ điều hành; cập nhật `docs/THREAT_MODEL.md`.
+  - [x] Lõi `crates/tmylink-sync/src/dang_nhap.rs`: PKCE, đổi mã, làm mới, thu hồi; test với máy chủ giả; THREAT_MODEL T75-T78 (31/12).
+  - [ ] Cầu FFI, `KhoPhien` thật, màn đăng nhập, nhận địa chỉ quay về: cần `client_id` và `redirect_uri` UBND cấp (#32).
 - [ ] Màn "Đôn đốc văn bản" của app đọc/ghi qua API UBND, nhận thời gian thực, thông báo nền Android.
 - [ ] Chế độ Đơn vị bỏ máy chủ Cloudflare riêng; chế độ "Trên máy" giữ.
 - Nghiệm thu: sửa ở app thấy ngay ở web và ngược lại; `cargo test`, `flutter test`, `check-standards.sh` đạt.
