@@ -28,6 +28,13 @@ class HaiMa(unittest.TestCase):
         self.assertEqual(w.count("for c in app-integrity.json packaging/ban-ke-ma-cu.json; do"), 2)
         self.assertEqual(w.count("python3 -I "), w.count('--config "$c"'))
 
+    def test_workflow_nang_bang_oidc(self) -> None:
+        w = (ROOT / ".github/workflows/kenh-phat-hanh.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 -I packaging/tools/nang_ban_ke_oidc.py --channel tu-dong", w)
+        self.assertIn("\n      id-token: write", w)
+        self.assertIn("\n    environment: versions\n", w)
+        self.assertNotIn("secrets.TSU_VERSIONS_TOKEN", w)
+
 
 if __name__ == "__main__":
     unittest.main()
