@@ -22,13 +22,11 @@
 - 31/12: 👤 duyệt hai lượt triển khai đang chờ ở Environment `production-may-chu`: API `52868680296`, Admin `52868680433` (#265). Không gấp: mã Worker
   không đổi so với `558887a` đang chạy, chỉ vá công cụ dựng `ws` (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr). Agent không có quyền duyệt môi trường này.
 - 31/12: HD-0319 và HD-0248 XONG (kho Scoop `https://tsumind.com/git/scoop-bucket`, website thật quét đạt). Ghi chú phát hành và mô tả gói cho bản có chế độ Đơn vị: #264.
-- 31/12: **ĐỔI HƯỚNG** (chủ dự án): nội bộ, đôn đốc văn bản gửi hai phòng, chuyển về hệ UBND (`xanuicam.vn`). ADR-0031 + Phase UB0-UB6 ở `docs/PLAN.md`; PH1 cũ tạm gác.
+- 31/12 (vp): **TÁCH BẢN** (chủ dự án, ADR-0032 thay ADR-0031): bản cho hệ UBND là dự án riêng của hệ đó, Phase UB0-UB6 chuyển đi hết; Tmy LINK ở lại TsuMIND, PH1 vẫn tạm gác.
+  Repo đã đổi tên trên GitHub thành `TsuTmyLINK/tmylink`; đổi mã sản phẩm sang `tmylink` còn dở ở nhánh `vp/feat/ten-tmylink`.
 - 31/12: **BÀN GIAO MÁY GHI** (chủ dự án): mọi dự án UBND, gồm repo này, phát triển tiếp trên máy `TSUMIND-DEV` (nhãn `vp`). Máy `dell` đã đẩy hết: `origin/main` và `web/don-vi-ph1` (PR #236 nháp) khớp bản trên dell, 0 tệp chưa commit. Phiên `vp` clone về `~/projects/TsuTmyLINK/tsutmylink`, chạy `kiem-mot-may.py` rồi làm tiếp UB1-UB6 (`docs/PLAN.md`); từ nay `dell` chỉ đọc (ADR-0055). Tệp Excel chỉnh lý chứa dữ liệu thật nằm ngoài repo, chủ dự án chép tay sang `vp`.
   Phiếu `XD.tmylink-01` đã đặt ở `xanuicam/ubnd` `logs/handover/` (chưa commit, không có phiên UBND mở); chờ phiên UBND trả lời bốn câu hỏi. Tệp Excel chỉnh lý (ngoài repo): 203 mục 👤 chuyên viên Văn phòng xác nhận (UB1).
 - 31/12 (vp): ĐÃ NHẬN máy ghi (phiếu #32, #33, #35). UB0 chờ phiên UBND trả lời ở kênh #32.
-- 31/12 (vp): UB1: 👤 chuyên viên Văn phòng điền kết quả cho 203 mục "Cần xác nhận" ngay trong tệp Excel chỉnh lý, và sửa 4 ô ngày hoàn thành không phải ngày. Tệp nhập trung gian
-  578 dòng đã xuất ở máy `vp`, ngoài repo (`~/.local/share/tsumind/don-doc-van-ban/`); điền xong thì xuất lại.
-- 31/12 (vp): UB5: xong lõi đăng nhập OIDC. Phần còn lại bị chặn bởi `client_id`, `redirect_uri` và hợp đồng API của UBND (#32), không tự đoán.
 - 31/12: HD-0330 (trễ phát hành): khai `release_freeze` tới 30/01/2027 theo quyết định 27/12; bản vá #246 không chạm mã có trong `26.12.2301`. Phát hành xong thì gỡ.
 - 31/12: thử FCM từ production CHƯA xong, còn chờ 👤. APK thử dựng từ `2e8bb32` (#259) ký lại bằng khoá debug của máy đã cài trên M32 và qua được màn chặn. Bước kế
   (`API-HA-TANG.md` mục 2b): 👤 thêm tạm vân tay debug vào khoá API Android; 👤 cấp mã Công chức (gõ trên điện thoại) và Lãnh đạo (gõ vào `--buoc danh-thuc`) của "Đơn vị thử
