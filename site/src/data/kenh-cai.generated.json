@@ -45,8 +45,8 @@
   "winget": null,
   "scoop": {
     "ten": "tsutmylink",
-    "phienBan": "26.12.0401",
+    "phienBan": "26.12.2301",
     "cai": "scoop install tsumind/tsutmylink",
-    "caiDu": "scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsutmylink"
+    "caiDu": "scoop bucket add tsumind https://tsumind.com/git/scoop-bucket; scoop install tsumind/tsutmylink"
   }
 }

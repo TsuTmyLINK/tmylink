@@ -41,7 +41,7 @@ LocalManifestFiles`), sau đó mở PR vào `microsoft/winget-pkgs` từ fork c�
 | Tệp | `tsutmylink_<V>_windows-x64-portable.zip` (thư mục Release ở gốc zip), `bin: tmylink.exe`, lối tắt `Tmy LINK` |
 | Dữ liệu | `%APPDATA%\TsuMIND\Tsu Tmy LINK` - ngoài thư mục Scoop nên không cần `persist`, `scoop update` không mất dữ liệu |
 | `checkver` / `autoupdate` | API `releases/latest` của `TsuTmyLINK/tsutmylink`; hash lấy từ `SHA256SUMS.txt` của Release |
-| Lệnh người dùng | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` rồi `scoop install tsumind/tsutmylink` |
+| Lệnh người dùng | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/tsutmylink` |
 
 Đưa vào bucket: phiếu `LO`/`HD` tới repo `scoop-bucket` kèm `tsutmylink_<V>_scoop.json` của bản đầu (phiên scoop-bucket thêm
 `bucket/tsutmylink.json`, sinh lại `catalog.json`, excavator cài thử). Gửi SAU M8.
