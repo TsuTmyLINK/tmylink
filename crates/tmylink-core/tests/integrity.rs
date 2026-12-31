@@ -78,7 +78,7 @@ fn ban_ke_that_tu_tsumind_com_xac_minh_bang_khoa_ghim() {
     let now = issued["issued_at"].as_i64().unwrap() + 60;
     let m = verify(body, sig, now, None, keys::PRODUCTION).expect("bản kê production phải xác minh được");
     assert!(m.channel("tsudisk", "github").is_some());
-    // Mẫu ký ngày 12/12/2026 còn mã cũ (ADR-0032), không sửa được vì đã ký.
+    // Mẫu ký ngày 12/12/2026 còn mã cũ (ADR-0033), không sửa được vì đã ký.
     assert!(m.channel("tsutmylink", "github").is_some());
     // Sửa một byte ⇒ chữ ký hỏng.
     let mut tampered = body.to_vec();

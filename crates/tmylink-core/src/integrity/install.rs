@@ -17,6 +17,9 @@ pub const AFTER_UPDATE_ARG: &str = "--after-update";
 /// Thời gian chờ app đóng trước khi `scoop update` (giây) - cùng trần với bộ cài NSIS.
 pub const WAIT_EXIT_SECS: u32 = 60;
 
+/// Tên gói Scoop: tên hiện tại, rồi tên cũ. Máy cài gói cũ vẫn chạy trong thư mục tên cũ sau khi `scoop update` (ADR-0033).
+const SCOOP_PACKAGES: [&str; 2] = [PRODUCT, "tsutmylink"];
+
 /// Cách cập nhật theo kênh cài thực tế của bản đang chạy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InstallRoute {
@@ -49,7 +52,7 @@ pub fn route_for_exe(exe: &str) -> InstallRoute {
     let p = exe.replace('/', "\\").to_ascii_lowercase();
     if p.contains("\\windowsapps\\") {
         InstallRoute::Store
-    } else if p.contains(&format!("\\scoop\\apps\\{PRODUCT}\\")) {
+    } else if scoop_package(&p).is_some() {
         InstallRoute::Scoop
     } else if p.contains("\\build\\windows\\") {
         // Bản dựng của lập trình viên (`flutter run`/`flutter build`): không có bộ cài để thay.
@@ -57,6 +60,15 @@ pub fn route_for_exe(exe: &str) -> InstallRoute {
     } else {
         InstallRoute::Nsis
     }
+}
+
+/// Gói Scoop chứa `exe` và vị trí ngay sau `...\scoop\apps\<tên>\`. `exe` đã đổi `/` thành `\`.
+fn scoop_package(exe: &str) -> Option<(&'static str, usize)> {
+    let low = exe.to_ascii_lowercase();
+    SCOOP_PACKAGES.iter().find_map(|name| {
+        let marker = format!("\\scoop\\apps\\{name}\\");
+        low.find(&marker).map(|at| (*name, at + marker.len()))
+    })
 }
 
 /// Kênh của bản đang chạy: chỉ Windows có cập nhật tại chỗ; nền tảng khác (Android làm ở Phase P9) ⇒ [`InstallRoute::Manual`].
@@ -99,11 +111,12 @@ pub fn launch_installer(dir: &Path, target: Target, pkg: &Package) -> Result<(),
 /// (ổn định giữa các phiên bản). `exe` vào lệnh trong chuỗi nháy đơn đã thoát.
 #[must_use]
 pub fn scoop_script(pid: u32, exe: &str) -> String {
+    let package = scoop_package(&exe.replace('/', "\\")).map_or(PRODUCT, |(name, _)| name);
     let relaunch = scoop_current_exe(exe).unwrap_or_else(|| exe.to_owned());
     let quoted = relaunch.replace('\'', "''");
     format!(
         "Wait-Process -Id {pid} -Timeout {WAIT_EXIT_SECS} -ErrorAction SilentlyContinue; \
-         scoop update {PRODUCT}; \
+         scoop update {package}; \
          Start-Process -FilePath '{quoted}' -ArgumentList '{AFTER_UPDATE_ARG}'"
     )
 }
@@ -111,8 +124,7 @@ pub fn scoop_script(pid: u32, exe: &str) -> String {
 /// `...\scoop\apps\tmylink\<phiên bản>\x.exe` ⇒ `...\scoop\apps\tmylink\current\x.exe`.
 fn scoop_current_exe(exe: &str) -> Option<String> {
     let norm = exe.replace('/', "\\");
-    let marker = format!("\\scoop\\apps\\{PRODUCT}\\");
-    let at = norm.to_ascii_lowercase().find(&marker)? + marker.len();
+    let (_, at) = scoop_package(&norm)?;
     let rest = &norm[at..];
     let slash = rest.find('\\')?;
     Some(format!("{}current{}", &norm[..at], &rest[slash..]))
@@ -199,6 +211,11 @@ mod tests {
                 r"C:\src\apps\tmylink\build\windows\x64\runner\Release\tmylink.exe",
                 InstallRoute::Manual,
             ),
+            // Gói Scoop tên cũ (ADR-0033): không được chạy bộ cài NSIS thành bản cài thứ hai.
+            (
+                r"C:\Users\an\scoop\apps\tsutmylink\current\tmylink.exe",
+                InstallRoute::Scoop,
+            ),
             // Scoop của sản phẩm khác không phải kênh Scoop của app này.
             (
                 r"C:\Users\an\scoop\apps\tmylink-beta\1\tmylink.exe",
@@ -231,6 +248,10 @@ mod tests {
             "{s}"
         );
         assert!(s.ends_with("-ArgumentList '--after-update'"));
+        // Gói tên cũ: cập nhật và mở lại đúng gói đang cài.
+        let cu = scoop_script(1, r"C:\Users\an\scoop\apps\tsutmylink\26.12.2301\tmylink.exe");
+        assert!(cu.contains("scoop update tsutmylink;"), "{cu}");
+        assert!(cu.contains(r"\apps\tsutmylink\current\tmylink.exe'"), "{cu}");
         // Không tìm được đoạn phiên bản ⇒ giữ nguyên đường dẫn.
         assert!(scoop_script(1, r"C:\x\tmylink.exe").contains(r"'C:\x\tmylink.exe'"));
     }

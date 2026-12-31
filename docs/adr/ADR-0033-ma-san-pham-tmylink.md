@@ -12,9 +12,10 @@
 
 ## 2. Hệ quả
 
-- Bản tới `v26.12.2301` tìm mô tả gói theo tên tệp cũ nên không cập nhật một chạm được sang bản mới: vẫn thấy yêu cầu cập nhật, phải tải từ
+- Bản tới `v26.12.2301` cài bằng bộ cài hoặc APK tìm mô tả gói theo tên tệp cũ nên không cập nhật một chạm được sang bản mới: vẫn thấy yêu cầu cập nhật, phải tải từ
   trang phát hành. Chấp nhận vì sản phẩm chưa có người dùng thực tế; không đăng thêm bộ tệp tên cũ.
 - Mục `tmylink` trên bản kê xuất hiện ở lượt `Kenh phat hanh` đầu tiên sau khi gộp. Cổng `--kiem-da-noi` của `release.yml` chặn phát hành
   nếu mục đó chưa có.
-- `scoop-bucket` cần thêm `bucket/tmylink.json` ở bản kế; mục `tsutmylink` cũ trỏ sang tệp tên mới.
+- `scoop-bucket` cần thêm `bucket/tmylink.json` ở bản kế; mục `tsutmylink` cũ trỏ sang tệp tên mới. Máy cài gói Scoop tên
+  cũ vẫn cập nhật qua Scoop: app nhận cả hai tên thư mục và chạy `scoop update` đúng gói đang cài.
 - Mẫu `data/updater/mau` ký lại bằng khoá dùng một lần, không giữ khoá riêng. Khoá updater và khoá ký APK không đổi.

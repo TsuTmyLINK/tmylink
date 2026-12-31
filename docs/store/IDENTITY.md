@@ -12,7 +12,7 @@
 | Mô tả một dòng (winget/Scoop, ≤ 256) | `packaging/package.json` `description.vi` / `.en` | `packaging/package.json` | chốt |
 | Nhà phát hành hiển thị | `TsuMIND` | `publisher`, FileVersion `CompanyName` | chốt |
 | winget `PackageIdentifier` | `tsumind.TmyLINK` | `packaging/package.json` `winget` | **chốt - chủ dự án duyệt 04/12/2026** (đã vào winget-pkgs thì KHÔNG BAO GIỜ đổi, `PACKAGING.md` 2.2) |
-| Scoop tên gói | `tmylink` (thương hiệu riêng, `PACKAGING.md` 2.1) | `packaging/package.json` `name` | chốt - đổi 31/12/2026 theo chủ dự án, chưa nộp ở đâu (ADR-0032) |
+| Scoop tên gói | `tmylink` (thương hiệu riêng, `PACKAGING.md` 2.1) | `packaging/package.json` `name` | chốt - đổi 31/12/2026 theo chủ dự án, ADR-0033; tên cũ `tsutmylink` đã có ở bucket |
 | NSIS ProductCode (khoá gỡ cài HKCU) | `TsuTmyLINK` | `packaging/windows/tmylink.nsi` `UNINST_KEY` | chốt (đổi = winget mất dấu bản đã cài) |
 | MSIX Identity Name / Publisher | `TsuMIND.TmyLINK` / `CN=73A4CFD0-5AA5-4866-B790-5964A41C0691` | `packaging/package.json` `msix` | Publisher **chốt** (tài khoản chung, KN-0074); Identity Name chờ Partner Center cấp lúc giữ tên (C4) |
 | Android `applicationId` | `com.tsumind.tmylink` (D-18) | `android/app/build.gradle.kts` | chốt khi tạo app trên Play (đổi = app mới) |
