@@ -53,7 +53,12 @@ jobs:
         run: |
           set -euo pipefail
           v="${INPUT_VERSION:-${TAG#v}}"
-          python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${v:-tu-release}" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Hai mã (ADR-0033): `tmylink`, và `tsutmylink` cho bản tới v26.12.2301 chỉ đọc mã cũ. Một mã lỗi vẫn nâng mã kia rồi mới báo đỏ.
+          loi=0
+          for c in app-integrity.json packaging/ban-ke-ma-cu.json; do
+            python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${v:-tu-release}" --config "$c" | tee -a "$GITHUB_STEP_SUMMARY" || loi=1
+          done
+          exit "$loi"
       # HD-0211 (APP_INTEGRITY.md 2.1.3 điểm 6): kiểm KẾT QUẢ - bản kê công khai thấy bản vừa công bố (thử lại khi CDN chưa làm mới).
       - name: Kiểm sau phát hành - bản kê công khai thấy bản vừa công bố (HD-0211)
         id: kiem
@@ -62,7 +67,9 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version "${TAG#v}" | tee -a "$GITHUB_STEP_SUMMARY"
+          for c in app-integrity.json packaging/ban-ke-ma-cu.json; do
+            python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version "${TAG#v}" --config "$c" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Mở Issue - chưa nâng được latest
         if: failure() && github.event_name == 'release'
         env:

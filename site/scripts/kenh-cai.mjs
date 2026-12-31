@@ -35,7 +35,9 @@ function tai(the, ten) {
 
 // Khớp tên tệp với khuôn `assets` của packaging/package.json - tệp lạ không lên trang.
 function phanLoai(ten, v) {
-  for (const [ma, a] of Object.entries(pkg.assets)) if (a.file.replace('{version}', v) === ten) return { ma, loai: a.kind };
+  // Bản tới v26.12.2301 đặt tên tệp theo mã cũ `tsutmylink` (ADR-0033).
+  const tenMoi = ten.replace(/^tsutmylink_/, `${pkg.name}_`);
+  for (const [ma, a] of Object.entries(pkg.assets)) if (a.file.replace('{version}', v) === tenMoi) return { ma, loai: a.kind };
   return null;
 }
 

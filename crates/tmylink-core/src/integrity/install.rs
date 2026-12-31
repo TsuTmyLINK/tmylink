@@ -223,10 +223,7 @@ mod tests {
 
     #[test]
     fn lenh_scoop_mo_lai_qua_current_va_thoat_nhay() {
-        let s = scoop_script(
-            42,
-            r"C:\Users\O'Hara\scoop\apps\tmylink\26.12.0401\tmylink.exe",
-        );
+        let s = scoop_script(42, r"C:\Users\O'Hara\scoop\apps\tmylink\26.12.0401\tmylink.exe");
         assert!(s.starts_with("Wait-Process -Id 42 -Timeout 60"));
         assert!(s.contains("scoop update tmylink;"));
         assert!(

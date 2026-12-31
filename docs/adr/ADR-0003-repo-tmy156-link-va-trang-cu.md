@@ -82,5 +82,5 @@
   tạo lại repo tên `tsutmylink` ở tổ chức này, vì bản đã phát hành còn tải gói cập nhật qua tên cũ.
 - URL trong mã, CI, website và tài liệu hiện hành đổi sang tên mới. Lịch sử, dữ liệu mẫu đã ký, tên team CODEOWNERS và hồ sơ nộp antivirus của
   `v26.12.2301` giữ nguyên.
-- Mã sản phẩm `tsutmylink` (bản kê phiên bản, tên tệp gói, Scoop) CHƯA đổi: cần bản kê ở `tsumind.com` nhận `tmylink` trước, làm ở nhánh
-  `vp/feat/ten-tmylink`. Tên tài nguyên Cloudflare (Worker, D1, R2, Pages) và khuôn dữ liệu đã ký giữ `tsutmylink`.
+- Mã sản phẩm (bản kê phiên bản, tên tệp gói, Scoop) đổi sau, ở ADR-0033. Tên tài nguyên Cloudflare (Worker, D1, R2, Pages) và khuôn dữ liệu đã
+  ký giữ `tsutmylink`.
