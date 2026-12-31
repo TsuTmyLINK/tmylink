@@ -1383,50 +1383,9 @@ AppImage + `.deb`/`.rpm` qua kho `linux-packages`, Flatpak tuỳ chọn; secret 
 
 Theo `APPLE_CICD.md`; Keychain; App Store Connect.
 
-## Đợt chuyển về hệ UBND: phân hệ "Đôn đốc văn bản" (chủ dự án 31/12/2026, ADR-0031) - làm UB0 → UB6; PH1 cũ tạm gác
+## Đợt chuyển về hệ UBND (ADR-0031) - ↪ CHUYỂN sang dự án riêng của hệ UBND 31/12/2026 (ADR-0032)
 
-> Phần web và dữ liệu làm ở repo `xanuicam/ubnd` (phiên UBND, theo phiếu); repo này giữ ADR, app Windows/Android, tài liệu và nhật ký. Không đưa dữ liệu thật vào repo này.
-
-### Phase UB0 - Chốt kế hoạch và gửi phiếu
-- [x] Chủ dự án chốt hướng + năm phương án (31/12/2026); ADR-0031.
-- [x] Tệp Excel chỉnh lý (ngoài repo): 578 văn bản, đối chiếu từng dòng, nhật ký sửa, danh sách cần xác nhận.
-- [ ] Phiếu `XD` gửi repo `xanuicam/ubnd`; phiên UBND trả lời bốn câu hỏi mở (ADR-0031 mục 6). 31/12: đã gửi (kênh #32, kèm kết quả khảo sát chỉ đọc), chờ trả lời.
-- Nghiệm thu: phiếu có kết quả của phiên UBND; PLAN cập nhật theo trả lời.
-
-### Phase UB1 - Dữ liệu Excel sẵn sàng nhập
-- [ ] 👤 Chuyên viên Văn phòng xác nhận 203 mục "Cần xác nhận" (hạn thiếu, số kết quả thiếu, trùng, thiếu số/ngày).
-- [ ] Xuất tệp nhập (CSV/JSON) đúng khung bảng của `ubnd`, ngoài repo công khai. 31/12: đã xuất bản trung gian 578 dòng, 578 `ma_dong_bo` khác nhau, 0 ô công thức lỗi, chưa loại dòng trùng nào; khớp khung bảng khi UBND chốt (UB2).
-- Nghiệm thu: số dòng khớp 578 trừ dòng trùng đã loại có ghi nhật ký; không ô công thức lỗi.
-
-### Phase UB2 - Lõi phân hệ ở `ubnd` (phiên UBND)
-- [ ] Migration + API: văn bản giao việc, đơn vị chủ trì/phối hợp, chuyên viên theo dõi, hạn, kết quả, trạng thái "Chờ xác nhận" → "Hoàn thành".
-- [ ] Phạm vi xem theo T1/T3/T4; phòng chỉ thấy văn bản phòng mình; có test từ chối truy cập chéo.
-- [ ] Thông báo thành công/thất bại mỗi lần cập nhật; nhật ký người sửa.
-- Nghiệm thu: test phân quyền và thông báo đạt; không đổi hành vi các phân hệ cũ.
-
-### Phase UB3 - Giao diện ở `dieuhanh.xanuicam.vn` (phiên UBND)
-- [ ] Danh sách có lọc (phòng, lãnh đạo, tình trạng, hạn), chi tiết, báo kết quả, xác nhận, bảng tổng hợp.
-- [ ] Cập nhật thời gian thực giữa người dùng; nhắc hạn và đôn đốc từ lãnh đạo.
-- Nghiệm thu: kiểm tay bằng tài khoản thật của từng vai; quét tiếp cận (ACCESSIBILITY.md).
-
-### Phase UB4 - Công cụ nhập và nhập thật
-- [ ] Công cụ nhập idempotent theo `ma_dong_bo`, chạy thử trên bản sao, đối chiếu số dòng và tổng theo trạng thái.
-- [ ] Nhập thật sau khi UB1 xong; báo kết quả cho chủ dự án.
-- Nghiệm thu: chạy lại lần hai không đổi gì; mỗi người chỉ thấy phần của mình.
-
-### Phase UB5 - App Windows/Android độc lập nối API UBND
-- [ ] Đăng nhập OIDC `id.xanuicam.vn`, token trong kho bảo mật hệ điều hành; cập nhật `docs/THREAT_MODEL.md`.
-  - [x] Lõi `crates/tmylink-sync/src/dang_nhap.rs`: PKCE, đổi mã, làm mới, thu hồi; test với máy chủ giả; THREAT_MODEL T75-T78 (31/12).
-  - [ ] Cầu FFI, `KhoPhien` thật, màn đăng nhập, nhận địa chỉ quay về: cần `client_id` và `redirect_uri` UBND cấp (#32).
-- [ ] Màn "Đôn đốc văn bản" của app đọc/ghi qua API UBND, nhận thời gian thực, thông báo nền Android.
-- [ ] Chế độ Đơn vị bỏ máy chủ Cloudflare riêng; chế độ "Trên máy" giữ.
-- Nghiệm thu: sửa ở app thấy ngay ở web và ngược lại; `cargo test`, `flutter test`, `check-standards.sh` đạt.
-
-### Phase UB6 - Chạy thử hai phòng, nghiệm thu, dọn hạ tầng cũ
-- [ ] 👤 Phòng Kinh tế và Phòng Văn hóa - Xã hội dùng thử một chu kỳ; thu góp ý.
-- [ ] Dừng Worker Cloudflare riêng sau khi dữ liệu cũ không còn cần; xử lý PR #236, `release_freeze`, `tmylink.tsumind.com`.
-- [ ] 👤 Quyết định chuyển quyền sở hữu repo về UBND (agent không tự chuyển).
-- Nghiệm thu: hai phòng dùng thật; không còn phụ thuộc hạ tầng `tsumind.com` của dự án này.
+Phase UB0-UB6 không còn ở repo này. Phase PH1 vẫn tạm gác tới khi chủ dự án mở lại.
 
 ## Kế hoạch huy hiệu
 

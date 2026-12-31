@@ -1,6 +1,6 @@
 # ADR-0031 - Chuyển Tmy LINK về hệ UBND: phân hệ "Đôn đốc văn bản" và app cài đặt độc lập
 
-- **Trạng thái**: Chấp nhận 31/12/2026 (chủ dự án chốt hướng và năm phương án cùng ngày; agent chọn chi tiết theo ủy quyền).
+- **Trạng thái**: ĐÃ THAY bởi [ADR-0032](ADR-0032-tach-ban-ubnd-thanh-du-an-rieng.md) 31/12/2026. Trước đó: chấp nhận 31/12/2026 (chủ dự án chốt hướng và năm phương án cùng ngày; agent chọn chi tiết theo ủy quyền).
 - **Thay thế một phần**: ADR-0022 (máy chủ Cloudflare riêng cho chế độ Đơn vị), ADR-0003 mục 2 (tách riêng khỏi hệ UBND), `docs/PLAN.md` Phase PH1 (phát hành công khai).
 - **Liên quan**: `xanuicam/ubnd` (`docs/ARCHITECTURE/KIEN_TRUC_PHAN_QUYEN_BAO_MAT.md`, `docs/DONG_BO_GOOGLE_SHEET.md`), mẫu gộp `dancu`.
 
