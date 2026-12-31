@@ -64,7 +64,7 @@ class SinhManifest(unittest.TestCase):
         self.assertEqual(k["PackageIdentifier"], ident)
         self.assertEqual(k["PackageVersion"], V)
         self.assertEqual(k["ProductCode"], "TsuTmyLINK")
-        self.assertIn(f"https://github.com/TsuTmyLINK/tsutmylink/releases/download/v{V}/tmylink_{V}_windows-x64-setup.exe", inst)
+        self.assertIn(f"https://github.com/TsuTmyLINK/tmylink/releases/download/v{V}/tmylink_{V}_windows-x64-setup.exe", inst)
         for p in d.iterdir():
             t = p.read_text(encoding="utf-8")
             # Dòng đầu khai schema đúng ManifestType của tệp (winget validate cảnh báo nếu thiếu), rồi dòng "Sinh tự động".
@@ -103,7 +103,7 @@ class SinhManifest(unittest.TestCase):
         self.assertEqual(s["architecture"]["64bit"]["hash"], hashlib.sha256(b"zip-not-real").hexdigest())
         self.assertEqual(s["bin"], "tmylink.exe")
         self.assertEqual(s["autoupdate"]["architecture"]["64bit"]["hash"]["url"],
-                         "https://github.com/TsuTmyLINK/tsutmylink/releases/download/v$version/SHA256SUMS.txt")
+                         "https://github.com/TsuTmyLINK/tmylink/releases/download/v$version/SHA256SUMS.txt")
         # checkver phải bắt được tên tệp thật trong JSON của API GitHub
         api = f'"name": "tmylink_{V}_windows-x64-portable.zip"'
         rx = s["checkver"]["regex"].replace("(?<version>", "(?P<version>")

@@ -60,8 +60,8 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target
-          key: app-${{ runner.os }}-frb${{ env.FRB_VERSION }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
-          restore-keys: app-${{ runner.os }}-frb${{ env.FRB_VERSION }}-
+          key: app-${{ github.repository }}-${{ runner.os }}-frb${{ env.FRB_VERSION }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: app-${{ github.repository }}-${{ runner.os }}-frb${{ env.FRB_VERSION }}-
       - name: Codegen flutter_rust_bridge (ghim phiên bản, --locked)
         run: |
           set -euo pipefail
@@ -170,7 +170,7 @@ jobs:
           CU_SHA256: "6cd1f13036f99cd0145d6d20c74e9875e40563635c48d51c6474ebf0e1872b68"
         run: |
           $cu = Join-Path $env:RUNNER_TEMP 'ban-cu-setup.exe'
-          Invoke-WebRequest "https://github.com/TsuTmyLINK/tsutmylink/releases/download/v$env:CU_V/tsutmylink_$($env:CU_V)_windows-x64-setup.exe" -OutFile $cu -MaximumRetryCount 3 -RetryIntervalSec 5
+          Invoke-WebRequest "https://github.com/TsuTmyLINK/tmylink/releases/download/v$env:CU_V/tsutmylink_$($env:CU_V)_windows-x64-setup.exe" -OutFile $cu -MaximumRetryCount 3 -RetryIntervalSec 5
           if ((Get-FileHash $cu -Algorithm SHA256).Hash -ne $env:CU_SHA256) { throw 'Bộ cài bản cũ sai mã băm' }
           ./packaging/windows/test-install.ps1 -Setup "out/tmylink_$($env:TMY_V)_windows-x64-setup.exe" -Version $env:TMY_V -OldSetup $cu
       - name: Manifest winget + Scoop từ tệp vừa đóng gói (tên tệp khớp packaging/package.json)

@@ -10,7 +10,7 @@
     "vi": "Danh bạ, sổ văn bản, nhắc việc và giám sát truy cập cho đơn vị; dùng một mình trên máy hoặc làm chung cả đơn vị qua máy chủ"
   },
   "release": {
-    "repo": "TsuTmyLINK/tsutmylink",
+    "repo": "TsuTmyLINK/tmylink",
     "tagRegex": "^v(?<version>[0-9]{2}\\.[1-9][0-9]?\\.[0-3][0-9][0-9]{2})(?:-(?:beta|rc)\\.[0-9]+)?$",
     "sums": "SHA256SUMS.txt",
     "version": {

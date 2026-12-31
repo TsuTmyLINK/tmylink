@@ -25,7 +25,7 @@ use std::time::Duration;
 
 /// Thư mục tải của mọi bản phát hành (`/v<V>/<tệp>` nối sau).
 // GHLINK-MAY: thư mục tệp đính kèm Release để updater tải gói cập nhật đã ký, không hiện cho người dùng
-pub const RELEASE_BASE: &str = "https://github.com/TsuTmyLINK/tsutmylink/releases/download";
+pub const RELEASE_BASE: &str = "https://github.com/TsuTmyLINK/tmylink/releases/download";
 /// Host được phép trên đường tải (GitHub chuyển hướng tệp Release sang hai host lưu trữ của mình).
 pub const ALLOWED_HOSTS: &[&str] = &[
     "github.com",
@@ -803,7 +803,7 @@ mod tests {
         assert_eq!(
             d,
             // GHLINK-MAY: kiểm URL tải gói cập nhật dựng đúng từ hằng thư mục Release
-            "https://github.com/TsuTmyLINK/tsutmylink/releases/download/v26.12.1001/tmylink_26.12.1001_update-windows-x64.json"
+            "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.1001/tmylink_26.12.1001_update-windows-x64.json"
         );
         assert_eq!(g, format!("{d}.sig"));
         assert!(a.ends_with("/v26.12.1001/tmylink_26.12.1001_windows-x64-setup.exe"));

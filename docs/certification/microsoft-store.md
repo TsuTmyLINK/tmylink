@@ -34,7 +34,7 @@ Không chọn dịch vụ trả phí của Store (quảng cáo, gói hỗ trợ)
 | Ảnh chụp màn hình | ≥ 1366×768, 4-6 ảnh từ app Windows thật (P12 hoặc trước khi nộp), tiếng Việt (ADR-0021), dữ liệu giả |
 | Biểu tượng | từ `site/scripts/brand-assets.mjs` (logo riêng do chủ dự án giao 05/12/2026, ảnh gốc `assets/brand/source/`, BRAND_ASSETS 15) |
 | Chính sách quyền riêng tư | `https://tmylink.tsumind.com/privacy/` |
-| Trang hỗ trợ | `https://github.com/TsuTmyLINK/tsutmylink/issues` |
+| Trang hỗ trợ | `https://github.com/TsuTmyLINK/tmylink/issues` |
 | Yêu cầu hệ thống | Windows 10 2004 (19041) trở lên, x64 (Windows 11 ARM chạy bản x64) |
 | Ghi chú cho người chứng nhận (`runFullTrust`) | "Tmy LINK is a Flutter desktop (Win32) app packaged as MSIX; runFullTrust is required for any Win32 desktop app. The app runs as the current user (no elevation), and stores its data encrypted on the device. It connects to the internet to check the signed version manifest, to download the signed system directory, and to run HEAD checks on addresses the user chooses. An optional organisation mode, activated with a one-time code issued by the user's organisation, syncs work items and file attachments with api-tmylink.tsumind.com over HTTPS. All other features work without an account." Kèm mã kích hoạt của một đơn vị giả cho người chứng nhận (👤 tạo ngày nộp, mã chỉ sống 24 giờ) |
 | Tính năng AI tạo sinh | Không |

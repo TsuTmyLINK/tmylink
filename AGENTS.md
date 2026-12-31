@@ -45,8 +45,8 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   (`site/`). Lý do: `docs/adr/ADR-0001-kien-truc-tsutmylink.md`; tổng quan `docs/ARCHITECTURE.md`.
 - **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): GĐ1 Windows + Android → GĐ2 Linux → GĐ3 macOS/iOS; đang ở GĐ1.
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `tmylink.tsumind.com` (từ P10); bố cục khai ở `docs/ARCHITECTURE.md` mục 4.
-- **Định danh**: slug `tsutmylink`, app `com.tsumind.tmylink`, mã sản phẩm trong tệp `.tsubak` là `tmylink`.
-- **Repo**: `TsuTmyLINK/tsutmylink` (Public, org `TsuTmyLINK`). Dự án cải tiến TÁCH RIÊNG khỏi repo gốc `Tmy156/LINK` của
+- **Định danh**: repo `tmylink`, mã sản phẩm trong bản kê `tsutmylink` (chưa đổi, ADR-0003 mục 2đ), app `com.tsumind.tmylink`, mã sản phẩm trong tệp `.tsubak` là `tmylink`.
+- **Repo**: `TsuTmyLINK/tmylink` (Public, org `TsuTmyLINK`). Dự án cải tiến TÁCH RIÊNG khỏi repo gốc `Tmy156/LINK` của
   tài khoản cá nhân `Tmy156` (khôi phục 03/12/2026, không liên quan dự án này) - ADR-0003 mục 2c. KHÔNG dùng URL `Tmy156/LINK`.
 - **Mức phân loại dữ liệu cao nhất**: D2 (sổ văn bản có thể chứa tên công dân trong trích yếu) - chỉ trên thiết bị người dùng.
 - **Người liên hệ khi có sự cố**: chủ dự án TsuMIND.

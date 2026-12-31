@@ -39,8 +39,8 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target
-          key: dong-bo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
-          restore-keys: dong-bo-${{ runner.os }}-
+          key: dong-bo-${{ github.repository }}-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: dong-bo-${{ github.repository }}-${{ runner.os }}-
       - name: Toolchain ghim trong rust-toolchain.toml
         run: rustup show active-toolchain
       - name: Phụ thuộc máy chủ
