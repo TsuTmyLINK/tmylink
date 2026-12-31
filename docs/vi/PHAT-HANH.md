@@ -58,3 +58,4 @@ gh attestation verify tsutmylink_<V>_windows-x64-setup.exe --repo TsuTmyLINK/tmy
 ```
 
 Repo đổi tên từ `TsuTmyLINK/tsutmylink` ngày 31/12/2026: bản `v26.12.2301` trở về trước ký dưới tên cũ, nên khuôn chứng thư ở trên nhận cả hai tên.
+Riêng `gh attestation verify` so tên chính xác: các bản đó phải dùng `--repo TsuTmyLINK/tsutmylink`.

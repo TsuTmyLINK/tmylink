@@ -26,6 +26,8 @@
   Repo đã đổi tên trên GitHub thành `TsuTmyLINK/tmylink`; đổi mã sản phẩm sang `tmylink` còn dở ở nhánh `vp/feat/ten-tmylink`.
 - 01/01/2027 (vp): URL repo trong mã, CI, website, tài liệu đổi sang `TsuTmyLINK/tmylink` (ADR-0003 mục 2đ). Mã sản phẩm chờ bản kê `tsumind.com` nhận `tmylink` rồi mới gộp
   nhánh `vp/feat/ten-tmylink`; phải xong trước lượt phát hành kế.
+- 01/01/2027 (vp): cũng trước lượt phát hành kế, `bucket/tsutmylink.json` ở `tsumind-org/scoop-bucket` phải đổi URL, checkver, autoupdate sang repo tên mới; `nang-ban-ke.py`
+  so khớp chặt tên repo nên URL cũ làm kênh Scoop bị bỏ qua mà không báo lỗi (phiếu kênh #39).
 - 31/12: **BÀN GIAO MÁY GHI** (chủ dự án): mọi dự án UBND, gồm repo này, phát triển tiếp trên máy `TSUMIND-DEV` (nhãn `vp`). Máy `dell` đã đẩy hết: `origin/main` và `web/don-vi-ph1` (PR #236 nháp) khớp bản trên dell, 0 tệp chưa commit. Phiên `vp` clone về `~/projects/TsuTmyLINK/tsutmylink`, chạy `kiem-mot-may.py` rồi làm tiếp UB1-UB6 (`docs/PLAN.md`); từ nay `dell` chỉ đọc (ADR-0055). Tệp Excel chỉnh lý chứa dữ liệu thật nằm ngoài repo, chủ dự án chép tay sang `vp`.
   Phiếu `XD.tmylink-01` đã đặt ở `xanuicam/ubnd` `logs/handover/` (chưa commit, không có phiên UBND mở); chờ phiên UBND trả lời bốn câu hỏi. Tệp Excel chỉnh lý (ngoài repo): 203 mục 👤 chuyên viên Văn phòng xác nhận (UB1).
 - 31/12 (vp): ĐÃ NHẬN máy ghi (phiếu #32, #33, #35). UB0 chờ phiên UBND trả lời ở kênh #32.
