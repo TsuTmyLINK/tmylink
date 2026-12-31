@@ -358,7 +358,17 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          Tmy LINK $V - danh bạ, sổ văn bản, nhắc việc, giám sát truy cập cho đơn vị. Dữ liệu mã hoá, chỉ nằm trên thiết bị.
+          Tmy LINK $V - danh bạ, sổ văn bản, nhắc việc, giám sát truy cập cho đơn vị. Dùng một mình thì dữ liệu mã hoá và chỉ nằm trên thiết bị; ở chế độ Đơn vị, văn bản và việc của đơn vị
+          nằm trên máy chủ để cả đơn vị cùng làm (https://tmylink.tsumind.com/rieng-tu-don-vi/).
+
+          **Có gì mới so với 26.12.2301**
+          - Chế độ Đơn vị: cả đơn vị làm chung một sổ văn bản, giao việc, đôn đốc, nhắc việc, gửi tệp đính kèm. Kích hoạt bằng mã do quản trị đơn vị cấp.
+          - Trong chế độ Đơn vị: văn thư, lãnh đạo chép được văn bản đang có trên máy lên đơn vị, có thùng rác, hoàn tác xoá và lịch sử sửa văn bản.
+          - Xuất sổ đăng ký văn bản đến, đi ra Excel, PDF.
+          - "Hệ thống của tôi": đánh dấu hệ thống mình phụ trách; có thể cho lãnh đạo xem trạng thái.
+          - Danh bạ hệ thống chính thức có sẵn trong app và tự cập nhật, có kiểm chữ ký số.
+          - App mang tên Tmy LINK, giao diện gọn hơn trên màn nhỏ và khi dùng chữ to.
+          - Đã bỏ đồng bộ thiết bị qua mạng nội bộ: chuyển dữ liệu sang máy khác bằng tệp sao lưu \`.tsubak\` (tệp này không gồm tệp đính kèm).
 
           **Tải về (Windows 10/11 x64; Windows 11 ARM chạy bản x64)**
           - \`tsutmylink_${V}_windows-x64-setup.exe\` - bộ cài theo người dùng, không cần quyền quản trị.
@@ -392,7 +402,7 @@ jobs:
     name: Quét VirusTotal
     needs: [version, publish]
     permissions: { contents: write }
-    uses: tsumind-org/.github/.github/workflows/virustotal.yml@4c8e4229eb95f0adbb9f0a510e1e2733ed30b97a # PR #24 (HD-0322)
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@f212c03f972438a69f58081ec6ffa16956ce7ecd # HD-0322
     with:
       tag: ${{ github.ref_name }}
       patterns: '*-setup.exe *-portable.zip *.apk'
