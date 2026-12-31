@@ -91,7 +91,7 @@ cd site && npm ci --ignore-scripts && npm run check && npm run build # website (
 
 - **Không lưu mật khẩu/cookie/token** của hệ thống bên ngoài; mở hệ thống bằng trình duyệt hệ điều hành (ADR-0002).
 - **Không văn bản mật**; dữ liệu mẫu, ảnh chụp, video chỉ dùng dữ liệu giả rõ ràng.
-- Không thêm CNAME trỏ `xanuicam.vn`/miền con; không sửa repo UBND (`xanuicam/*`, `dieuhanhcongviecxanuicam/*`).
+- Hướng chuyển về hệ UBND (ADR-0031, 31/12/2026): miền `xanuicam.vn` do repo UBND quản lý; repo này không đặt CNAME và không sửa repo UBND (`xanuicam/*`, `dieuhanhcongviecxanuicam/*`), trao đổi bằng phiếu `logs/handover/`.
 - Đọc `docs/THREAT_MODEL.md` trước khi viết mã đụng dữ liệu, mạng, mật mã; cập nhật nó cùng PR.
 - Flutter ghim `~/tools/flutter-3.50.3` (golden chỉ khớp bản ghim); frb 2.13.0 như `tsulink`.
 - Không văn bản "do AI thực hiện" trong README/giao diện/commit/PR (quy tắc máy chủ dự án).
