@@ -60,8 +60,8 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target
-          key: app-${{ runner.os }}-frb${{ env.FRB_VERSION }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
-          restore-keys: app-${{ runner.os }}-frb${{ env.FRB_VERSION }}-
+          key: app-${{ github.repository }}-${{ runner.os }}-frb${{ env.FRB_VERSION }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: app-${{ github.repository }}-${{ runner.os }}-frb${{ env.FRB_VERSION }}-
       - name: Codegen flutter_rust_bridge (ghim phiên bản, --locked)
         run: |
           set -euo pipefail
