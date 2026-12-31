@@ -5089,7 +5089,7 @@ abstract class AppLocalizations {
   /// No description provided for @mineHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu, không gửi lên máy chủ.'**
+  /// **'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo tệp sao lưu, không gửi lên máy chủ.'**
   String get mineHelp;
 
   /// No description provided for @mineChoose.
@@ -5215,7 +5215,7 @@ abstract class AppLocalizations {
   /// No description provided for @mineHelpShared.
   ///
   /// In vi, this message translates to:
-  /// **'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.'**
+  /// **'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo tệp sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.'**
   String get mineHelpShared;
 
   /// No description provided for @mineLastCheckedShared.

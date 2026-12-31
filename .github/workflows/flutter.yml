@@ -15,6 +15,13 @@ on:
       # unit_activation_test.dart đếm lệnh dựng ở MỌI workflow và script: sửa chỗ nào cũng phải chạy lại test.
       - 'scripts/**'
       - '.github/**'
+      # Test và Gradle đọc thẳng các tệp này.
+      - 'data/**'
+      - 'docs/api/quyen.json'
+      - 'site/public/.well-known/assetlinks.json'
+      - 'admin/ky/wrangler.jsonc'
+      - '.standards/tokens/**'
+      - '.standards/templates/update-badge/**'
   push:
     branches: [main]
   workflow_dispatch:
