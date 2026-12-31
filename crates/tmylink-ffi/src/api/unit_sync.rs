@@ -341,6 +341,7 @@ pub struct UnitFile {
 }
 
 /// Tệp ở máy này chờ gửi hoặc bị từ chối.
+#[frb]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnitPendingFile {
     /// Mã tệp (đổi khi gửi lại một tệp bị `du_lieu_sai`: đọc lại danh sách sau [`UnitSync::retry_file`]).
@@ -355,6 +356,9 @@ pub struct UnitPendingFile {
     pub sha256: String,
     /// Mã lỗi khi máy chủ từ chối; `None` = đang chờ gửi.
     pub code: Option<String>,
+    /// Đang chờ gửi nhưng đã hỏng nhiều lần (thường do mạng gửi lên quá chậm cho cỡ tệp); vẫn tự gửi lại.
+    #[frb(default = false)]
+    pub struggling: bool,
 }
 
 /// Loại sự kiện đồng bộ.
@@ -912,6 +916,7 @@ impl UnitSync {
             .voi_ban_dem(|b| b.ds_tep_gui(document.as_deref()))?
             .into_iter()
             .map(|t| UnitPendingFile {
+                struggling: t.hay_hong(),
                 id: t.id,
                 document: t.van_ban,
                 name: t.ten,
@@ -927,7 +932,7 @@ impl UnitSync {
         Ok(self.dk.them_tep(&document, &name, &data)?)
     }
 
-    /// Gửi lại tệp bị từ chối.
+    /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
     pub fn retry_file(&self, id: String) -> ApiResult<bool> {
         Ok(self.dk.thu_lai_tep(&id)?)
     }

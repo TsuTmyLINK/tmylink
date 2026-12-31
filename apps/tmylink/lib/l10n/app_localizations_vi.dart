@@ -2770,6 +2770,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get uwFileWaiting => 'Chờ gửi';
 
   @override
+  String get uwFileStruggling =>
+      'Chưa gửi được sau nhiều lần thử, có thể do mạng quá chậm. Hãy đổi sang mạng khác; ứng dụng vẫn tự gửi lại.';
+
+  @override
   String get uwFileOnDevice => 'Có sẵn trên máy';
 
   @override
@@ -2946,7 +2950,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mineHelp =>
-      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu, không gửi lên máy chủ.';
+      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo tệp sao lưu, không gửi lên máy chủ.';
 
   @override
   String get mineChoose => 'Chọn hệ thống của tôi';
@@ -3040,7 +3044,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mineHelpShared =>
-      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo khi ghép máy tính với điện thoại và khi sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.';
+      'Đánh dấu những hệ thống bạn phụ trách. Danh bạ sẽ mở vào phần này, vẫn xem được tất cả bất cứ lúc nào. Mỗi lần bấm được lưu ngay trên máy; lựa chọn đi theo tệp sao lưu. Lãnh đạo phụ trách xem được trạng thái các hệ thống trong danh bạ chung mà bạn đánh dấu và đang giám sát.';
 
   @override
   String mineLastCheckedShared(String time) {

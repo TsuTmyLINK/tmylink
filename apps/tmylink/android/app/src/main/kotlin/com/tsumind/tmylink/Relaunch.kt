@@ -44,12 +44,12 @@ object Relaunch {
 
     /**
      * Thông báo "Đã cập nhật - chạm để mở lại", cùng luật với [openIfSelfUpdated]. Người dùng chưa cho phép thông báo (Android 13+) thì
-     * hệ điều hành bỏ qua; app không hỏi thêm quyền, người dùng mở tay bình thường.
+     * hệ điều hành bỏ qua; app không hỏi thêm quyền, người dùng mở tay bình thường. Trả về đã gửi thông báo hay chưa.
      */
-    fun notifyIfSelfUpdated(context: Context) {
+    fun notifyIfSelfUpdated(context: Context): Boolean {
         val app = context.applicationContext
-        if (!isPending(app)) return
-        val manager = app.getSystemService(NotificationManager::class.java) ?: return
+        if (!isPending(app)) return false
+        val manager = app.getSystemService(NotificationManager::class.java) ?: return false
         try {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL, app.getString(R.string.update_channel), NotificationManager.IMPORTANCE_HIGH),
@@ -71,9 +71,21 @@ object Relaunch {
                     .setAutoCancel(true)
                     .build(),
             )
+            return true
         } catch (e: Exception) {
             Log.w(TAG, "không hiện được thông báo đã cập nhật: ${e.javaClass.simpleName}")
+            return false
         }
+    }
+
+    /** Hiện lại thông báo bị hệ điều hành huỷ ngay sau khi cài đè (KN-0106, `PackageReplacedReceiver`); app đã mở thì thôi. */
+    fun restoreNotification(context: Context) {
+        val manager = context.applicationContext.getSystemService(NotificationManager::class.java) ?: return
+        // Không đọc được danh sách ⇒ coi như còn, không gửi lặp.
+        val shown = runCatching {
+            manager.activeNotifications.any { it.tag == NOTIFICATION_TAG && it.id == NOTIFICATION_ID }
+        }.getOrDefault(true)
+        if (!shown) notifyIfSelfUpdated(context)
     }
 
     /** Cùng dạng với intent của màn hình chính (MAIN + LAUNCHER + lớp) ⇒ chạm biểu tượng sau đó về đúng task, không chồng activity. */

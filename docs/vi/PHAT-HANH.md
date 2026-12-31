@@ -32,7 +32,8 @@ Gỡ cài đặt KHÔNG xoá dữ liệu người dùng ở `%APPDATA%\TsuMIND\T
 1. Nâng `version:` trong `apps/tmylink/pubspec.yaml` (`YY.M.DDNN+<versionCode>`, versionCode = YY·10⁶ + M·10⁴ + DDNN - ADR-0012 mục 2.2, `release.yml` kiểm) và `appVersion` mặc định trong
    `apps/tmylink/lib/src/app_version.dart` (test `update_gate_test` bắt lệch), gộp vào `main`.
 2. Gắn thẻ trên `main`: `git tag -s vYY.M.DDNN && git push origin vYY.M.DDNN` (bản thử: `vYY.M.DDNN-beta.N` ⇒ Pre-release).
-3. Chờ workflow "Phát hành" xanh; tải bộ cài về máy Windows sạch, cài/chạy/gỡ thử; quét VirusTotal (`DISTRIBUTION_TRUST.md` 3).
+3. Chờ workflow "Phát hành" xanh; tải bộ cài về máy Windows sạch, cài/chạy/gỡ thử; đọc bảng VirusTotal trong ghi chú
+   (job xanh mà không có bảng là chưa quét), ghi `docs/store/antivirus.md` (`DISTRIBUTION_TRUST.md` 3).
 4. Đọc ghi chú phát hành rồi **công bố** Release (bỏ nháp). Chỉ SAU đó: phiếu WEB/bản kê chung nâng `latest` của kênh `github`
    (`APP_INTEGRITY.md` 8.1), rồi winget/Scoop (P8 M7).
 

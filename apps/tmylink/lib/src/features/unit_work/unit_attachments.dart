@@ -300,7 +300,11 @@ class _UnitAttachmentsState extends State<UnitAttachments> {
               ),
               title: Text(f.name, maxLines: 2, overflow: TextOverflow.ellipsis),
               subtitle: Text(
-                '${formatBytes(f.size)} · ${f.code == null ? l.uwFileWaiting : unitRejectReason(l, f.code!)}', // l10n-ok
+                '${formatBytes(f.size)} · ${f.code != null
+                    ? unitRejectReason(l, f.code!)
+                    : f.struggling
+                    ? l.uwFileStruggling
+                    : l.uwFileWaiting}', // l10n-ok
               ),
               trailing: UnitOutgoingActions(file: f),
             ),

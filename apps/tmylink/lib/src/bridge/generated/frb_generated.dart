@@ -4712,7 +4712,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   UnitPendingFile dco_decode_unit_pending_file(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return UnitPendingFile(
       id: dco_decode_String(arr[0]),
       document: dco_decode_String(arr[1]),
@@ -4720,6 +4720,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       size: dco_decode_i_64(arr[3]),
       sha256: dco_decode_String(arr[4]),
       code: dco_decode_opt_String(arr[5]),
+      struggling: dco_decode_bool(arr[6]),
     );
   }
 
@@ -6596,6 +6597,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_size = sse_decode_i_64(deserializer);
     var var_sha256 = sse_decode_String(deserializer);
     var var_code = sse_decode_opt_String(deserializer);
+    var var_struggling = sse_decode_bool(deserializer);
     return UnitPendingFile(
       id: var_id,
       document: var_document,
@@ -6603,6 +6605,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       size: var_size,
       sha256: var_sha256,
       code: var_code,
+      struggling: var_struggling,
     );
   }
 
@@ -8151,6 +8154,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.size, serializer);
     sse_encode_String(self.sha256, serializer);
     sse_encode_opt_String(self.code, serializer);
+    sse_encode_bool(self.struggling, serializer);
   }
 
   @protected
@@ -8624,7 +8628,7 @@ class UnitSyncImpl extends RustOpaque implements UnitSync {
   Future<bool> retryFailed({required String key, PlatformInt64? baseVersion}) =>
       RustLib.instance.api.crateApiUnitSyncUnitSyncRetryFailed(that: this, key: key, baseVersion: baseVersion);
 
-  /// Gửi lại tệp bị từ chối.
+  /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
   Future<bool> retryFile({required String id}) =>
       RustLib.instance.api.crateApiUnitSyncUnitSyncRetryFile(that: this, id: id);
 

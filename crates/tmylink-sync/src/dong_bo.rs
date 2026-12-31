@@ -219,7 +219,7 @@ impl DieuKhien {
         Ok(id)
     }
 
-    /// Gửi lại một tệp bị từ chối.
+    /// Gửi lại ngay một tệp bị từ chối hoặc đang nghỉ dài vì hỏng nhiều lần.
     pub fn thu_lai_tep(&self, id: &str) -> KetQua<bool> {
         let co = khoa(&self.ban_dem)?.thu_lai_tep_gui(id)?;
         self.co_tep.notify_one();

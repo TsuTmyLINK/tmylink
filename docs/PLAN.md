@@ -1336,25 +1336,26 @@ Làm theo thứ tự, mỗi dòng trỏ tới mục gốc; đánh dấu ở cả
 
 - [ ] 1. Bảo mật trang quản trị: đo 15 phút (CN6, xong 27/12), MFA độc lập của Access (LO-0049), luật tần suất tầng ngoài cho API (KP0)
 - [x] 2. Danh bạ chính thức: cặp khoá ký (QT7, sinh 27/12), deploy (xong 27/12), phát bản đầu tiên (chủ dự án đã xác nhận nội dung 27/12), bộ cài mang sẵn một bản (QT4) - xong 29/12: bản số 1 phát 20:34 giờ máy, `kiem-ban-phat.mjs --env production` đạt; một người phát (T38)
-- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); còn: gắn Firebase vào `tmylink-tsumind`, đặt secret `FCM_TAI_KHOAN` + biến `TMY_FCM`, thử trên staging và máy thật
+- [ ] 3. Thông báo đẩy Android: 👤 dự án Firebase (O7), rồi TT5 mốc C và lượt rà FCM. Phần máy chủ viết xong 27/12 (dong-bo.md mục 5a); phần app và việc bỏ lượt đánh thức thừa viết xong 29/12 (ADR-0030); 30/12: Firebase đã gắn, `TMY_FCM` và `FCM_TAI_KHOAN` (staging, production) đã đặt, đường máy chủ tới Google đạt trên staging; máy thật nhận đôn đốc khi app đã đóng, đạt trên staging (30/12, `API-HA-TANG.md` mục 2b); tin có sẵn chữ không hiện chữ, đạt 30/12; còn: gửi từ production (sau khi nghiệm thu máy chủ chính thức)
 - [x] 4. Bật chế độ Đơn vị với máy chủ chính thức ở bản dựng phát hành (`unit_mode.dart`, `build.gradle.kts`, test chặn máy chủ thử); gỡ TsuLink (TT7 mốc B) - xong 27/12
 - [ ] 5. Nội dung: riêng tư, điều khoản, bảo mật, `/tai-ve/`, trang chủ, hồ sơ cửa hàng, ảnh và video (CN6, QT7, TT8); `/privacy` thêm kết nối `danhba-tmylink.tsumind.com`, câu trả lời danh bạ ở trang chủ; 👤 O5 duyệt câu chữ
 - [ ] 6. Rà độc lập toàn hệ (TT8, xong 30/12), chạy lại nghiệm thu staging (KP0, 59/59 ngày 30/12), 👤 còn điều kiện ADR-0044 mục 2.3 của bộ quy ước (TT8)
-- [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; gửi thử tin FCM có `notification` và `proxy: ALLOW`, app không được hiện chữ của tin (máy từng cài bản thử có FCM trước 30/12: cài lại trước); thí điểm một đơn vị (O8)
+- [ ] 7. Thử bản dựng ứng viên trên máy thật, gom mọi mục 👤 "thử thật" (PN1, PN2, DK1, DK1b, TT6, TT8, P12), cả cập nhật từ `26.12.2301`; gửi thử tin FCM có `notification` và `proxy: ALLOW`, app không được hiện chữ của tin (đạt 30/12 trên bản thử, Android 13; làm lại với bản ứng viên; máy từng cài bản thử có FCM trước 30/12: cài lại trước); thí điểm một đơn vị (O8)
 - [ ] 8. Phát hành: Release nháp, 👤 công bố, nâng bản kê, winget/Scoop, Play Console, phiếu `WEB`
 
 Phát hiện của lượt rà độc lập PR #233 (27/12), **phải xong trước mục 8**:
 - [x] Cổng máy chặn phát hành khi điều kiện ADR-0044 mục 2.3 chưa đủ: `packaging/tools/kiem_dieu_kien.py` ở job đầu của `release.yml`, đọc `data/phat-hanh/dieu-kien-don-vi.json` (27/12/2026; từ 30/12 gồm: máy chủ production, hợp đồng với đơn vị, công bố riêng tư, rà độc lập; mới đạt rà độc lập)
 - [x] `docs/certification/microsoft-store.md` viết lại theo chế độ Đơn vị, bỏ đồng bộ mạng nội bộ (27/12/2026)
 - [ ] Website đổi cùng lúc phát hành: `privacy`, `kich-hoat`, `quan-tri-don-vi`, `rieng-tu-don-vi`, `TrangChu`, `bao-mat`, `huong-dan` (mục 5). Nội dung đã viết ở PR nháp #236, **chỉ gộp lúc phát hành**; thêm FCM thì sửa tiếp `/privacy`
-- [ ] `assetlinks.json` thêm vân tay Play App Signing
+- [ ] `assetlinks.json` và khoá API Android trên Google Cloud thêm vân tay Play App Signing
 - [ ] Thử bản phát hành Android trên máy thật (mục 7)
 - [ ] Trước khi duyệt Environment `release`: commit của thẻ phải chứa `packaging/tools/kiem_dieu_kien.py` (thẻ chạy workflow của chính commit đó;
       `39e6445`, `9a9c31d` đã dựng production mà chưa có cổng) (rà PR #235)
 - [ ] Trước khi phát hành: xác nhận không máy nào kích hoạt bằng bản dựng từ `39e6445` hoặc `9a9c31d`; hồ sơ của chúng không ghi máy chủ nên bản
       mới sẽ dọn như dữ liệu thử (rà PR #235)
 - [x] Câu lỗi riêng khi máy còn hồ sơ đơn vị của bản khác, thay cho lỗi chung `internal` ở màn kích hoạt (27/12/2026)
-- [ ] Kiểm bí danh App Link và `TMY_UNIT` cả trên AAB `play` (rà PR #235)
+- [x] Kiểm bí danh App Link đang bật cả trên AAB `play` (`kiem-goi-android.sh`, 30/12/2026); phép kiểm chứng minh cờ `TMY_UNIT` đã tới bản dựng, không phân biệt `production` với
+      `staging` vì cả hai đều bật bí danh; giá trị `production` ghi cứng trong `release.yml` (rà PR #235)
 - [x] Hồ sơ đơn vị trên máy ghi môi trường máy chủ: bản chính thức cài đè bản thử thì tự dọn dữ liệu thử; chiều ngược lại không dùng và không xoá (27/12/2026)
 - [x] (27/12/2026) Test cờ dựng bắt cả `& flutter build`, `VAR=x flutter build`, workflow mới; CI chứng minh cờ tới `unitBuildEnv`; kiểm alias App Link trong manifest gộp
 - [x] `docs/security/{masvs-l2,asvs-l2}.md`: phạm vi đã có máy chủ đơn vị, các chương máy chủ ghi "chờ rà TT8" (27/12/2026)
@@ -1370,7 +1371,7 @@ issue + bản sửa + test hồi quy; phát hành v1.0.0. **Mô hình**: Opus �
 Việc dồn từ các Phase trước (ghi 09/12/2026):
 - [ ] Chế độ máy bay + đo proxy: đủ tính năng trừ kiểm cập nhật; 0 yêu cầu ngoài E1-E5 (phiếu NB1R)
 - [ ] Android thật: `FLAG_SECURE` (ảnh app gần đây bị che, chụp màn hình bị chặn; cho phép ở Cài đặt rồi chặn lại), APK ký lại bằng khoá
-      khác ⇒ modal "Phiên bản không chính thức" (P11 M1, M2)
+      khác ⇒ modal "Phiên bản không chính thức" (P11 M1, M2). 30/12: modal đạt; cờ bật trên cửa sổ app, còn thử chụp và đổi công tắc
 - [ ] Cài APK thật qua `adb` + quét VirusTotal bản `v26.12.0803` (P9 M7)
 - [ ] 👤 O5 duyệt câu chữ `privacy`/`terms` bản 09/12/2026 (P11 M8)
 

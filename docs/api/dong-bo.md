@@ -297,7 +297,8 @@ Phần máy chủ xong 27/12/2026, phần app xong 29/12/2026 (ADR-0030), chưa 
   tai_len_luc}`, chỉ tệp chưa xoá. Thêm/xoá tệp ⇒ một thay đổi của văn bản với trường `tep`; thu hồi, chiếu quyền, nén, ảnh chụp đi cùng văn bản.
 - **Phía app** (`tmylink-sync`): tệp chờ gửi và nội dung đã tải nằm TRONG bản đệm SQLCipher; mã tệp sinh một lần lúc chọn tệp, gửi lại luôn cùng mã. `401`/`408`/`429`/`5xx`/mất
   mạng ⇒ giữ hàng, lùi dần; `400`/`403`/`404`/`413`/`422` KÈM mã lỗi của API ⇒ dừng tệp đó, gửi tiếp tệp sau (không có mã lỗi, vd. trang chặn HTML ⇒ thử lại). Tệp làm máy chủ lỗi 3 lần
-  thì nhường các tệp sau và nghỉ 1 tới 15 phút giữa hai lần. Văn bản đã khai đúng mã + `sha256` của tệp đang chờ (mất trả lời) ⇒ coi là đã gửi. "Thử lại" tệp bị `du_lieu_sai` (mã đã dùng) ⇒ đổi mã mới.
+  thì nhường các tệp sau và nghỉ 1 tới 15 phút giữa hai lần. Lần gửi kéo dài trên 15 giây mà gặp `408`/`429` hoặc đứt mạng cũng tính là tệp hỏng (mạng gửi lên quá chậm cho cỡ tệp),
+  nghỉ ít nhất 1 phút (trừ khi app được đánh thức để nối lại), bỏ qua `Retry-After`; đủ 3 lần thì giao diện nói rõ thay cho "Chờ gửi" và có nút "Thử lại" để gửi ngay. Văn bản đã khai đúng mã + `sha256` của tệp đang chờ (mất trả lời) ⇒ coi là đã gửi. "Thử lại" tệp bị `du_lieu_sai` (mã đã dùng) ⇒ đổi mã mới.
   Văn bản rời bản đệm hoặc `tep[]` không còn tệp ⇒ xoá nội dung trong cùng giao dịch. Bản đệm tối đa 500 MiB (bỏ tệp lâu chưa mở), hàng chờ tối đa 300 MiB.
 - **Trả lời tới sau thu hồi**: `thu_hoi` qua WebSocket có thể tới TRƯỚC trả lời của lệnh hoặc lần gửi tệp. Bản đệm không có bản ghi mà con trỏ đã qua `seq` của nó ⇒ app bỏ qua
   `ban_ghi` trong trả lời, vì máy chủ không gửi lại `thu_hoi`.

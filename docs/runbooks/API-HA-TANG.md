@@ -31,9 +31,10 @@ Không dùng Cron Trigger: tài khoản gói Free chỉ có 5 cron cho mọi Wor
 8. `KEK_TEP` (khoá chủ bọc khoá tệp, dong-bo.md mục 6): `printf '%s' "$KEK_TEP" | npx wrangler secret put KEK_TEP [--env staging]`. Staging - agent sinh,
    lưu ở `~/.config/tsumind/tsutmylink-api-thu.env`. Production - **chủ dự án** sinh (cùng công cụ ở điểm 4) và cất trong kho bí mật TRƯỚC
    khi đặt: **mất KEK là mất mọi tệp đính kèm**, Cloudflare không cho đọc lại secret. Không đặt lại giá trị khác khi đã có tệp - xoay theo mục 7.
-9. `FCM_TAI_KHOAN` (JSON tài khoản dịch vụ Google chỉ có vai trò gửi FCM, dong-bo.md mục 5a): đưa thẳng từ kho bí mật qua stdin vào `npx wrangler secret put FCM_TAI_KHOAN [--env staging]`, không in,
+9. `FCM_TAI_KHOAN` (JSON tài khoản dịch vụ Google chỉ có vai trò gửi FCM, dong-bo.md mục 5a): tạo khoá bằng API IAM rồi đưa thẳng giá trị qua stdin vào `npx wrangler secret put FCM_TAI_KHOAN [--env staging]`, không in,
    không để tệp khoá trên ổ Windows hay trong repo. Chưa đặt thì API vẫn chạy, chỉ không đánh thức. Nhật ký `danh_thuc_loi` `tai_khoan_sai_khuon`/`khoa_sai`/`token_400` ⇒ khoá sai hoặc đã thu hồi.
    Sau khi khôi phục có chuyển kho, thông báo đẩy im tới khi từng app mở lại hoặc chạy lượt nền trong ngày; lượt nền 15 phút vẫn lo nhắc việc.
+   Khoá không cất ở đâu khác: mất hoặc nghi lộ thì tạo khoá mới. Mỗi môi trường một khoá.
    Xoay: tạo khoá mới ở Google, đặt lại secret, thử một đôn đốc, rồi xoá khoá cũ.
 10. CI tầng 0: Environment GitHub `staging` (chỉ nhánh `main`) chứa `CLOUDFLARE_API_TOKEN` (token CI riêng: Workers Scripts Edit, D1 Edit, Workers
    Routes Edit trên zone `tsumind.com`, hạn ≤ 30 ngày) + `CLOUDFLARE_ACCOUNT_ID`; bật biến repo `API_STAGING_DEPLOY_ENABLED=true`. Production:
@@ -60,6 +61,13 @@ Website vẫn ở Environment `production` và tự lên.
 
 ## 2b. Firebase chỉ FCM cho app Android (ADR-0030)
 
+> Hiện trạng 30/12/2026: điểm 1, 2, 4, 5 xong; điểm 3 còn thiếu vân tay Play App Signing (thêm khi có bản trên Play); điểm 6 đạt trên staging với máy thật (Samsung
+> SM-M325FV, Android 13): app đã đóng, đôn đốc gửi 18:05:58, hệ thống dựng tiến trình qua `FirebaseInstanceIdReceiver` 18:06:00, thông báo hiện 18:06:01 và không lộ trích yếu.
+> Tin có sẵn chữ, cùng máy, 21:46-21:48: bốn kiểu (chỉ mã; có `notification`; có thêm `proxy: ALLOW`; chỉ có chữ, không mã) đều đánh thức app đã đóng sau 2-3 giây, không kiểu nào hiện chữ,
+> kể cả dưới tên Google Play services; kiểu `proxy: ALLOW` thử lại khi máy bị ép ngủ sâu (Doze) cũng vậy. Thử bằng bản riêng, flavor `play` ký khoá debug. Chưa gửi FCM từ production.
+> Vai trò `tmylinkGuiFcm`, tài khoản dịch vụ `tmylink-may-chu-fcm`, hai khoá riêng: staging (tên khoá kết thúc `03404b`), production (`852841`).
+> Gắn Firebase vào dự án Google Cloud có sẵn phải làm một lần trên Firebase Console (chấp nhận điều khoản); gọi `addFirebase` trước bước đó bị 403 dù tài khoản đủ quyền.
+
 1. Dự án `tmylink-tsumind`, gói miễn phí, không gắn thanh toán; Google Analytics TẮT, không bật dịch vụ nào khác (Crashlytics, Firestore...).
 2. Thêm app Android `com.tsumind.tmylink`. Không tải `google-services.json` vào repo: app chỉ cần bốn giá trị.
 3. Giới hạn khoá API của app Android: đúng gói `com.tsumind.tmylink` kèm vân tay mọi chứng thư ký (bản GitHub và Play App Signing), chỉ hai API
@@ -68,6 +76,19 @@ Website vẫn ở Environment `production` và tự lên.
    Thiếu hoặc sai khuôn ⇒ `release.yml` dừng.
 5. Tài khoản dịch vụ riêng cho máy chủ, chỉ vai trò tự tạo có quyền `cloudmessaging.messages.create`; khoá vào `FCM_TAI_KHOAN` theo mục 2 điểm 9.
 6. Kiểm: máy chủ thử đánh thức được một máy Android đang đóng app; APK không có mã đo lường (job `android` trong `flutter.yml`).
+
+**Thử đánh thức từ máy chủ chính thức** (chỉ với "Đơn vị thử nghiệm", mục 3a). APK ký khoá debug bị chặn ở hai nơi, đều đúng thiết kế: app tự kiểm chứng thư ký
+("Phiên bản không chính thức"), và khoá API Android của Firebase chỉ nhận vân tay bản phát hành (31/12/2026: vân tay phát hành `200`, vân tay khác `403`). Vì vậy:
+
+1. 👤 Google Cloud Console, dự án `tmylink-tsumind`, API và dịch vụ > Thông tin xác thực > khoá API Android: thêm tạm một dòng gói `com.tsumind.tmylink` với SHA-1
+   của khoá debug máy thử (`keytool -list -v -keystore ~/.android/debug.keystore`). Giữ nguyên dòng của bản phát hành. Thử xong thì xoá dòng tạm.
+2. Chạy workflow "APK thử" trên `main`, tải tệp về, ký lại bằng `apksigner sign --ks ~/.android/debug.keystore`, cài lên máy thử.
+   Máy đang có bản ký khoá khác (bản phát hành hoặc APK thử cũ) thì phải gỡ trước, hệ điều hành không cho cài đè; bản phát hành có dữ liệu thật thì dùng máy khác.
+3. Kích hoạt app bằng mã của tài khoản Công chức giả, cho phép thông báo. Chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc danh-thuc`, gõ mã của Lãnh đạo giả,
+   rồi đóng app và làm theo lời nhắc. Màn hình điện thoại phải đang mở khoá: máy khoá vẫn hiện thông báo chung nhưng chưa ký được nên không báo đã nhận.
+4. Đạt khi công cụ báo ĐẠT (đủ 3 lượt "app nhận trong ... giây") và thông báo không lộ trích yếu. Công cụ chỉ biết app đã nhận, không biết nhờ FCM: app còn mở
+   hoặc lượt nền 15 phút rơi đúng lúc cũng ra kết quả này, nên phải đóng app thật và nhìn thông báo hiện trên máy.
+5. Dọn: xoá dòng vân tay tạm, gỡ app thử, thu hồi hai thiết bị ở trang quản trị. Văn bản giả còn lại trong "Đơn vị thử nghiệm" không cần xoá.
 
 ## 3. Nghiệm thu staging (TT1)
 
@@ -84,7 +105,11 @@ thử bản sao lưu bị sửa. Mỗi lần chạy để lại một đơn vị
 ## 3a. Nghiệm thu máy chủ chính thức bằng đơn vị giả (👤 chạy)
 
 Cần "Đơn vị thử nghiệm" có bộ phận Văn phòng và ba tài khoản giả: Văn thư, Lãnh đạo (không gán bộ phận phụ trách), Công chức thuộc Văn phòng. Mã kích hoạt chỉ gõ vào cửa sổ
-lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`).
+lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`), ở cửa sổ lệnh riêng: dấu `!` của Claude Code không cho gõ mã.
+
+Công cụ đo đường gửi lên trước khi hỏi mã và dừng nếu dưới 150 KB/s. Nhà mạng có thể bóp riêng dải IPv4 của máy chủ (30/12/2026: 10-100 KB/s, IPv6 gần 2 MB/s) mà WSL không có
+IPv6 ⇒ chạy bằng Node của Windows, trong PowerShell: `node \\wsl.localhost\Ubuntu\home\<người dùng>\projects\TsuTmyLINK\tsutmylink\server\scripts\nghiem-thu-chinh-thuc.mjs --buoc truoc`.
+Bước `sau` phải chạy cùng một nơi với bước `truoc` (mốc so sánh nằm ở thư mục người dùng của hệ đó). `--chi-do` chỉ đo, không hỏi gì.
 
 1. Cấp sẵn mã cho cả ba tài khoản rồi chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc truoc`: kích hoạt, quyền, giao việc, tệp 100 KB và 30 MiB. Công cụ in mã đơn vị.
    Phải chạy lại thì chờ 15 phút (trần 10 lần kích hoạt mỗi IP), thu hồi các "Máy nghiệm thu" cũ (mỗi tài khoản tối đa 3 máy) và cấp mã mới.
@@ -99,6 +124,10 @@ lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`).
 3. Trang quản trị, mở đơn vị, "Khôi phục từ bản sao lưu": chọn tệp vừa tải, lần đầu KHÔNG đánh dấu chuyển; đúng số văn bản và tệp thì làm lại có chuyển.
 4. Cấp mã mới cho Văn thư, chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc sau`: đơn vị đã sang bản khôi phục, văn bản, việc đã giao và hai tệp còn đúng từng byte, ghi tiếp được.
 5. Xoá `~/khoi-phuc-thu` (bản rõ). Ngừng sử dụng đơn vị giả theo mục 5a; vẫn phải bấm "Xác nhận đã trao bản xuất" với lý do "đơn vị giả", không thì máy chủ giữ mãi.
+
+**Kết quả đã ghi (bằng chứng cho `data/phat-hanh/dieu-kien-don-vi.json`, mục `may_chu_production`)**: ngày 27/12/2026, trên máy chủ production, bước `truoc` và `sau` đều ĐẠT
+(#228, #230): kích hoạt và quyền đúng, giao việc đúng, tệp 100 KB và 30 MiB gửi và tải đúng từng byte (30 MiB gửi trong 5,5 giây), khôi phục từ bản sao lưu 02:30 có chuyển
+đúng số văn bản và tệp, đăng nhập lại sau 15 phút đạt. Máy chủ production nay chạy `558887a`; bộ thử staging 59/59 ngày 30/12 đạt.
 
 `tai-sao-luu.mjs` cũng là cách lấy bản sao lưu khi phải khôi phục đơn vị thật (mục 5); dữ liệu đã hỏng từ trước bản mới nhất thì thêm `--ngay YYYY-MM-DD`.
 

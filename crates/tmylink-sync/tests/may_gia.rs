@@ -21,7 +21,7 @@ use tmylink_sync::lui_dan::LuiDan;
 use tmylink_sync::mang::{CauHinh, KenhWs, Mang, PhanHoi, SuKienWs};
 use tmylink_sync::tep::TepMoi;
 use tmylink_sync::thong_diep::{BanGhi, Kieu, TrangAnhChup, uuid_moi};
-use tmylink_sync::{BanDem, DanhTinh, KetQua, Loi};
+use tmylink_sync::{BanDem, DanhTinh, KetQua, Loi, TomTat};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
@@ -38,6 +38,8 @@ struct MayGia {
     nhat_ky: Mutex<Vec<String>>,
     /// Mở WebSocket không bao giờ xong (mạng nuốt gói).
     treo_ws: std::sync::atomic::AtomicBool,
+    /// Số giây một lần gửi tệp chiếm.
+    giay_gui: std::sync::atomic::AtomicU64,
     /// Số phiên đã cấp: mỗi lần một mã khác.
     so_phien: Mutex<u32>,
     tai_khoan: String,
@@ -139,7 +141,8 @@ impl Mang for MangGia {
     ) -> KetQua<PhanHoi> {
         self.0.ghi(format!("PUT {duong}"));
         let dau: Map<String, Value> = dau.into_iter().map(|(k, v)| (k.to_owned(), v.into())).collect();
-        tokio::time::sleep(Duration::from_secs(5)).await;
+        let giay = self.0.giay_gui.load(std::sync::atomic::Ordering::Relaxed);
+        tokio::time::sleep(Duration::from_secs(giay)).await;
         let r = (self.0.xu_ly.lock().unwrap())(
             &format!("PUT {duong}"),
             Some(json!({"dau": dau, "co": than.len(), "phien": phien})),
@@ -273,6 +276,7 @@ fn dung_voi(
         ws: Mutex::new(ws.into()),
         nhat_ky: Mutex::new(Vec::new()),
         treo_ws: std::sync::atomic::AtomicBool::new(false),
+        giay_gui: std::sync::atomic::AtomicU64::new(5),
         so_phien: Mutex::new(0),
         tai_khoan,
     });
@@ -1589,6 +1593,71 @@ async fn tep_hong_nhuong_tep_sau_va_gui_thua() {
             tokio::time::sleep(Duration::from_secs(5)).await;
             assert_eq!(lan(&ba), 1, "tệp mới không phải chờ tệp hỏng");
         }
+        t.dung_va_cho().await.unwrap();
+    }
+}
+
+/// Mạng gửi lên quá chậm cho cỡ tệp (máy chủ báo 429 kèm `Retry-After`, hoặc đứt giữa chừng): nhường tệp sau, gửi thưa dần, báo giao diện,
+/// tệp mới vẫn đi ngay.
+#[tokio::test(start_paused = true)]
+async fn tep_gui_qua_cham_nhuong_tep_sau_va_bao_nguoi_dung() {
+    for dut in [false, true] {
+        let vb = uuid_moi();
+        let cham: Arc<Mutex<String>> = Arc::default();
+        let (v, c) = (vb.clone(), cham.clone());
+        let xu_ly: XuLy = Box::new(move |duong, _| {
+            let id = duong.strip_prefix("PUT /v1/tep/")?.to_owned();
+            if *c.lock().unwrap() != id {
+                return Some(nhan_tep(&v, 2, &id));
+            }
+            // `None` = máy giả trả lỗi mạng.
+            (!dut).then(|| PhanHoi {
+                // Dài hơn mọi kỳ nghỉ của tệp: app phải bỏ qua số này.
+                cho_giay: Some(7200),
+                ..loi(429, "qua_nhieu")
+            })
+        });
+        let ws = (0..200).map(|_| Ok(vec![])).collect();
+        let mut t = dung(&[van_ban_co_tep(&vb, 1, &[])], xu_ly, ws);
+        t.may.giay_gui.store(20, std::sync::atomic::Ordering::Relaxed);
+        t.cho(truc_tuyen).await;
+        let mot = t.dk.them_tep(&vb, "a.pdf", PDF).unwrap();
+        cham.lock().unwrap().clone_from(&mot);
+        let hai = t.dk.them_tep(&vb, "b.pdf", PDF).unwrap();
+        let hay_hong = |t: &Thu| {
+            let ds = t.dk.voi_ban_dem(|b| b.ds_tep_gui(None)).unwrap();
+            ds.iter().find(|x| x.id == mot).unwrap().hay_hong()
+        };
+        let lan = |t: &Thu, id: &str| t.may.dem(&format!("PUT /v1/tep/{id}"));
+        tokio::time::sleep(Duration::from_secs(70)).await;
+        // `hai` xếp vào lúc `mot` đang gửi: không được cắt kỳ nghỉ một phút để gửi lại chính `mot`.
+        assert_eq!(lan(&t, &mot), 1);
+        assert!(!hay_hong(&t), "một lần hỏng chưa phải lý do báo");
+        // Sự kiện đầu tiên sau lúc nối phải là lần hỏng thứ ba, không phải lúc tệp sau gửi xong.
+        t.cho(|s| matches!(s, SuKien::DuLieuDoi(TomTat { cap_nhat: 0, .. })))
+            .await;
+        assert!(hay_hong(&t));
+        // Tệp sau được gửi ngay lúc này, không chờ hết kỳ nghỉ của tệp chậm.
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!((lan(&t, &mot), lan(&t, &hai)), (3, 1));
+        tokio::time::sleep(Duration::from_secs(3600)).await;
+        assert_eq!(lan(&t, &hai), 1);
+        assert!(
+            (4..=20).contains(&lan(&t, &mot)),
+            "{} lần trong một giờ",
+            lan(&t, &mot)
+        );
+        let ba = t.dk.them_tep(&vb, "c.pdf", PDF).unwrap();
+        tokio::time::sleep(Duration::from_secs(45)).await;
+        assert_eq!(lan(&t, &ba), 1, "tệp mới không phải chờ tệp chậm");
+        // Người dùng đổi mạng rồi bấm "Thử lại" ⇒ gửi ngay, không chờ hết kỳ nghỉ dài.
+        cham.lock().unwrap().clear();
+        t.may.giay_gui.store(5, std::sync::atomic::Ordering::Relaxed);
+        let truoc = lan(&t, &mot);
+        assert!(t.dk.thu_lai_tep(&mot).unwrap());
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        assert_eq!(lan(&t, &mot), truoc + 1);
+        assert_eq!(t.dk.voi_ban_dem(|b| b.ds_tep_gui(None)).unwrap().len(), 0);
         t.dung_va_cho().await.unwrap();
     }
 }

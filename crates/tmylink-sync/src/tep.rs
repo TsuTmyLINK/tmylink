@@ -59,7 +59,20 @@ pub struct TepGui {
     pub sha256: String,
     /// Mã lỗi khi máy chủ từ chối hẳn; `None` = đang chờ gửi.
     pub ma_loi: Option<String>,
+    /// Số lần gửi hỏng vì riêng tệp này (gồm mạng gửi lên quá chậm cho cỡ tệp).
+    pub lan_hong: u32,
 }
+
+impl TepGui {
+    /// Đã hỏng đủ nhiều để nhường tệp khác và báo người dùng.
+    #[must_use]
+    pub fn hay_hong(&self) -> bool {
+        self.lan_hong >= LAN_NHUONG
+    }
+}
+
+/// Cứ chừng này lần hỏng thì tệp nhường chỗ các tệp sau.
+pub(crate) const LAN_NHUONG: u32 = 3;
 
 fn loi_tep(e: AttachmentError) -> Loi {
     Loi::Kho(tmylink_core::Error::Attachment(e))
@@ -198,7 +211,7 @@ fn cat_dem(tx: &Connection, toi_da: i64, giu: &str) -> KetQua<()> {
     Ok(())
 }
 
-const COT_GUI: &str = "id, van_ban, ten, mime, co, sha256, ma_loi";
+const COT_GUI: &str = "id, van_ban, ten, mime, co, sha256, ma_loi, lan_hong";
 
 fn doc_gui(r: &rusqlite::Row<'_>) -> rusqlite::Result<TepGui> {
     Ok(TepGui {
@@ -209,6 +222,7 @@ fn doc_gui(r: &rusqlite::Row<'_>) -> rusqlite::Result<TepGui> {
         co: r.get(4)?,
         sha256: r.get(5)?,
         ma_loi: r.get(6)?,
+        lan_hong: r.get(7)?,
     })
 }
 
@@ -330,10 +344,10 @@ impl BanDem {
                 &format!(
                     "SELECT {COT_GUI}, than FROM tep_gui WHERE ma_loi IS NULL
                      AND EXISTS (SELECT 1 FROM ban_ghi b WHERE b.kieu = 'van_ban' AND b.id = tep_gui.van_ban)
-                     ORDER BY lan_hong / 3, thu_tu LIMIT 1"
+                     ORDER BY lan_hong / {LAN_NHUONG}, thu_tu LIMIT 1"
                 ),
                 [],
-                |r| Ok((doc_gui(r)?, r.get(7)?)),
+                |r| Ok((doc_gui(r)?, r.get(8)?)),
             )
             .optional()?)
     }
@@ -349,7 +363,7 @@ impl BanDem {
         Ok(())
     }
 
-    /// Máy chủ lỗi với riêng tệp này (5xx, trả lời không đọc được): cứ 3 lần thì nhường các tệp sau.
+    /// Gửi hỏng vì riêng tệp này (5xx, trả lời không đọc được, mạng quá chậm cho cỡ tệp): cứ 3 lần thì nhường các tệp sau.
     /// Trả số lần hỏng (0 = tệp không còn trong hàng).
     pub fn tep_gui_hong(&mut self, id: &str) -> KetQua<u32> {
         Ok(self
@@ -372,13 +386,13 @@ impl BanDem {
             > 0)
     }
 
-    /// Đưa tệp bị từ chối về hàng chờ. `du_lieu_sai` = mã tệp đã dùng (vd. máy chủ nhận rồi người khác xoá) ⇒ đổi mã mới. Trả `false` nếu không
+    /// Đưa tệp bị từ chối, hoặc tệp đang nghỉ dài vì hỏng nhiều lần, về hàng chờ như mới. `du_lieu_sai` = mã tệp đã dùng (vd. máy chủ nhận rồi người khác xoá) ⇒ đổi mã mới. Trả `false` nếu không
     /// có tệp đó.
     pub fn thu_lai_tep_gui(&mut self, id: &str) -> KetQua<bool> {
         Ok(self.conn.execute(
             "UPDATE tep_gui SET id = CASE ma_loi WHEN 'du_lieu_sai' THEN ?2 ELSE id END, ma_loi = NULL, lan_hong = 0
-             WHERE id = ?1 AND ma_loi IS NOT NULL",
-            [id, &uuid_moi()],
+             WHERE id = ?1 AND (ma_loi IS NOT NULL OR lan_hong >= ?3)",
+            params![id, uuid_moi(), LAN_NHUONG],
         )? > 0)
     }
 
@@ -789,6 +803,14 @@ mod tests {
         );
         assert!(b.thu_lai_tep_gui(&mot).unwrap());
         assert!(!b.thu_lai_tep_gui(&mot).unwrap());
+        // Hỏng đủ số lần (mạng chậm) ⇒ thử lại được, giữ mã tệp, đếm lại từ đầu.
+        for lan in 1..=LAN_NHUONG {
+            assert!(!b.thu_lai_tep_gui(&mot).unwrap());
+            assert_eq!(b.tep_gui_hong(&mot).unwrap(), lan);
+        }
+        assert_eq!(b.tep_gui_ke().unwrap().unwrap().0.id, hai);
+        assert!(b.thu_lai_tep_gui(&mot).unwrap());
+        assert_eq!(b.tep_gui_ke().unwrap().unwrap().0.id, mot);
         // Nhận xong ⇒ rời hàng, mở được ngay không cần tải.
         b.xong_tep_gui(&mot, &vb(&v, 2, &[(&mot, PDF)])).unwrap();
         assert_eq!(b.ds_tep_gui(None).unwrap().len(), 1);

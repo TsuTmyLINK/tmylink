@@ -24,6 +24,11 @@
     }
   },
   "legacy_mechanism": null,
+  "release_freeze": {
+    "reason": "Chủ dự án chốt 27/12/2026: mọi Phase xong mới phát hành một lần, có chế độ Đơn vị (docs/PLAN.md Phase PH1); còn chờ hợp đồng xử lý dữ liệu và thử máy thật",
+    "until": "2027-01-30"
+  },
+  "version_files": ["apps/tmylink/pubspec.yaml", "apps/tmylink/lib/src/app_version.dart"],
   "version_raise": {
     "environment": "versions",
     "workflow": ".github/workflows/kenh-phat-hanh.yml",

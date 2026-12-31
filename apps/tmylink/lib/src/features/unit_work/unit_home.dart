@@ -144,7 +144,10 @@ Widget _inbox(UnitSnapshot snap, UnitOpenDocs onOpen) => Column(
 /// Thẻ mời bật thông báo (TT5 B3): chỉ hiện khi hệ điều hành chưa cho phép (Android 13+ hỏi quyền; Windows luôn được). Giải thích
 /// TRƯỚC rồi mới hiện hộp quyền của hệ thống (như nhắc việc P5).
 class UnitNotifyBanner extends StatefulWidget {
-  const UnitNotifyBanner({super.key});
+  const UnitNotifyBanner({super.key, this.padding = const EdgeInsets.only(bottom: TsSpace.s4)});
+
+  /// Khoảng quanh thẻ, chỉ có khi thẻ hiện.
+  final EdgeInsets padding;
 
   @override
   State<UnitNotifyBanner> createState() => _UnitNotifyBannerState();
@@ -189,7 +192,7 @@ class _UnitNotifyBannerState extends State<UnitNotifyBanner> {
     if (!_show) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: TsSpace.s4),
+      padding: widget.padding,
       child: Card(
         key: const ValueKey('unit-notify-banner'),
         margin: EdgeInsets.zero,
@@ -499,7 +502,16 @@ class _MyWork extends StatelessWidget {
     return HeaderList(
       header: UnitHeader(title: l.uwNavMyWork, subtitle: _who(snap)),
       body: empty
-          ? EmptyState(icon: Icons.task_alt, title: l.uwMyWorkEmpty)
+          // Người mới kích hoạt gặp màn này trước tiên ⇒ phải có thẻ mời bật thông báo, không thì việc đầu tiên tới trong im lặng.
+          ? CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: UnitNotifyBanner(padding: _pad(context))),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(icon: Icons.task_alt, title: l.uwMyWorkEmpty),
+                ),
+              ],
+            )
           : ListView(
               padding: _pad(context),
               children: [

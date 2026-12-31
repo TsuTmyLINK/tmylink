@@ -137,7 +137,7 @@ abstract class UnitSync implements RustOpaqueInterface {
   /// Đưa lệnh bị từ chối về hàng đợi (vd. sau xung đột, với `base_version` mới người dùng đã xem).
   Future<bool> retryFailed({required String key, PlatformInt64? baseVersion});
 
-  /// Gửi lại tệp bị từ chối.
+  /// Gửi lại ngay tệp bị từ chối hoặc hỏng nhiều lần (`struggling`).
   Future<bool> retryFile({required String id});
 
   /// Gửi TOÀN BỘ trạng thái hệ thống máy này chia sẻ, thay bản trước; rỗng ⇒ xoá trên máy chủ. Mã không phải của danh bạ có chữ ký ⇒
@@ -583,6 +583,9 @@ class UnitPendingFile {
   /// Mã lỗi khi máy chủ từ chối; `None` = đang chờ gửi.
   final String? code;
 
+  /// Đang chờ gửi nhưng đã hỏng nhiều lần (thường do mạng gửi lên quá chậm cho cỡ tệp); vẫn tự gửi lại.
+  final bool struggling;
+
   const UnitPendingFile({
     required this.id,
     required this.document,
@@ -590,10 +593,18 @@ class UnitPendingFile {
     required this.size,
     required this.sha256,
     this.code,
+    this.struggling = false,
   });
 
   @override
-  int get hashCode => id.hashCode ^ document.hashCode ^ name.hashCode ^ size.hashCode ^ sha256.hashCode ^ code.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      document.hashCode ^
+      name.hashCode ^
+      size.hashCode ^
+      sha256.hashCode ^
+      code.hashCode ^
+      struggling.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -605,7 +616,8 @@ class UnitPendingFile {
           name == other.name &&
           size == other.size &&
           sha256 == other.sha256 &&
-          code == other.code;
+          code == other.code &&
+          struggling == other.struggling;
 }
 
 /// Trạng thái hệ thống của một người trong phạm vi được xem.

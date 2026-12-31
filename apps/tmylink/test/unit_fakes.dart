@@ -100,7 +100,7 @@ final class FakeUnitEngine implements UnitEngine {
   /// Như lõi: gửi lại có thể dùng mã tệp MỚI.
   @override
   Future<bool> retryFile(String id) async {
-    final i = outgoing.indexWhere((f) => f.id == id && f.code != null);
+    final i = outgoing.indexWhere((f) => f.id == id && (f.code != null || f.struggling));
     if (i < 0) return false;
     final f = outgoing[i];
     outgoing[i] = UnitPendingFile(id: '$id-lai', document: f.document, name: f.name, size: f.size, sha256: f.sha256);
