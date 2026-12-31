@@ -22,7 +22,7 @@ pub use manifest::{ChannelEntry, Manifest, PlatformEntry, Rejected, verify};
 use std::cmp::Ordering;
 
 /// Mã sản phẩm trong bản kê chung (= tên repo, như `tsudisk`).
-pub const PRODUCT: &str = "tsutmylink";
+pub const PRODUCT: &str = "tmylink";
 
 /// URL bản kê và chữ ký (E1 - `network-egress.json`). Hằng số: không cấu hình nào đổi được (lối vòng qua cổng).
 pub const MANIFEST_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json"; // TMNC-EXCEPTION: đường bản kê đang phục vụ; /.well-known/tsumind/ còn 404 (PLAN HD-0007)

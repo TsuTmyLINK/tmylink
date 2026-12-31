@@ -7,11 +7,11 @@
 
 | Tệp | Là gì | Lên Release |
 | --- | --- | --- |
-| `tsutmylink_<V>_windows-x64-setup.exe` | NSIS 3, cài **theo người dùng** vào `%LOCALAPPDATA%\Programs\Tsu Tmy LINK`, không UAC, `/S` im lặng (winget `nullsoft`, scope `user`) | có |
-| `tsutmylink_<V>_windows-x64-portable.zip` | thư mục Release giải nén chạy ngay (Scoop) | có |
-| `tsutmylink_<V>_windows-x64.msix` | gói Store **chưa ký** (dựng `TMY_CHANNEL=msstore`) - artifact `store-msix` 30 ngày | KHÔNG |
-| `tsutmylink_<V>_sbom.cdx.json` | SBOM CycloneDX | có |
-| `SHA256SUMS.txt` + `.sigstore.json`, `tsutmylink_<V>_provenance.intoto.jsonl` | băm + chữ ký keyless, chứng thực SLSA | có |
+| `tmylink_<V>_windows-x64-setup.exe` | NSIS 3, cài **theo người dùng** vào `%LOCALAPPDATA%\Programs\Tsu Tmy LINK`, không UAC, `/S` im lặng (winget `nullsoft`, scope `user`) | có |
+| `tmylink_<V>_windows-x64-portable.zip` | thư mục Release giải nén chạy ngay (Scoop) | có |
+| `tmylink_<V>_windows-x64.msix` | gói Store **chưa ký** (dựng `TMY_CHANNEL=msstore`) - artifact `store-msix` 30 ngày | KHÔNG |
+| `tmylink_<V>_sbom.cdx.json` | SBOM CycloneDX | có |
+| `SHA256SUMS.txt` + `.sigstore.json`, `tmylink_<V>_provenance.intoto.jsonl` | băm + chữ ký keyless, chứng thực SLSA | có |
 
 Thông tin phiên bản `tmylink.exe` và bộ cài: `CompanyName` `TsuMIND`, `ProductName` `Tsu Tmy LINK`, `FileVersion`/`ProductVersion` =
 `YY.M.DDNN.0` (chuỗi, giữ số 0 đầu: `26.12.0201.0`; phần số `26.12.201.0`). MSIX `Version` = phần số (lược đồ AppxManifest cấm số 0 đầu).
@@ -54,7 +54,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
   --certificate-identity-regexp '^https://github.com/TsuTmyLINK/(tsu)?tmylink/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify tsutmylink_<V>_windows-x64-setup.exe --repo TsuTmyLINK/tmylink
+gh attestation verify tmylink_<V>_windows-x64-setup.exe --repo TsuTmyLINK/tmylink
 ```
 
 Repo đổi tên từ `TsuTmyLINK/tsutmylink` ngày 31/12/2026: bản `v26.12.2301` trở về trước ký dưới tên cũ, nên khuôn chứng thư ở trên nhận cả hai tên.

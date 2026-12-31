@@ -29,7 +29,7 @@
   khoá app). Đã gỡ: `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE` (quyền suy ra từ camerax - DP-0010),
   `FOREGROUND_SERVICE*`. Nhập/xuất tệp qua bộ chọn tệp hệ thống (SAF).
 - **Quyền theo kênh** (ADR-0012 mục 2.1, cập nhật 08/12/2026 - P9 M6). Manifest chính dùng chung cho hai flavor; chỉ khác nhau ở bảng dưới.
-  Bản gửi Play là flavor `play` (`--flavor play`), tệp AAB `tsutmylink_<phiên bản>_android-universal.aab`.
+  Bản gửi Play là flavor `play` (`--flavor play`), tệp AAB `tmylink_<phiên bản>_android-universal.aab`.
 
   | Mục | `github` (APK trên GitHub Releases) | `play` (AAB gửi Play) | Nguồn |
   | --- | --- | --- | --- |

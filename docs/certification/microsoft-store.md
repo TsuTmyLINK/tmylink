@@ -14,7 +14,7 @@ Không chọn dịch vụ trả phí của Store (quảng cáo, gói hỗ trợ)
 
 ## 2. Gói nộp
 
-- MSIX `tsutmylink_<V>_windows-x64.msix` - artifact `store-msix` (30 ngày) của `release.yml`, dựng kênh `msstore` (Store tự cập nhật,
+- MSIX `tmylink_<V>_windows-x64.msix` - artifact `store-msix` (30 ngày) của `release.yml`, dựng kênh `msstore` (Store tự cập nhật,
   app KHÔNG tự tải bản cập nhật - `APP_INTEGRITY.md`). Gói chưa ký; Store ký lại.
 - `msix.publisher` (`CN=73A4CFD0-5AA5-4866-B790-5964A41C0691`) và `msix.publisherDisplayName` (`TsuMIND`) đã đúng tài khoản chung.
 - **Trước khi nộp**: giữ tên app (hết hiệu lực sau 3 tháng nên chỉ giữ khi sắp nộp), đối chiếu `msix.identityName` trong `packaging/package.json`
@@ -69,7 +69,7 @@ Viết lại 27/12/2026 theo chế độ Đơn vị (ADR-0022, ADR-0044 bộ quy
 ## 6. Khởi động phiên nộp (khi chủ dự án muốn nộp)
 
 ```
-👤 Mở phiên nộp duyệt Microsoft Store cho Tmy LINK (khoảng 40 phút): mở phiên Claude mới trong repo tsutmylink, nói
+👤 Mở phiên nộp duyệt Microsoft Store cho Tmy LINK (khoảng 40 phút): mở phiên Claude mới trong repo tmylink, nói
 "nộp Store theo docs/certification/microsoft-store.md". Chuẩn bị: đăng nhập sẵn Partner Center trên trình duyệt, điện thoại nhận
 mã 2FA. Agent điền mọi trường; bạn đăng nhập, trả lời xác nhận IARC và bấm gửi cuối cùng.
 ```

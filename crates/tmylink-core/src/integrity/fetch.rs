@@ -155,7 +155,7 @@ mod tests {
     fn signed(issued: i64, latest: &str) -> (Vec<u8>, Vec<u8>) {
         let body = serde_json::to_vec(&serde_json::json!({
             "v": 1, "issued_at": issued, "expires_at": issued + 5 * DAY,
-            "products": { "tsutmylink": { "channels": { "github": { "latest": latest } } } }
+            "products": { "tmylink": { "channels": { "github": { "latest": latest } } } }
         }))
         .unwrap();
         let h = B64.encode(r#"{"alg":"EdDSA","kid":"t"}"#);
@@ -167,7 +167,7 @@ mod tests {
         let s = MockServer::start().await;
         Mock::given(method("GET"))
             .and(path("/v.json"))
-            .and(header("X-Tsu-App", "tsutmylink/26.12.0201/github/windows"))
+            .and(header("X-Tsu-App", "tmylink/26.12.0201/github/windows"))
             .respond_with(ResponseTemplate::new(200).set_body_bytes(body))
             .mount(&s)
             .await;
@@ -310,7 +310,7 @@ mod tests {
             "bản kê production phải tải + xác minh được bằng khoá ghim"
         );
         assert!(cache.load(now, keys::PRODUCTION).is_some());
-        // VK-0001 (09/12/2026): bản kê đã có `tsutmylink` kênh `github` (>= 26.12.0803) ⇒ bản cũ bị khoá + có huy hiệu trên CẢ
+        // VK-0001 (09/12/2026): bản kê đã có `tmylink` kênh `github` (>= 26.12.0803) ⇒ bản cũ bị khoá + có huy hiệu trên CẢ
         // Windows lẫn Android (`latest` cấp kênh); `url` của bản kê là trang Release GitHub (lớp máy) nên người dùng được đưa về
         // trang Tải về trên website (HD-0220); bản mới nhất thì mở.
         for platform in [Platform::Windows, Platform::Android] {

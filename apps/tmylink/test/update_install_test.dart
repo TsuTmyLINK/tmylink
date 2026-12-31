@@ -14,7 +14,7 @@ Finder _key(String k) => find.byKey(ValueKey(k));
 
 final _pkg = UpdatePackage(
   version: '26.12.1501',
-  asset: 'tsutmylink_26.12.1501_windows-x64-setup.exe',
+  asset: 'tmylink_26.12.1501_windows-x64-setup.exe',
   size: BigInt.from(20 * 1024 * 1024),
   sha256: 'ab',
 );

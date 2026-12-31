@@ -19,7 +19,7 @@ const tepRa = thamSo('--ra') ?? join(goc, 'src/data/kenh-cai.generated.json');
 
 async function lay(ten, url) {
   if (tuTep) { try { return JSON.parse(readFileSync(join(tuTep, `${ten}.json`), 'utf8')); } catch { return null; } }
-  const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'tsutmylink-website-build' }, signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'tmylink-website-build' }, signal: AbortSignal.timeout(15_000) });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
@@ -35,7 +35,9 @@ function tai(the, ten) {
 
 // Khớp tên tệp với khuôn `assets` của packaging/package.json - tệp lạ không lên trang.
 function phanLoai(ten, v) {
-  for (const [ma, a] of Object.entries(pkg.assets)) if (a.file.replace('{version}', v) === ten) return { ma, loai: a.kind };
+  // Bản tới v26.12.2301 đặt tên tệp theo mã cũ `tsutmylink` (ADR-0033).
+  const tenMoi = ten.replace(/^tsutmylink_/, `${pkg.name}_`);
+  for (const [ma, a] of Object.entries(pkg.assets)) if (a.file.replace('{version}', v) === tenMoi) return { ma, loai: a.kind };
   return null;
 }
 

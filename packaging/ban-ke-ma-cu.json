@@ -1,0 +1,13 @@
+{
+  "product": "tsutmylink",
+  "channels": [
+    "github",
+    "scoop"
+  ],
+  "version_raise": {
+    "scoop": {
+      "manifest": "tsutmylink",
+      "asset": "tmylink_{version}_windows-x64-portable.zip"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "tsutmylink",
+  "name": "tmylink",
   "winget": "tsumind.TmyLINK",
   "publisher": "TsuMIND",
   "homepage": "https://tmylink.tsumind.com",
@@ -20,7 +20,7 @@
   },
   "assets": {
     "windows-x64-installer": {
-      "file": "tsutmylink_{version}_windows-x64-setup.exe",
+      "file": "tmylink_{version}_windows-x64-setup.exe",
       "kind": "installer",
       "installer": "nullsoft",
       "scope": "user",
@@ -30,27 +30,27 @@
       "productCode": "TsuTmyLINK"
     },
     "windows-x64": {
-      "file": "tsutmylink_{version}_windows-x64-portable.zip",
+      "file": "tmylink_{version}_windows-x64-portable.zip",
       "kind": "portable",
       "bin": "tmylink.exe",
       "shortcut": "Tmy LINK"
     },
     "android-arm64": {
-      "file": "tsutmylink_{version}_android-arm64.apk",
+      "file": "tmylink_{version}_android-arm64.apk",
       "kind": "apk",
       "abi": "arm64-v8a"
     },
     "android-universal": {
-      "file": "tsutmylink_{version}_android-universal.apk",
+      "file": "tmylink_{version}_android-universal.apk",
       "kind": "apk",
       "abi": "arm64-v8a, armeabi-v7a, x86_64"
     }
   },
   "msix": {
-    "file": "tsutmylink_{version}_windows-x64.msix",
+    "file": "tmylink_{version}_windows-x64.msix",
     "release": false,
     "note": "Chưa ký - chỉ là artifact CI để nộp Microsoft Store (Store ký lại). publisher là mã nhà phát hành TsuMIND trên Partner Center (KN-0074); identityName do Partner Center cấp lúc giữ tên app, đối chiếu lại trước khi nộp.",
-    "identityName": "TsuMIND.TsuTmyLINK",
+    "identityName": "TsuMIND.TmyLINK",
     "publisher": "CN=73A4CFD0-5AA5-4866-B790-5964A41C0691",
     "publisherDisplayName": "TsuMIND",
     "displayName": "Tmy LINK",

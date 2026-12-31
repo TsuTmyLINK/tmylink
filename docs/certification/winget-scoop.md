@@ -12,7 +12,7 @@
   `manifests/t/tsumind/TmyLINK/<V>/`, hash thật, `nullsoft` + `Scope: user` + `ProductCode`, `checkver` Scoop bắt được tên tệp thật,
   bản thử `-beta/-rc` và thiếu tệp bị từ chối.
 - Job Windows của `flutter.yml` chạy bộ sinh trên tệp vừa đóng gói mỗi PR (tên tệp khớp `package.json`).
-- `release.yml` (bản ổn định) đính kèm `tsutmylink_<V>_winget-manifest.zip` + `tsutmylink_<V>_scoop.json` vào Release nháp, nằm trong
+- `release.yml` (bản ổn định) đính kèm `tmylink_<V>_winget-manifest.zip` + `tmylink_<V>_scoop.json` vào Release nháp, nằm trong
   `SHA256SUMS.txt` và chứng thực SLSA. Repo này KHÔNG giữ token ghi vào winget-pkgs/scoop-bucket (`PACKAGING.md` 3.1).
 
 ## 2. winget
@@ -27,7 +27,7 @@
 | `DefaultLocale` | `vi-VN` (chỉ tiếng Việt - ADR-0021; bản `26.12.0401` đã nộp còn `en-US`, từ bản kế bỏ) |
 | Lệnh người dùng (khi đã gộp) | `winget install --id tsumind.TmyLINK -e` |
 
-Nộp lần đầu (sau M8, 👤 đã duyệt mã): tải `tsutmylink_<V>_winget-manifest.zip` từ Release, trên Windows chạy
+Nộp lần đầu (sau M8, 👤 đã duyệt mã): tải `tmylink_<V>_winget-manifest.zip` từ Release, trên Windows chạy
 `winget validate --manifest manifests\t\tsumind\TmyLINK\<V>` rồi `winget install --manifest ...` (bật `winget settings --enable
 LocalManifestFiles`), sau đó mở PR vào `microsoft/winget-pkgs` từ fork của tài khoản đóng gói (`komac submit` hoặc
 `wingetcreate submit`). Kiểm đã gộp: `curl -s -o /dev/null -w '%{http_code}' https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/t/tsumind/TmyLINK`
@@ -37,14 +37,14 @@ LocalManifestFiles`), sau đó mở PR vào `microsoft/winget-pkgs` từ fork c�
 
 | Trường | Giá trị |
 | --- | --- |
-| Tên gói | `tsutmylink` (chốt, chủ dự án duyệt 04/12/2026) |
-| Tệp | `tsutmylink_<V>_windows-x64-portable.zip` (thư mục Release ở gốc zip), `bin: tmylink.exe`, lối tắt `Tmy LINK` |
+| Tên gói | `tmylink` (chốt, chủ dự án duyệt 04/12/2026) |
+| Tệp | `tmylink_<V>_windows-x64-portable.zip` (thư mục Release ở gốc zip), `bin: tmylink.exe`, lối tắt `Tmy LINK` |
 | Dữ liệu | `%APPDATA%\TsuMIND\Tsu Tmy LINK` - ngoài thư mục Scoop nên không cần `persist`, `scoop update` không mất dữ liệu |
 | `checkver` / `autoupdate` | API `releases/latest` của `TsuTmyLINK/tmylink`; hash lấy từ `SHA256SUMS.txt` của Release |
-| Lệnh người dùng | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/tsutmylink` |
+| Lệnh người dùng | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/tmylink` |
 
-Đưa vào bucket: phiếu `LO`/`HD` tới repo `scoop-bucket` kèm `tsutmylink_<V>_scoop.json` của bản đầu (phiên scoop-bucket thêm
-`bucket/tsutmylink.json`, sinh lại `catalog.json`, excavator cài thử). Gửi SAU M8.
+Đưa vào bucket: phiếu `LO`/`HD` tới repo `scoop-bucket` kèm `tmylink_<V>_scoop.json` của bản đầu (phiên scoop-bucket thêm
+`bucket/tmylink.json`, sinh lại `catalog.json`, excavator cài thử). Gửi SAU M8.
 
 ## 4. Checklist công bố (`PACKAGING.md` mục 9)
 

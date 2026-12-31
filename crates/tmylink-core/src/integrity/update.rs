@@ -4,7 +4,7 @@
 //! chạy, theo thứ tự - sai bước nào dừng ngay và xoá tệp tạm:
 //!
 //! 1. URL dựng từ hằng số [`RELEASE_BASE`] + `latest` đã kiểm cú pháp (không bao giờ lấy URL từ dữ liệu tải về).
-//! 2. Mô tả gói `tsutmylink_<V>_update-<nền tảng>-<kiến trúc>.json` (Windows ADR-0011, Android ADR-0012) + `.sig` (JWS tách như bản kê) đúng khoá updater ghim
+//! 2. Mô tả gói `tmylink_<V>_update-<nền tảng>-<kiến trúc>.json` (Windows ADR-0011, Android ADR-0012) + `.sig` (JWS tách như bản kê) đúng khoá updater ghim
 //!    ([`keys::UPDATER`]) ⇒ đúng sản phẩm/nền tảng/kiến trúc, `version` = `latest` và **lớn hơn** bản đang chạy (chống
 //!    hạ cấp), `asset` đúng tên chuẩn, `size` trong trần.
 //! 3. Tải `asset` (chỉ HTTPS, chỉ chuyển hướng trong [`ALLOWED_HOSTS`], dừng khi vượt `size`, huỷ được giữa chừng) vào
@@ -464,7 +464,7 @@ mod tests {
 
     fn descriptor_for(t: Target, version: &str, pkg: &[u8], sha256: &str) -> Vec<u8> {
         serde_json::to_vec(&serde_json::json!({
-            "v": 1, "product": "tsutmylink", "platform": t.platform(), "arch": t.arch(), "version": version,
+            "v": 1, "product": "tmylink", "platform": t.platform(), "arch": t.arch(), "version": version,
             "asset": t.asset_name(version), "size": pkg.len(), "sha256": sha256
         }))
         .unwrap()
@@ -723,20 +723,20 @@ mod tests {
     fn ten_tep_android_theo_khuon_versioning() {
         let (d, _, a) = urls(RELEASE_BASE, Target::AndroidArm64, NEW);
         assert!(
-            d.ends_with("/v26.12.1001/tsutmylink_26.12.1001_update-android-arm64.json"),
+            d.ends_with("/v26.12.1001/tmylink_26.12.1001_update-android-arm64.json"),
             "{d}"
         );
         assert!(
-            a.ends_with("/v26.12.1001/tsutmylink_26.12.1001_android-arm64.apk"),
+            a.ends_with("/v26.12.1001/tmylink_26.12.1001_android-arm64.apk"),
             "{a}"
         );
         assert_eq!(
             Target::AndroidUniversal.asset_name(NEW),
-            "tsutmylink_26.12.1001_android-universal.apk"
+            "tmylink_26.12.1001_android-universal.apk"
         );
         assert_eq!(
             Target::AndroidUniversal.descriptor_name(NEW),
-            "tsutmylink_26.12.1001_update-android-universal.json"
+            "tmylink_26.12.1001_update-android-universal.json"
         );
     }
 
@@ -803,19 +803,19 @@ mod tests {
         assert_eq!(
             d,
             // GHLINK-MAY: kiểm URL tải gói cập nhật dựng đúng từ hằng thư mục Release
-            "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.1001/tsutmylink_26.12.1001_update-windows-x64.json"
+            "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.1001/tmylink_26.12.1001_update-windows-x64.json"
         );
         assert_eq!(g, format!("{d}.sig"));
-        assert!(a.ends_with("/v26.12.1001/tsutmylink_26.12.1001_windows-x64-setup.exe"));
+        assert!(a.ends_with("/v26.12.1001/tmylink_26.12.1001_windows-x64-setup.exe"));
     }
 
     #[test]
     fn don_tep_tam_chi_xoa_tep_cua_app() {
         let dir = tempfile::tempdir().unwrap();
         for n in [
-            "tsutmylink_1_windows-x64-setup.exe",
-            "tsutmylink_1.exe.part",
-            "tsutmylink_1_android-arm64.apk",
+            "tmylink_1_windows-x64-setup.exe",
+            "tmylink_1.exe.part",
+            "tmylink_1_android-arm64.apk",
             "khac.exe",
             "ghi-chu.txt",
         ] {

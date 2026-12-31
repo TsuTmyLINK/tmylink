@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "product": "tsutmylink",
+  "product": "tmylink",
   "channels": ["github", "winget", "scoop", "play"],
   "platforms": ["windows", "android"],
   "install_scope": "per-user",
@@ -34,8 +34,8 @@
     "workflow": ".github/workflows/kenh-phat-hanh.yml",
     "winget": "tsumind.TmyLINK",
     "scoop": {
-      "manifest": "tsutmylink",
-      "asset": "tsutmylink_{version}_windows-x64-portable.zip"
+      "manifest": "tmylink",
+      "asset": "tmylink_{version}_windows-x64-portable.zip"
     }
   }
 }

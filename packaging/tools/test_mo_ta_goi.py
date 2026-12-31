@@ -36,7 +36,7 @@ class MoTaGoi(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.d = pathlib.Path(t.name)
-        self.goi = self.d / f"tsutmylink_{V}_windows-x64-setup.exe"
+        self.goi = self.d / f"tmylink_{V}_windows-x64-setup.exe"
         self.goi.write_bytes(b"goi thu" * 1000)
 
     def chay(self, key: bytes, ghim: dict, *them: str) -> tuple[int, str]:
@@ -51,11 +51,11 @@ class MoTaGoi(unittest.TestCase):
         k = khoa()
         rc, err = self.chay(k, jwks(k))
         self.assertEqual((rc, err), (0, ""))
-        body = (self.d / "ra" / f"tsutmylink_{V}_update-windows-x64.json").read_bytes()
+        body = (self.d / "ra" / f"tmylink_{V}_update-windows-x64.json").read_bytes()
         d = json.loads(body)
         self.assertEqual(d["sha256"], hashlib.sha256(self.goi.read_bytes()).hexdigest())
         self.assertEqual((d["version"], d["asset"], d["size"]), (V, self.goi.name, 7000))
-        h, giua, s = (self.d / "ra" / f"tsutmylink_{V}_update-windows-x64.json.sig").read_text().strip().split(".")
+        h, giua, s = (self.d / "ra" / f"tmylink_{V}_update-windows-x64.json.sig").read_text().strip().split(".")
         self.assertEqual(giua, "")
         self.assertEqual(json.loads(base64.urlsafe_b64decode(h + "==")), {"alg": "EdDSA", "kid": "thu"})
         self.assertEqual(len(base64.urlsafe_b64decode(s + "==")), 64)
@@ -63,13 +63,13 @@ class MoTaGoi(unittest.TestCase):
     def test_android_hai_dich(self):
         k = khoa()
         for arch in ("arm64", "universal"):
-            (self.d / f"tsutmylink_{V}_android-{arch}.apk").write_bytes(arch.encode() * 100)
+            (self.d / f"tmylink_{V}_android-{arch}.apk").write_bytes(arch.encode() * 100)
         rc, err = self.chay(k, jwks(k), "--dich", "windows-x64,android-arm64,android-universal")
         self.assertEqual((rc, err), (0, ""))
         for arch in ("arm64", "universal"):
-            d = json.loads((self.d / "ra" / f"tsutmylink_{V}_update-android-{arch}.json").read_bytes())
-            self.assertEqual((d["platform"], d["arch"], d["asset"]), ("android", arch, f"tsutmylink_{V}_android-{arch}.apk"))
-            self.assertTrue((self.d / "ra" / f"tsutmylink_{V}_update-android-{arch}.json.sig").is_file())
+            d = json.loads((self.d / "ra" / f"tmylink_{V}_update-android-{arch}.json").read_bytes())
+            self.assertEqual((d["platform"], d["arch"], d["asset"]), ("android", arch, f"tmylink_{V}_android-{arch}.apk"))
+            self.assertTrue((self.d / "ra" / f"tmylink_{V}_update-android-{arch}.json.sig").is_file())
 
     def test_thieu_goi_mot_dich_hoac_dich_la_thi_dung_khong_ghi_gi(self):
         k = khoa()

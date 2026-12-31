@@ -8,7 +8,7 @@ in, không nằm trong tham số dòng lệnh. Khoá công khai suy ra từ nó 
 test `keys.rs` giữ hai nơi khớp nhau): lệch thì dừng trước khi ký, vì bản phát hành ký bằng khoá lạ là bản không ai cập nhật được.
 
 Kết quả trong `--out`, mỗi đích của `--dich` (mặc định `windows-x64`; Android ADR-0012: `android-arm64`, `android-universal`) một cặp
-`tsutmylink_<V>_update-<đích>.json` và `.json.sig` (JWS tách `<header>..<chữ ký>`, như bản kê phiên bản). Thiếu gói của một đích ⇒ dừng.
+`tmylink_<V>_update-<đích>.json` và `.json.sig` (JWS tách `<header>..<chữ ký>`, như bản kê phiên bản). Thiếu gói của một đích ⇒ dừng.
 Chỉ dùng thư viện chuẩn + `openssl` >= 3.0 (có sẵn trên runner ubuntu).
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 JWKS = ROOT / "data" / "updater" / "jwks.json"
-PRODUCT = "tsutmylink"
+PRODUCT = "tmylink"
 ENV_KEY = "TMYLINK_UPDATER_KEY"
 VERSION_RE = re.compile(r"^[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9]{3}(-(beta|rc)\.[0-9]+)?$")
 MAX_PACKAGE = 512 * 1024 * 1024  # trần của app (update.rs MAX_PACKAGE_BYTES)

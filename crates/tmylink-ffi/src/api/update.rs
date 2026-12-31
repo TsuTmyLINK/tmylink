@@ -213,7 +213,7 @@ pub fn update_checked_path(
         .map_err(api_err)
 }
 
-/// Kênh Scoop: chạy ẩn `scoop update tsutmylink` (chờ app thoát) rồi mở lại. `Ok` ⇒ thoát app ngay.
+/// Kênh Scoop: chạy ẩn `scoop update tmylink` (chờ app thoát) rồi mở lại. `Ok` ⇒ thoát app ngay.
 pub fn update_install_scoop() -> ApiResult<()> {
     install::launch_scoop().map_err(api_err)
 }

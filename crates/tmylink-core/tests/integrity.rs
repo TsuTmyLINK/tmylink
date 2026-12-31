@@ -44,7 +44,7 @@ fn sign(body: &[u8]) -> Vec<u8> {
     sign_header(&format!(r#"{{"alg":"EdDSA","kid":"{KID}"}}"#), body)
 }
 
-/// Bản kê hợp lệ quanh `NOW`, mục `tsutmylink` = `channels` truyền vào.
+/// Bản kê hợp lệ quanh `NOW`, mục `tmylink` = `channels` truyền vào.
 fn body_with(channels: serde_json::Value) -> Vec<u8> {
     serde_json::to_vec(&serde_json::json!({
         "v": 1,
@@ -52,7 +52,7 @@ fn body_with(channels: serde_json::Value) -> Vec<u8> {
         "expires_at": NOW + 6 * DAY,
         "products": {
             "tsudisk": { "channels": { "github": { "latest": "26.11.2702", "recent": "sai kiểu", "platforms": 7 } } },
-            "tsutmylink": { "channels": channels }
+            "tmylink": { "channels": channels }
         }
     }))
     .unwrap()
@@ -61,7 +61,7 @@ fn body_with(channels: serde_json::Value) -> Vec<u8> {
 fn gate(channels: serde_json::Value, channel: Channel, platform: Platform, current: &str) -> Gate {
     let body = body_with(channels);
     let m = verify(&body, &sign(&body), NOW, None, &test_keys()).expect("bản kê thử hợp lệ");
-    decide(&m, "tsutmylink", channel, platform, current)
+    decide(&m, "tmylink", channel, platform, current)
 }
 
 fn gh(entry: serde_json::Value) -> serde_json::Value {
@@ -78,6 +78,7 @@ fn ban_ke_that_tu_tsumind_com_xac_minh_bang_khoa_ghim() {
     let now = issued["issued_at"].as_i64().unwrap() + 60;
     let m = verify(body, sig, now, None, keys::PRODUCTION).expect("bản kê production phải xác minh được");
     assert!(m.channel("tsudisk", "github").is_some());
+    // Mẫu ký ngày 12/12/2026 còn mã cũ (ADR-0033), không sửa được vì đã ký.
     assert!(m.channel("tsutmylink", "github").is_some());
     // Sửa một byte ⇒ chữ ký hỏng.
     let mut tampered = body.to_vec();
@@ -301,7 +302,7 @@ fn bucket_scoop_cham_khong_khoa() {
     );
     assert!(!g(serde_json::json!({ "github": github, "scoop": { "latest": cur } })).locked);
 
-    let url = "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.0803/tsutmylink_26.12.0803_windows-x64-portable.zip";
+    let url = "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.0803/tmylink_26.12.0803_windows-x64-portable.zip";
     let up = g(serde_json::json!({ "github": github, "scoop": { "latest": "26.12.0803", "url": url } }));
     assert!(up.locked);
     assert_eq!(
@@ -373,7 +374,7 @@ fn khong_chac_thi_khong_khoa() {
 
 #[test]
 fn url_cap_nhat_la_thi_dung_mac_dinh() {
-    let ch = gh(serde_json::json!({ "latest": "26.12.1501", "url": "https://evil.example/tsutmylink.exe" }));
+    let ch = gh(serde_json::json!({ "latest": "26.12.1501", "url": "https://evil.example/tmylink.exe" }));
     assert_eq!(
         gate(ch, Channel::Github, Platform::Windows, "26.12.0201").update_url,
         DEFAULT_UPDATE_URL
@@ -499,7 +500,7 @@ fn so_phien_ban_yy_m_ddnn() {
 fn header_x_tsu_app_chi_co_san_pham_phien_ban_kenh_nen_tang() {
     assert_eq!(
         app_header_value("26.12.0201", Channel::Winget, Platform::Windows),
-        "tsutmylink/26.12.0201/winget/windows"
+        "tmylink/26.12.0201/winget/windows"
     );
     assert_eq!(Channel::parse("msstore"), Some(Channel::MsStore));
     assert_eq!(Channel::parse("apt"), None);
