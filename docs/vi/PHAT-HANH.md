@@ -52,7 +52,10 @@ Gỡ cài đặt KHÔNG xoá dữ liệu người dùng ở `%APPDATA%\TsuMIND\T
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/TsuTmyLINK/tsutmylink/.github/workflows/release.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github.com/TsuTmyLINK/(tsu)?tmylink/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify tsutmylink_<V>_windows-x64-setup.exe --repo TsuTmyLINK/tsutmylink
+gh attestation verify tsutmylink_<V>_windows-x64-setup.exe --repo TsuTmyLINK/tmylink
 ```
+
+Repo đổi tên từ `TsuTmyLINK/tsutmylink` ngày 31/12/2026: bản `v26.12.2301` trở về trước ký dưới tên cũ, nên khuôn chứng thư ở trên nhận cả hai tên.
+Riêng `gh attestation verify` so tên chính xác: các bản đó phải dùng `--repo TsuTmyLINK/tsutmylink`.

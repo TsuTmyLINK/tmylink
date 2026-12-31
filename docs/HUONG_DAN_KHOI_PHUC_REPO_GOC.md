@@ -1,7 +1,7 @@
 # Hướng dẫn khôi phục repo gốc `Tmy156/LINK`
 
 Theo ADR-0003 mục 2c (chủ dự án chốt 03/12/2026): repo gốc `Tmy156/LINK` được khôi phục cho tài khoản cá nhân `Tmy156` để
-lưu trữ, **tách biệt hoàn toàn** khỏi dự án Tsu Tmy LINK (`TsuTmyLINK/tsutmylink`).
+lưu trữ, **tách biệt hoàn toàn** khỏi dự án Tsu Tmy LINK (`TsuTmyLINK/tmylink`).
 
 - Nội dung: đúng **67 commit gốc** của `Tmy156`, đỉnh `d43627b` (09/07/2026, "Create CNAME"). Không có commit nào của tsutmylink.
 - Tệp bundle trên máy agent: `~/projects/_khoi-phuc-Tmy156-LINK/LINK-goc-d43627b.bundle`
@@ -15,7 +15,7 @@ lưu trữ, **tách biệt hoàn toàn** khỏi dự án Tsu Tmy LINK (`TsuTmyLI
    mục O2). Chuyển Public sau khi trang tính đã đổi quyền chia sẻ sang "Bị hạn chế".
 4. **KHÔNG** tích "Add a README", "Add .gitignore", "Choose a license" (repo phải trống) → **Create repository**.
 
-Lưu ý: tạo xong thì đường dẫn cũ `github.com/Tmy156/LINK` sẽ mở repo gốc này, không còn chuyển sang `TsuTmyLINK/tsutmylink`.
+Lưu ý: tạo xong thì đường dẫn cũ `github.com/Tmy156/LINK` sẽ mở repo gốc này, không còn chuyển sang `TsuTmyLINK/tmylink`.
 
 ## Bước 2 - đẩy lịch sử gốc (chọn MỘT cách)
 
@@ -47,4 +47,4 @@ git push -u origin main
 ## Kiểm lại
 
 - `github.com/Tmy156/LINK` hiện 67 commit, commit mới nhất `d43627b` "Create CNAME".
-- `github.com/TsuTmyLINK/tsutmylink` vẫn hoạt động bình thường (không bị ảnh hưởng).
+- `github.com/TsuTmyLINK/tmylink` vẫn hoạt động bình thường (không bị ảnh hưởng).

@@ -15,7 +15,7 @@ set -euo pipefail
 set +x
 cd "$(dirname "$0")/.."
 
-REPO="TsuTmyLINK/tsutmylink"
+REPO="TsuTmyLINK/tmylink"
 MOI_TRUONG="release"
 BI_MAT="TMYLINK_UPDATER_KEY"
 KID="tmylink-updater-2026"

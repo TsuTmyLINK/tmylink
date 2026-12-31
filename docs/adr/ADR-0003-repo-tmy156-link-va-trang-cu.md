@@ -75,3 +75,12 @@
 
 - Không phụ thuộc thời điểm chủ `Tmy156` cấp quyền để làm P2-P7 trên máy; chỉ P1 và các bước push/CI phải chờ.
 - Trong lúc chưa push, CI chưa chạy: mỗi Phase phải chạy cổng ở máy và ghi kết quả vào phiếu.
+
+## 2đ. Cập nhật 31/12/2026 - repo đổi tên thành `TsuTmyLINK/tmylink`
+
+- Chủ dự án chọn tên `tmylink` cho khớp tên hiển thị Tmy LINK, mã app `com.tsumind.tmylink` và tên miền. URL cũ được GitHub chuyển hướng; không
+  tạo lại repo tên `tsutmylink` ở tổ chức này, vì bản đã phát hành còn tải gói cập nhật qua tên cũ.
+- URL trong mã, CI, website và tài liệu hiện hành đổi sang tên mới. Lịch sử, dữ liệu mẫu đã ký, tên team CODEOWNERS và hồ sơ nộp antivirus của
+  `v26.12.2301` giữ nguyên.
+- Mã sản phẩm `tsutmylink` (bản kê phiên bản, tên tệp gói, Scoop) CHƯA đổi: cần bản kê ở `tsumind.com` nhận `tmylink` trước, làm ở nhánh
+  `vp/feat/ten-tmylink`. Tên tài nguyên Cloudflare (Worker, D1, R2, Pages) và khuôn dữ liệu đã ký giữ `tsutmylink`.

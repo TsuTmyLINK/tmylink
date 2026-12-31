@@ -46,7 +46,7 @@ thiết bị, chi phí 0 đồng.
 | App (mọi nền tảng) | **Flutter/Dart** (`apps/tmylink`) + `flutter_rust_bridge` 2.x | Một mã giao diện cho Windows, Android, Linux, macOS, iOS. Dùng `tsumind_ui` (giao diện chung, màn "Đồng bộ thiết bị") và `tsulink_dart` (đồng bộ). i18n bằng ARB + `gen-l10n`. |
 | Máy chủ dữ liệu đơn vị (ADR-0022) | **TypeScript strict**, Cloudflare Workers + Durable Object mỗi đơn vị (SQLite) + R2 mã hoá lớp ứng dụng + D1 định tuyến | Tài khoản, kích hoạt thiết bị, quyền tính ở máy chủ, đồng bộ thời gian thực qua WebSocket, lịch nhắc + đôn đốc, kiểm toán. Lõi giao thức phía app: crate Rust `tmylink-sync`. TsuLink (cũ) gỡ ở TT7. |
 | Website | **Astro + TypeScript strict**, Cloudflare Workers static assets | `tmylink.tsumind.com`: giới thiệu, ảnh chụp màn hình, video demo, tải về, hướng dẫn, chính sách quyền riêng tư, gói cấu hình mẫu đã ký. |
-| Kho mã | `TsuTmyLINK/tsutmylink` (ADR-0003 mục 2c), monorepo hình trạng B | `apps/`, `crates/`, `site/`, `packs/`, `docs/`, `legacy/` (trang link cũ). |
+| Kho mã | `TsuTmyLINK/tmylink` (ADR-0003 mục 2c), monorepo hình trạng B | `apps/`, `crates/`, `site/`, `packs/`, `docs/`, `legacy/` (trang link cũ). |
 
 Hiệu năng (ngân sách mục 4) đạt được nhờ: dữ liệu cục bộ (không chờ mạng), truy vấn SQLite có chỉ mục + FTS5, công việc
 nặng (giám sát, đồng bộ, nhập tệp) ở isolate/luồng Rust, danh sách ảo hoá.

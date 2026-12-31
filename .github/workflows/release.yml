@@ -382,8 +382,8 @@ jobs:
 
           **Kiểm chứng tệp tải về**
           - \`sha256sum -c SHA256SUMS.txt --ignore-missing\` (PowerShell: \`Get-FileHash <tệp> -Algorithm SHA256\`, đối chiếu SHA256SUMS.txt)
-          - \`cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github.com/TsuTmyLINK/tsutmylink/.github/workflows/release.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
-          - \`gh attestation verify <tệp> --repo TsuTmyLINK/tsutmylink\`
+          - \`cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github.com/TsuTmyLINK/tmylink/.github/workflows/release.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
+          - \`gh attestation verify <tệp> --repo TsuTmyLINK/tmylink\`
 
           **Trạng thái ký (nói thật)**: tệp Windows CHƯA ký Authenticode - Windows SmartScreen có thể hỏi khi chạy lần đầu. Hãy đối
           chiếu SHA-256 ở trên trước khi chạy; không cần và không nên tắt SmartScreen hay Defender.

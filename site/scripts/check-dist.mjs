@@ -124,7 +124,7 @@ for (const [ten, duong] of lienKet) {
   if (!/^\/en\/\* \/ 301$/m.test(rd)) loi.push('_redirects: thiếu dòng "/en/* / 301"');
   // Nút tải /tai/<thẻ>/<tệp> không có tệp trong dist: phải có đúng dòng chuyển tiếp tới tệp Release (HD-0220).
   // GHLINK-MAY: kiểm dòng _redirects chuyển tiếp nút tải tới tệp Release lúc build, không hiển thị
-  if (!rd.split('\n').includes('/tai/:the/:tep https://github.com/TsuTmyLINK/tsutmylink/releases/download/:the/:tep 302')) loi.push('_redirects: thiếu dòng chuyển tiếp /tai/:the/:tep');
+  if (!rd.split('\n').includes('/tai/:the/:tep https://github.com/TsuTmyLINK/tmylink/releases/download/:the/:tep 302')) loi.push('_redirects: thiếu dòng chuyển tiếp /tai/:the/:tep');
   if (existsSync(join(dist, 'en'))) loi.push('dist/en/ còn tồn tại (sản phẩm chỉ tiếng Việt)');
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);

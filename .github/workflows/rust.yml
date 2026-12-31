@@ -35,14 +35,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      # Khoá có tên repo: runner đặt mã ở thư mục theo tên repo, target/ của tên cũ làm llvm-cov đếm trùng (đổi tên 31/12/2026).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target
-          key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
-          restore-keys: rust-${{ runner.os }}-
+          key: rust-${{ github.repository }}-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: rust-${{ github.repository }}-${{ runner.os }}-
       - name: Toolchain ghim trong rust-toolchain.toml
         run: |
           rustup show active-toolchain
