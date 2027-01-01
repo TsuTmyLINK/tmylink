@@ -24,7 +24,7 @@ p { font-size: 23px; line-height: 1.45; color: #B4B4B4; margin: 0; }
 </style></head><body>
 <div class="chu"><div class="dau"><img src="${pub}/brand/tmylink-logo.svg" alt="">Tmy LINK</div>
 <h1>Mọi hệ thống, văn bản và hạn xử lý trên một bàn làm việc.</h1>
-<p>Miễn phí cho cán bộ xã, phường. Dữ liệu chỉ nằm trên thiết bị của bạn.</p></div>
+<p>Dành cho cán bộ xã, phường. Dữ liệu chỉ nằm trên thiết bị của bạn.</p></div>
 <img class="anh" src="${pub}/anh/vi/tong-quan-dark-1366.webp" alt="">
 <div class="mien">tmylink.tsumind.com</div>
 </body></html>`;
