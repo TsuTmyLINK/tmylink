@@ -1,5 +1,5 @@
 // Đánh thức qua FCM (TT5 mốc C, dong-bo.md mục 5a): ai đăng ký được, mã lưu kín và xoá đúng lúc, gửi gì cho Google, lỗi thì làm gì.
-import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import { listDurableObjectIds, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHO_THU_LAI_MS, GHI_LAI_MS, GIU_MA_MS, GUI_MOI_LUOT, HAN_CHO_MS, TRAN_GHI_NGAY, WS_IM_MS, bocMa, moMa } from '../src/danh-thuc';
@@ -76,7 +76,9 @@ beforeEach(() => {
   });
   for (const k of ['error', 'log'] as const) vi.spyOn(console, k).mockImplementation((...x: unknown[]) => void nhatKy.push(x.map(String).join(' ')));
 });
-afterEach(() => {
+afterEach(async () => {
+  // Alarm còn treo của đơn vị ở test này không được nổ sang test sau: `daGoi` đếm chung mọi đơn vị.
+  for (const id of await listDurableObjectIds(env.DON_VI)) await runInDurableObject(env.DON_VI.get(id), (_o, s) => s.storage.deleteAlarm());
   // Không đường nào được để mã, token, khoá lọt vào nhật ký.
   for (const x of nhatKy) expect(x).not.toMatch(/may-gia|token-gia|PRIVATE KEY|iam\.gserviceaccount/);
   vi.restoreAllMocks();
