@@ -9,7 +9,7 @@ import { NEN_TANG, NHAN_TRANG_THAI, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi
 const L = 'vi';
 
 const T = {
-  nhan: 'Miễn phí · chạy trên máy · Windows và Android',
+  nhan: 'Chạy trên máy · Windows và Android',
   h1: 'Mọi hệ thống, văn bản và hạn xử lý trên một bàn làm việc.',
   phu: 'Bàn làm việc số cho cán bộ xã, phường: mở đúng hệ thống trong một phím bấm, biết ngay hệ thống nào đang sập, theo dõi văn bản đến, đi và hạn xử lý. Dữ liệu chỉ nằm trên thiết bị của bạn.',
   xemNgay: 'Xem một ngày làm việc',
@@ -26,7 +26,7 @@ const T = {
     NEN_TANG.filter((n) => n.trangThai === 'co').map((n) => n.ten), NEN_TANG.filter((n) => n.trangThai === 'sap-co').map((n) => n.ten)),
   mayNay: 'Máy bạn đang dùng',
   hoiDapH2: 'Câu hỏi thường gặp',
-  heSinhThai: 'thuộc hệ sinh thái TsuMIND: các công cụ miễn phí, dữ liệu ở trên thiết bị của bạn.',
+  heSinhThai: 'thuộc hệ sinh thái TsuMIND: các công cụ giữ dữ liệu ở trên thiết bị của bạn.',
   heSinhThaiNut: 'Xem sản phẩm khác',
   huongDan: 'Xem hướng dẫn',
 };
@@ -62,7 +62,6 @@ const camKet = [
 ];
 
 const hoiDap = [
-  ['App có mất phí không?', 'Không. Tmy LINK miễn phí cho mọi xã, phường; không quảng cáo, không thu phí tính năng.'],
   ['App có lưu mật khẩu không?', 'Không. App mở hệ thống trong trình duyệt của máy, bạn đăng nhập qua SSO, VNeID hoặc passkey như bình thường.'],
   ['Có dùng cho văn bản mật được không?', 'Không. Không nhập thông tin mật vào app. Khi nhập tệp, dòng có dấu hiệu văn bản mật bị loại.'],
   ['Danh bạ hệ thống lấy ở đâu?', 'Từ gói cấu hình (tệp .tmypack) do đơn vị phát hành và ký số. Gói mẫu để thử ở trang Gói cấu hình.'],
@@ -79,8 +78,6 @@ const ld = JSON.stringify({
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Windows, Android',
   inLanguage: 'vi',
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   author: { '@type': 'Organization', name: 'TsuMIND', url: TRANG_CHU },
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: TRANG_CHU },
 }).replace(/</g, '\\u003c');
