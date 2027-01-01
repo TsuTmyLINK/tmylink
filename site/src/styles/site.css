@@ -128,7 +128,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 .gio__chu li + li { margin-top: 0.3rem; }
 .gio__hinh { margin: 0; display: grid; gap: 0.6rem; }
 .gio__hinh figcaption { color: var(--text-muted); font-size: 0.86rem; }
-/* Hai màn hình cạnh nhau (17:00 đồng bộ): laptop + điện thoại */
+/* Hai màn hình cạnh nhau (17:00 sao lưu): laptop + điện thoại */
 .hai-man { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 0.9rem; align-items: end; }
 .khung-may--dt { border-radius: calc(var(--radius-lg) * 2); padding: 0.45rem; }
 .khung-may--dt img { border-radius: calc(var(--radius-md) * 2); }
@@ -148,7 +148,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 .muc__dan { color: var(--text-secondary); margin: 0 0 2rem; max-width: 44rem; }
 
 /* Cam kết dữ liệu: ba câu ngắn, viền trái nhấn */
-.cam-ket { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem 2rem; list-style: none; margin: 0; padding: 0; }
+.cam-ket { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 1.25rem 2rem; list-style: none; margin: 0; padding: 0; }
 .cam-ket li { border-left: 2px solid var(--primary); padding: 0.1rem 0 0.1rem 1rem; }
 .cam-ket b { display: block; margin-bottom: 0.25rem; }
 .cam-ket span { color: var(--text-secondary); font-size: 0.96rem; }

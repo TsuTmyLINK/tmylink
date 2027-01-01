@@ -3,7 +3,7 @@
 import Trang from '../layouts/Trang.astro';
 import Anh from '../components/Anh.astro';
 ---
-<Trang tieuDe="Hướng dẫn" moTa="Hướng dẫn dùng Tmy LINK: thêm hệ thống hoặc cài gói cấu hình, tìm nhanh bằng Ctrl+K, giám sát, sổ văn bản, nhắc việc, đồng bộ và sao lưu." duongDan="/huong-dan/">
+<Trang tieuDe="Hướng dẫn" moTa="Hướng dẫn dùng Tmy LINK: thêm hệ thống hoặc cài gói cấu hình, tìm nhanh bằng Ctrl+K, giám sát, sổ văn bản, nhắc việc, sao lưu và chế độ Đơn vị." duongDan="/huong-dan/">
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Hướng dẫn</h1>
@@ -12,7 +12,7 @@ import Anh from '../components/Anh.astro';
       <h2 id="bat-dau">1. Lần đầu mở app</h2>
       <ol class="buoc">
         <li>Đặt mã PIN khoá app (khuyến nghị). Trên máy có vân tay hoặc Windows Hello, bật mở khoá sinh trắc học ở Cài đặt.</li>
-        <li>Ở Danh bạ, bấm <b>Nhập gói cấu hình</b> và chọn tệp <code>.tmypack</code> do văn thư hoặc lãnh đạo đơn vị gửi (muốn thử: <a href="/goi-cau-hinh/">gói mẫu</a>). Đối chiếu vân tay khoá ký trước khi cài.</li>
+        <li>Danh bạ hệ thống có sẵn và tự cập nhật khi có mạng. Đơn vị có danh bạ riêng thì vào <b>Cài đặt → Nâng cao: gói cấu hình đơn vị</b>, chọn tệp <code>.tmypack</code> (muốn thử: <a href="/goi-cau-hinh/">gói mẫu</a>) và đối chiếu vân tay khoá ký trước khi cài.</li>
         <li>Ghim vài hệ thống dùng hằng ngày để chúng lên đầu danh bạ.</li>
       </ol>
 
@@ -34,23 +34,21 @@ import Anh from '../components/Anh.astro';
       </ol>
       <figure class="khung-may"><Anh ma="vi/so-van-ban" alt="Sổ văn bản với các văn bản giả và hạn xử lý" sizes="(max-width: 800px) 100vw, 46rem" /></figure>
 
-      <h2 id="dong-bo">5. Đồng bộ máy tính với điện thoại</h2>
-      <ol class="buoc">
-        <li>Hai máy cùng một mạng Wi-Fi, cùng mở app, cùng vào <b>Cài đặt → Đồng bộ thiết bị</b>.</li>
-        <li>Máy tính bấm <b>Hiện mã QR</b>; điện thoại bấm <b>Quét mã QR</b>. Không quét được thì so mã số ngắn hiện trên hai máy.</li>
-        <li>Từ đó bấm <b>Đồng bộ</b> khi hai máy cùng mạng. Dữ liệu đi thẳng giữa hai máy, mã hoá, không qua internet.</li>
-      </ol>
-      <p>Windows hỏi quyền tường lửa ở lần đầu: chọn mạng <b>riêng tư</b> (Private). App giải thích trước khi hỏi.</p>
-
-      <h2 id="sao-luu">6. Sao lưu</h2>
+      <h2 id="sao-luu">5. Sao lưu và chuyển máy</h2>
       <p><b>Cài đặt → Sao lưu dữ liệu → Xuất bản sao lưu</b> tạo tệp <code>.tsubak</code>, mã hoá bằng mật khẩu bạn đặt (khuyên dùng, ít nhất 10 ký tự). Giữ tệp ở USB hoặc nơi an toàn;
         quên mật khẩu thì không mở được tệp. Khôi phục: <b>Khôi phục từ bản sao lưu</b> (bản ghi trên máy mới hơn được giữ nguyên).</p>
+      <p>Muốn có dữ liệu trên máy khác: chép tệp <code>.tsubak</code> sang máy đó rồi khôi phục. Dữ liệu của chế độ Đơn vị không nằm trong tệp này.</p>
+
+      <h2 id="don-vi">6. Chế độ Đơn vị</h2>
+      <p>Dành cho đơn vị đã thoả thuận với TsuMIND. Quản trị đơn vị cấp cho bạn một mã 12 ký tự hoặc mã QR; vào
+        <b>Cài đặt → Kích hoạt tài khoản đơn vị</b> để nhập. Các bước chi tiết ở trang <a href="/kich-hoat/">Kích hoạt chế độ Đơn vị</a>.
+        Nên đọc trước <a href="/rieng-tu-don-vi/">dữ liệu nào lên máy chủ và ai xem được</a>.</p>
 
       <h2 id="khong-nen">Những điều không nên</h2>
       <ul>
         <li>Không nhập văn bản mật hay thông tin bí mật nhà nước.</li>
         <li>Không cài gói cấu hình khi chưa đối chiếu vân tay khoá ký với người phát hành.</li>
-        <li>Không đồng bộ qua Wi-Fi công cộng.</li>
+        <li>Không chụp hay chuyển tiếp mã kích hoạt chế độ Đơn vị.</li>
       </ul>
     </article>
   </div>

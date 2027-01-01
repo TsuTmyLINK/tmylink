@@ -1,7 +1,7 @@
 {
   "name": "Tmy LINK | TsuMIND",
   "short_name": "Tmy LINK",
-  "description": "Bàn làm việc số cho cán bộ xã, phường: mở đúng hệ thống, theo dõi văn bản và hạn xử lý, dữ liệu chỉ nằm trên máy của bạn.",
+  "description": "Bàn làm việc số cho cán bộ xã, phường: mở đúng hệ thống, theo dõi văn bản và hạn xử lý.",
   "lang": "vi",
   "start_url": "/",
   "display": "browser",

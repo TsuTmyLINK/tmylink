@@ -127,6 +127,14 @@ for (const [ten, duong] of lienKet) {
   if (!rd.split('\n').includes('/tai/:the/:tep https://github.com/TsuTmyLINK/tmylink/releases/download/:the/:tep 302')) loi.push('_redirects: thiếu dòng chuyển tiếp /tai/:the/:tep');
   if (existsSync(join(dist, 'en'))) loi.push('dist/en/ còn tồn tại (sản phẩm chỉ tiếng Việt)');
 }
+// Chỗ giữ `@@NGAY@@`, `@@BAN@@` điền đúng ngày phát hành; còn sót thì không được deploy.
+(function quet(thuMuc) {
+  for (const e of readdirSync(thuMuc, { withFileTypes: true })) {
+    const p = join(thuMuc, e.name);
+    if (e.isDirectory()) quet(p);
+    else if (e.name.endsWith('.html') && /@@[A-Z]+@@/.test(readFileSync(p, 'utf8'))) loi.push(`${p.slice(dist.length)}: còn chỗ giữ @@...@@ chưa điền`);
+  }
+})(dist);
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);
 process.exit(loi.length ? 1 : 0);

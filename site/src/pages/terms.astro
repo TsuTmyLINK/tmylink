@@ -6,11 +6,11 @@ import Trang from '../layouts/Trang.astro';
 import { TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 ---
-<Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng Tmy LINK: phần mềm miễn phí, dữ liệu ở trên thiết bị, không dùng cho văn bản mật, hệ thống bên ngoài và giới hạn trách nhiệm." duongDan="/terms/">
+<Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng Tmy LINK: phần mềm miễn phí, dữ liệu trên máy và ở chế độ Đơn vị, không dùng cho văn bản mật, hệ thống bên ngoài và giới hạn trách nhiệm." duongDan="/terms/">
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Điều khoản sử dụng</h1>
-      <p class="van-ban__ngay">Hiệu lực từ 03/12/2026 · cập nhật 09/12/2026</p>
+      <p class="van-ban__ngay">Hiệu lực từ 03/12/2026 · cập nhật @@NGAY@@</p>
       <p>Trang này là phần riêng của Tmy LINK, đi cùng
         <a href={`${TRANG_CHU}/terms`} {...ngoai}>Điều khoản sử dụng chung của TsuMIND ↗</a> (chủ sở hữu, luật áp dụng, giải
         quyết khiếu nại). Cách app xử lý dữ liệu: <a href="/privacy/">Quyền riêng tư</a>.</p>
@@ -42,9 +42,12 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
         thống bạn được phép dùng; app tự giới hạn tần suất (tối đa một yêu cầu HEAD mỗi 5 phút cho mỗi hệ thống).</p>
 
       <h2>6. Dữ liệu là của bạn</h2>
-      <p>Dữ liệu chỉ nằm trên thiết bị của bạn. Bạn tự chịu trách nhiệm sao lưu (tệp <code>.tsubak</code>) và giữ thiết bị an toàn.
+      <p>Khi dùng trên máy, dữ liệu chỉ nằm trên thiết bị của bạn. Bạn tự chịu trách nhiệm sao lưu (tệp <code>.tsubak</code>) và giữ thiết bị an toàn.
         Chúng tôi không có bản sao nên không khôi phục được dữ liệu bị mất. Nếu bạn nhập thông tin về người khác, bạn và đơn
         vị của bạn chịu trách nhiệm theo Luật Bảo vệ dữ liệu cá nhân (xem <a href="/privacy/">Quyền riêng tư</a>).</p>
+      <p>Ở chế độ Đơn vị, dữ liệu thuộc về đơn vị và nằm trên máy chủ. Việc dùng chế độ này theo thoả thuận giữa đơn vị và TsuMIND; đơn vị
+        quyết định ai có tài khoản và được xem gì. Không dùng chung tài khoản hay mã kích hoạt. Xem
+        <a href="/rieng-tu-don-vi/">Quyền riêng tư ở chế độ Đơn vị</a>.</p>
 
       <h2>7. Không bảo đảm, giới hạn trách nhiệm</h2>
       <p>Phần mềm được cung cấp "như hiện có". Trong phạm vi pháp luật cho phép, TsuMIND không chịu trách nhiệm về thiệt hại

@@ -2,30 +2,39 @@
 // Trang /privacy/: thông báo xử lý dữ liệu RIÊNG của Tmy LINK (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6
 // bước 1), bổ sung cho chính sách bảo vệ dữ liệu cá nhân chung của TsuMIND (bên kiểm soát, đầu mối, quyền của chủ thể ở
 // đó). Chỉ ghi điều app làm THẬT - đối chiếu khi sửa: network-egress.json, ADR-0002 (mở bằng trình duyệt), ADR-0007
-// (giám sát HEAD), ADR-0008/0009 (đồng bộ TsuLink), ADR-0011/0012 (cập nhật), docs/THREAT_MODEL.md, docs/security/phap-ly.md.
+// (giám sát HEAD), ADR-0011/0012 (cập nhật), ADR-0019 (danh bạ ký), ADR-0022 (chế độ Đơn vị), ADR-0030 (đánh thức FCM), docs/THREAT_MODEL.md, docs/security/phap-ly.md.
 import Trang from '../layouts/Trang.astro';
 import { TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const ketNoi = [
   ['Mở một hệ thống (khi bạn bấm)', 'Trình duyệt của máy mở địa chỉ của hệ thống đó', 'App chỉ chuyển địa chỉ https cho trình duyệt. Việc đăng nhập, cookie, mật khẩu do trình duyệt và hệ thống đó xử lý; app không đọc, không lưu.'],
-  ['Giám sát truy cập (TẮT mặc định, chỉ chạy khi bạn bật)', 'Đúng các hệ thống bạn bật giám sát', 'Một yêu cầu HEAD, tối đa 5 phút một lần mỗi hệ thống, User-Agent chung "TsuMIND/tmylink", không cookie, không đăng nhập. Không gửi tới máy này hay mạng nội bộ trừ khi gói cấu hình đã ký khai báo và bạn xác nhận. Kết quả chỉ lưu trên máy. Chế độ Đơn vị (chưa có trong bản tải công khai) có thêm lựa chọn cho lãnh đạo xem, tắt mặc định, nêu ở trang Quyền riêng tư ở chế độ Đơn vị.'],
-  ['Đồng bộ thiết bị (khi bạn mở màn Đồng bộ)', 'Chỉ thiết bị của bạn trong cùng mạng nội bộ, đã ghép đôi', 'Dữ liệu của app, mã hoá TLS 1.3 hai chiều, ghim vân tay hai máy. Không qua internet, máy chủ hay dịch vụ trung gian nào.'],
+  ['Giám sát truy cập (TẮT mặc định, chỉ chạy khi bạn bật)', 'Đúng các hệ thống bạn bật giám sát', 'Một yêu cầu HEAD, tối đa 5 phút một lần mỗi hệ thống, User-Agent chung "TsuMIND/tmylink", không cookie, không đăng nhập. Không gửi tới máy này hay mạng nội bộ trừ khi gói cấu hình đã ký khai báo và bạn xác nhận. Kết quả chỉ lưu trên máy. Chế độ Đơn vị có thêm lựa chọn cho lãnh đạo xem, tắt mặc định, nêu ở trang Quyền riêng tư ở chế độ Đơn vị.'],
+  ['Cập nhật danh bạ hệ thống (khi mở app, khi quay lại app sau 30 phút, và mỗi 6 giờ)', 'danhba-tmylink.tsumind.com', 'Chỉ tải về danh bạ có chữ ký số. Yêu cầu kèm nhãn của bản danh bạ đang có để khỏi tải lại; không mã máy, không dữ liệu của bạn.'],
+  ['Chế độ Đơn vị (chỉ sau khi bạn kích hoạt bằng mã đơn vị cấp)', 'api-tmylink.tsumind.com', 'Văn bản, việc được giao, tệp đính kèm và thông tin thiết bị, để người trong đơn vị cùng làm theo phân quyền. Chi tiết ở trang Quyền riêng tư ở chế độ Đơn vị.'],
+  ['Đánh thức app trên Android (chỉ sau khi bạn kích hoạt chế độ Đơn vị)', 'Google: dịch vụ Firebase Cloud Messaging', 'App nhận một mã đánh thức do Google cấp và gửi mã đó cho máy chủ của chế độ Đơn vị. Khi có nhắc việc, máy chủ gửi qua Google một chuỗi ngẫu nhiên để app tự mở và tải việc mới; chuỗi đó không chứa tên, nội dung hay số văn bản. Google thấy mã cài đặt ngẫu nhiên, địa chỉ mạng và thông tin kỹ thuật như phiên bản app. App trên Windows không dùng.'],
   ['Kiểm tra bản cập nhật (khi mở app)', 'tsumind.com', 'Tải bản kê phiên bản có chữ ký số. Yêu cầu chỉ kèm tên app, số phiên bản, kênh cài và nền tảng (Windows/Android) - không mã máy, không dữ liệu của bạn. App kiểm chữ ký trước khi đọc.'],
   ['Tải bản cập nhật (khi bạn bấm "Cập nhật ngay")', 'github.com (tệp cài đặt của bản phát hành)', 'Tải tệp cài đặt đã ký; app kiểm chữ ký và mã băm trước khi cài. Bản cài từ Google Play hoặc Microsoft Store do cửa hàng tự cập nhật theo chính sách của cửa hàng đó.'],
 ];
 ---
-<Trang tieuDe="Quyền riêng tư" moTa="Tmy LINK không có tài khoản, không thu thập dữ liệu, không gửi danh bạ hay sổ văn bản lên mạng. Danh sách đầy đủ các kết nối mạng của ứng dụng." duongDan="/privacy/">
+<Trang tieuDe="Quyền riêng tư" moTa="Dùng Tmy LINK một mình thì dữ liệu chỉ nằm trên máy của bạn; chế độ Đơn vị lưu dữ liệu trên máy chủ. Danh sách đầy đủ các kết nối mạng của ứng dụng." duongDan="/privacy/">
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Quyền riêng tư</h1>
-      <p class="van-ban__ngay">Hiệu lực từ 03/12/2026 · cập nhật 09/12/2026</p>
-      <p>Tmy LINK là app chạy trên thiết bị. Danh bạ hệ thống, sổ văn bản, nhắc việc, lịch sử giám sát và cài đặt nằm trong
-        cơ sở dữ liệu mã hoá trên máy của bạn. TsuMIND không có máy chủ nhận dữ liệu này và không xem được nó.</p>
+      <p class="van-ban__ngay">Hiệu lực từ 03/12/2026 · cập nhật @@NGAY@@</p>
+      <p>Tmy LINK có hai cách dùng, và dữ liệu nằm ở hai nơi khác nhau:</p>
+      <ul>
+        <li><b>Trên máy</b> (mặc định): danh bạ riêng, sổ văn bản, nhắc việc, lịch sử giám sát và cài đặt nằm trong cơ sở dữ liệu
+          mã hoá trên máy của bạn. TsuMIND không nhận và không xem được.</li>
+        <li><b>Chế độ Đơn vị</b> (chỉ khi bạn kích hoạt bằng mã đơn vị cấp): văn bản và việc của đơn vị nằm trên máy chủ. Dữ liệu
+          nào, ai xem được, giữ bao lâu, lưu ở đâu: xem <a href="/rieng-tu-don-vi/">Quyền riêng tư ở chế độ Đơn vị</a>.</li>
+      </ul>
+      <p>Phần còn lại của trang này nói về cách dùng trên máy, trừ chỗ ghi rõ chế độ Đơn vị.</p>
 
-      <h2>Chúng tôi không thu thập gì</h2>
+      <h2>Dùng trên máy: chúng tôi không thu thập gì</h2>
       <ul>
         <li>Không tài khoản, không đăng nhập vào app.</li>
-        <li>Không thống kê sử dụng, không gửi báo lỗi qua mạng, không quảng cáo, không SDK của bên thứ ba có kết nối mạng.</li>
+        <li>Không thống kê sử dụng, không gửi báo lỗi qua mạng, không quảng cáo. Bản Android có sẵn thư viện đánh thức của Google, nhưng thư viện
+          này tắt cho tới khi bạn kích hoạt chế độ Đơn vị.</li>
         <li>Không lưu mật khẩu của các hệ thống bạn mở.</li>
         <li>Không đọc danh bạ điện thoại, vị trí, ảnh hay tệp ngoài những tệp bạn tự chọn để nhập.</li>
       </ul>
@@ -41,9 +50,8 @@ const ketNoi = [
       <h2>Quyền trên thiết bị</h2>
       <ul>
         <li><b>Thông báo</b>: để nhắc hạn văn bản và báo hệ thống sập. Bạn từ chối được, app vẫn chạy.</li>
-        <li><b>Camera</b> (Android): chỉ khi bạn quét mã QR để ghép đôi. Ảnh không được lưu.</li>
-        <li><b>Mạng nội bộ, Wi-Fi multicast</b>: chỉ khi màn Đồng bộ đang mở, để tìm máy của bạn trong cùng mạng.</li>
-        <li><b>Kho bảo mật của hệ điều hành</b>: cất khoá cơ sở dữ liệu và danh tính thiết bị.</li>
+        <li><b>Camera</b> (Android): chỉ khi bạn quét mã QR kích hoạt chế độ Đơn vị. Ảnh không được lưu.</li>
+        <li><b>Kho bảo mật của hệ điều hành</b>: cất khoá cơ sở dữ liệu và, ở chế độ Đơn vị, khoá đăng nhập của máy.</li>
         <li><b>Cài ứng dụng</b> (Android, chỉ bản tải từ trang Tải về): để cài bản cập nhật khi bạn bấm "Cập nhật ngay", sau khi
           app đã kiểm chữ ký. Bản trên Google Play không có quyền này.</li>
       </ul>
@@ -52,8 +60,8 @@ const ketNoi = [
 
       <h2>Sao lưu và xoá dữ liệu</h2>
       <p>Bạn có thể xuất dữ liệu ra tệp <code>.tsubak</code> (mã hoá bằng mật khẩu bạn đặt) và giữ ở nơi bạn chọn. Gỡ app, hoặc
-        xoá dữ liệu app trong cài đặt của hệ điều hành, sẽ xoá toàn bộ dữ liệu trên máy đó. Vì chúng tôi không giữ bản nào,
-        chúng tôi không khôi phục được dữ liệu cho bạn.</p>
+        xoá dữ liệu app trong cài đặt của hệ điều hành, sẽ xoá toàn bộ dữ liệu trên máy đó. Với dữ liệu dùng trên máy, chúng tôi
+        không giữ bản nào nên không khôi phục được cho bạn. Dữ liệu đơn vị trên máy chủ không mất khi bạn gỡ app; muốn xoá thì yêu cầu quản trị đơn vị.</p>
 
       <h2>Website này</h2>
       <p>tmylink.tsumind.com là trang tĩnh: không cookie, không thống kê, không phông chữ hay tệp từ máy chủ khác, không biểu
@@ -64,11 +72,12 @@ const ketNoi = [
       <p>Chính sách này lập theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP (hiệu lực
         01/01/2026), Luật An ninh mạng số 116/2025/QH15 (hiệu lực 01/07/2026).</p>
       <ul>
-        <li>TsuMIND không thu thập, không nhận và không xử lý dữ liệu cá nhân nào từ app: không có máy chủ nhận dữ liệu, nên
-          không có dữ liệu của bạn để cung cấp, chia sẻ, chuyển ra nước ngoài hay bị lộ từ phía chúng tôi.</li>
+        <li>Khi bạn dùng trên máy, TsuMIND không nhận và không xử lý dữ liệu bạn nhập vào app.</li>
+        <li>Ở chế độ Đơn vị, đơn vị của bạn quyết định việc xử lý dữ liệu; TsuMIND xử lý theo thoả thuận với đơn vị, trên máy chủ
+          đặt ngoài Việt Nam.</li>
         <li>Sổ văn bản có thể chứa thông tin về người khác (ví dụ họ tên công dân trong trích yếu). Bạn và cơ quan, đơn vị của
           bạn là bên quyết định nhập, lưu, xuất và xoá thông tin đó, và chịu trách nhiệm theo pháp luật về bảo vệ dữ liệu cá
-          nhân. App hỗ trợ bằng cơ sở dữ liệu mã hoá, khoá app bằng PIN, sao lưu mã hoá và không gửi dữ liệu đi đâu.</li>
+          nhân. App hỗ trợ bằng cơ sở dữ liệu mã hoá, khoá app bằng PIN và sao lưu mã hoá.</li>
         <li>Chỉ nhập thông tin cần cho việc quản lý văn bản. Tệp xuất CSV/XLSX là bản không mã hoá: hãy giữ ở nơi an toàn và
           xoá khi không cần.</li>
         <li>App không dành cho trẻ em và không thu thập thông tin về độ tuổi.</li>
