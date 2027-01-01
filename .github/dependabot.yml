@@ -18,6 +18,9 @@ updates:
     open-pull-requests-limit: 2
     cooldown: { default-days: 7 }
     groups: { npm-server: { patterns: ['*'] } }
+    # typescript-eslint chưa nhận TypeScript 7 (#277): npm ci hỏng. Bỏ dòng này khi nó nhận.
+    ignore:
+      - { dependency-name: typescript, versions: ['>=6.1.0'] }
   - package-ecosystem: pub
     directory: /apps/tmylink
     schedule: { interval: monthly, timezone: Asia/Ho_Chi_Minh }
