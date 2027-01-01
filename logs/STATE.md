@@ -25,7 +25,8 @@
 - 31/12 (vp): **TÁCH BẢN** (chủ dự án, ADR-0032 thay ADR-0031): bản cho hệ UBND là dự án riêng của hệ đó, Phase UB0-UB6 chuyển đi hết; Tmy LINK ở lại TsuMIND, PH1 vẫn tạm gác.
   Repo đã đổi tên trên GitHub thành `TsuTmyLINK/tmylink`.
 - 01/01/2027 (vp): mã sản phẩm và tên tệp gói đổi sang `tmylink` (ADR-0033). Mỗi bản nâng bản kê ở cả `tmylink` lẫn `tsutmylink` (`packaging/ban-ke-ma-cu.json`).
-  Trước lượt phát hành kế: chạy `Kenh phat hanh` một lần để mục `tmylink` có trên bản kê; `scoop-bucket` thêm `bucket/tmylink.json` (phiếu kênh #39).
+  Nâng bản kê dùng token OIDC (#273), run 53058094779 đạt: mục `tmylink` kênh `github` đã có trên bản kê công khai. Secret `TSU_VERSIONS_TOKEN` ở Environment
+  `versions` không còn bước nào dùng. Bản phát hành kế: `scoop-bucket` cập nhật `bucket/tmylink.json` và `bucket/tsutmylink.json` CÙNG LÚC (phiếu kênh #39).
 - 31/12: **BÀN GIAO MÁY GHI** (chủ dự án): mọi dự án UBND, gồm repo này, phát triển tiếp trên máy `TSUMIND-DEV` (nhãn `vp`). Máy `dell` đã đẩy hết: `origin/main` và `web/don-vi-ph1` (PR #236 nháp) khớp bản trên dell, 0 tệp chưa commit. Phiên `vp` clone về `~/projects/TsuTmyLINK/tsutmylink`, chạy `kiem-mot-may.py` rồi làm tiếp UB1-UB6 (`docs/PLAN.md`); từ nay `dell` chỉ đọc (ADR-0055). Tệp Excel chỉnh lý chứa dữ liệu thật nằm ngoài repo, chủ dự án chép tay sang `vp`.
   Phiếu `XD.tmylink-01` đã đặt ở `xanuicam/ubnd` `logs/handover/` (chưa commit, không có phiên UBND mở); chờ phiên UBND trả lời bốn câu hỏi. Tệp Excel chỉnh lý (ngoài repo): 203 mục 👤 chuyên viên Văn phòng xác nhận (UB1).
 - 31/12 (vp): ĐÃ NHẬN máy ghi (phiếu #32, #33, #35). UB0 chờ phiên UBND trả lời ở kênh #32.
