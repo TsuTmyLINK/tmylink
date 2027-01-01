@@ -27,7 +27,7 @@ Token tầng 1 Pages đã kiểm 02/12/2026: `active`, hết hạn 02/03/2027 (�
 9. Token chỉ hiện **một lần**. KHÔNG dán vào chat, tệp, ghi chú. Trong Claude Code gõ:
 
    ```text
-   ! gh secret set CLOUDFLARE_API_TOKEN --env production -R TsuTmyLINK/tmylink
+   ! gh secret set CLOUDFLARE_API_TOKEN --env production -R tsumind-org/tmylink
    ```
 
    Lệnh hỏi "Paste your secret" và **không hiện** chữ khi dán → dán → Enter. Đóng trang Cloudflare.

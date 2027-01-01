@@ -1,6 +1,6 @@
 # C1 - OpenSSF Best Practices (bestpractices.dev) - hồ sơ soạn sẵn
 
-> Soạn 09/12/2026 (P11 M7) theo bộ quy ước `docs/CERTIFICATION.md` C1 + ADR-0012. Repo thuộc tài khoản khách `TsuTmyLINK` ⇒ CHƯA nộp;
+> Soạn 09/12/2026 (P11 M7) theo bộ quy ước `docs/CERTIFICATION.md` C1 + ADR-0012. CHƯA nộp (lúc soạn repo ở org `TsuTmyLINK`, nay `tsumind-org`);
 > nộp chỉ khi chủ dự án ủy quyền cho đúng repo này (ADR-0012 mục 2.5).
 
 ## 0. Điểm chặn: giấy phép

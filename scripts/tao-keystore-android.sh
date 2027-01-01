@@ -18,7 +18,7 @@ set -euo pipefail
 set +x
 cd "$(dirname "$0")/.."
 
-REPO="TsuTmyLINK/tmylink"
+REPO="tsumind-org/tmylink"
 MOI_TRUONG="release"
 TAI_KHOAN="${TAI_KHOAN:-tsumind-dev}"
 

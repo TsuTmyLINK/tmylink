@@ -255,7 +255,7 @@ fn muc_la_cua_san_pham_khac_khong_lam_hong_ban_ke() {
 fn co_ban_moi_thi_khoa_cung_ban_thi_mo() {
     let ch = gh(serde_json::json!({
         "latest": "26.12.1501",
-        "url": "https://github.com/TsuTmyLINK/tmylink/releases/tag/v26.12.1501"
+        "url": "https://github.com/tsumind-org/tmylink/releases/tag/v26.12.1501"
     }));
     let g = gate(ch.clone(), Channel::Github, Platform::Windows, "26.12.0201");
     assert!(g.locked);
@@ -302,7 +302,7 @@ fn bucket_scoop_cham_khong_khoa() {
     );
     assert!(!g(serde_json::json!({ "github": github, "scoop": { "latest": cur } })).locked);
 
-    let url = "https://github.com/TsuTmyLINK/tmylink/releases/download/v26.12.0803/tmylink_26.12.0803_windows-x64-portable.zip";
+    let url = "https://github.com/tsumind-org/tmylink/releases/download/v26.12.0803/tmylink_26.12.0803_windows-x64-portable.zip";
     let up = g(serde_json::json!({ "github": github, "scoop": { "latest": "26.12.0803", "url": url } }));
     assert!(up.locked);
     assert_eq!(
@@ -322,7 +322,7 @@ fn chot_chan_theo_nen_tang() {
         "platforms": {
             "windows": { "latest": "26.12.1501" },
             "android": { "latest": "26.12.0201", "paused": true,
-                         "url": "https://github.com/TsuTmyLINK/tmylink/releases/tag/v26.12.0201" }
+                         "url": "https://github.com/tsumind-org/tmylink/releases/tag/v26.12.0201" }
         }
     }));
     let w = gate(ch.clone(), Channel::Github, Platform::Windows, "26.12.0201");
@@ -388,16 +388,16 @@ fn url_cap_nhat_la_thi_dung_mac_dinh() {
     }
     for bad in [
         // Trang/tệp Release GitHub: lớp máy, không mở cho người dùng (HD-0220, ADR-0036 bộ quy ước).
-        "https://github.com/TsuTmyLINK/tmylink/releases/tag/v26.12.1501",
-        "https://github.com/TsuTmyLINK/tmylink/releases/latest",
-        "http://github.com/TsuTmyLINK/tmylink/releases/latest",
-        "https://github.com/TsuTmyLINK/tmylink/releases/../../evil/releases",
-        "https://github.com/TsuTmyLINK/tmylinkx/releases/",
+        "https://github.com/tsumind-org/tmylink/releases/tag/v26.12.1501",
+        "https://github.com/tsumind-org/tmylink/releases/latest",
+        "http://github.com/tsumind-org/tmylink/releases/latest",
+        "https://github.com/tsumind-org/tmylink/releases/../../evil/releases",
+        "https://github.com/tsumind-org/tmylinkx/releases/",
         "https://play.google.com/store/apps/details?id=com.tsumind.tmylinkevil",
         "https://play.google.com/store/apps/details?id=com.tsumind.tmylink&hl=vi",
         "https://play.google.com/store/apps/details?id=com.tsumind.tmylink&id=com.khac",
         "ms-windows-store://pdp/?productid=9NXXXXXXXXXX",
-        "https://github.com/TsuTmyLINK/tmylink/releases/%2e%2e/x",
+        "https://github.com/tsumind-org/tmylink/releases/%2e%2e/x",
         "https://tmylink.tsumind.com.evil.example/",
         "https://tmylink.tsumind.com/ x",
         "https://user@tmylink.tsumind.com/",

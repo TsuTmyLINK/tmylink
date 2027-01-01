@@ -10,9 +10,9 @@
 | Điều kiện | Tình trạng | Việc |
 | --- | --- | --- |
 | Giấy phép OSI, không thành phần đóng | **Không đạt** - chủ dự án chọn độc quyền 04/12/2026 (`LICENSE`, `LicenseRef-TsuMIND-Proprietary`) | - (đổi giấy phép là quyết định của chủ dự án) |
-| Repo công khai, mã nguồn đầy đủ dựng được | Đạt - `TsuTmyLINK/tmylink` Public, CI dựng từ mã | - |
+| Repo công khai, mã nguồn đầy đủ dựng được | Đạt - `tsumind-org/tmylink` Public, CI dựng từ mã | - |
 | Dựng trên CI từ thẻ, tái lập được | Đạt - `release.yml` (thẻ `v*`, Flutter ghim tag + commit, action ghim SHA) | - |
-| Mọi thành viên có quyền ghi bật MFA | 👤 kiểm trong cài đặt tổ chức `TsuTmyLINK` (Require 2FA) | 👤 |
+| Mọi thành viên có quyền ghi bật MFA | 👤 kiểm trong cài đặt tổ chức `tsumind-org` (Require 2FA) | 👤 |
 | Trang chính sách ký mã công khai | Chưa - soạn khi nộp đơn (mẫu tsucwico `packaging/signpath/`) | agent |
 | Uy tín dự án (ngưỡng hệ: `~/projects/logs/handover/20261113-02_ke-hoach-uy-tin-he-sinh-thai.md` mục 5) | Chưa có bản phát hành | sau M8 |
 

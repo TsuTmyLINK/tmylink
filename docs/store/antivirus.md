@@ -58,7 +58,7 @@ Report: https://www.virustotal.com/gui/file/6cd1f13036f99cd0145d6d20c74e9875e405
 Download: https://github.com/TsuTmyLINK/tsutmylink/releases/tag/v26.12.2301
 
 Tmy LINK is a free desktop application for office staff: a directory of work websites, document tracking and reminders. Its network use is limited to checking for and downloading updates, downloading a signed website directory, checking the availability of websites the user chooses to monitor, and syncing with the user's own paired devices over the local network. It sends no telemetry. The installer is not Authenticode-signed. It was built by GitHub Actions from the public source, and its provenance can be checked with:
-gh attestation verify <file> --repo TsuTmyLINK/tsutmylink
+gh attestation verify <file> --owner TsuTmyLINK
 
 Source code: https://github.com/TsuTmyLINK/tsutmylink
 Website: https://tmylink.tsumind.com
