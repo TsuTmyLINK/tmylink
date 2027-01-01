@@ -108,7 +108,7 @@ Cần "Đơn vị thử nghiệm" có bộ phận Văn phòng và ba tài khoả
 lệnh, không gửi vào chat. Chạy trong `server/` (đã `npm ci`), ở cửa sổ lệnh riêng: dấu `!` của Claude Code không cho gõ mã.
 
 Công cụ đo đường gửi lên trước khi hỏi mã và dừng nếu dưới 150 KB/s. Nhà mạng có thể bóp riêng dải IPv4 của máy chủ (30/12/2026: 10-100 KB/s, IPv6 gần 2 MB/s) mà WSL không có
-IPv6 ⇒ chạy bằng Node của Windows, trong PowerShell: `node \\wsl.localhost\Ubuntu\home\<người dùng>\projects\TsuTmyLINK\tsutmylink\server\scripts\nghiem-thu-chinh-thuc.mjs --buoc truoc`.
+IPv6 ⇒ chạy bằng Node của Windows, trong PowerShell: `node \\wsl.localhost\Ubuntu\home\<người dùng>\projects\tsumind-org\tmylink\server\scripts\nghiem-thu-chinh-thuc.mjs --buoc truoc`.
 Bước `sau` phải chạy cùng một nơi với bước `truoc` (mốc so sánh nằm ở thư mục người dùng của hệ đó). `--chi-do` chỉ đo, không hỏi gì.
 
 1. Cấp sẵn mã cho cả ba tài khoản rồi chạy `node scripts/nghiem-thu-chinh-thuc.mjs --buoc truoc`: kích hoạt, quyền, giao việc, tệp 100 KB và 30 MiB. Công cụ in mã đơn vị.

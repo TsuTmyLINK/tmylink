@@ -59,4 +59,4 @@ gh attestation verify tmylink_<V>_windows-x64-setup.exe --repo tsumind-org/tmyli
 
 Repo đổi tên từ `TsuTmyLINK/tsutmylink` ngày 31/12/2026: bản `v26.12.2301` trở về trước ký dưới tên cũ, nên khuôn chứng thư ở trên nhận mọi tên đã dùng.
 Repo dời sang `tsumind-org/tmylink` ngày 01/01/2027 (ADR-0034).
-Riêng `gh attestation verify` so tên chính xác: các bản đó phải dùng `--repo TsuTmyLINK/tsutmylink`.
+Chứng thực build của các bản đó không dời theo repo, vẫn nằm ở org cũ: dùng `gh attestation verify <tệp> --owner TsuTmyLINK` (`--repo` với tên nào cũng báo 404).
