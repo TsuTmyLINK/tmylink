@@ -20,7 +20,7 @@
 | Trang chủ | `https://tmylink.tsumind.com/` | `homepage` | chốt |
 | Chính sách quyền riêng tư | `https://tmylink.tsumind.com/privacy/` | `site/src/pages/privacy.astro` | chốt |
 | Điều khoản | `https://tmylink.tsumind.com/terms/` | `site/src/pages/terms.astro` | chốt |
-| Hỗ trợ | `https://github.com/TsuTmyLINK/tmylink/issues`; bảo mật: `security@tsumind.com` (`SECURITY.md`) | `SECURITY.md` | chốt |
+| Hỗ trợ | `https://github.com/tsumind-org/tmylink/issues`; bảo mật: `security@tsumind.com` (`SECURITY.md`) | `SECURITY.md` | chốt |
 | Giấy phép | `LicenseRef-TsuMIND-Proprietary` (winget/Scoop hiện "Proprietary"), tệp `LICENSE` | `packaging/package.json` `license` | chốt - chủ dự án chọn độc quyền 04/12/2026 (không OSI ⇒ C6 SignPath `không áp dụng`) |
 | Danh mục cửa hàng | Năng suất (Productivity) | - | đề xuất |
 | Xếp hạng nội dung (IARC) | Không bạo lực, không nội dung người lớn, không mua trong app, không chia sẻ vị trí; người dùng cùng đơn vị nhắn đôn đốc cho nhau (chế độ Đơn vị) ⇒ câu "người dùng tương tác" trả lời Có; dự kiến 3+/Mọi lứa tuổi | hành vi app | đề xuất - 👤 trả lời bảng IARC |
