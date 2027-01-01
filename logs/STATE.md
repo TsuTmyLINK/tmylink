@@ -21,6 +21,8 @@
 - 01/01/2027 (vp): repo đã dời sang `tsumind-org/tmylink` (ADR-0034). 👤 Trước thẻ phát hành kế: thêm lại "Repository admin" vào danh sách được vượt của luật thẻ
   `release-tags-admin-only` (mất khi dời, hiện không ai tạo được thẻ `v*`); cấp quyền Write cho team `maintainers` để CODEOWNERS có hiệu lực.
   CHẶN bản phát hành kế: máy chủ bản kê còn ghim ID org cũ, sẽ từ chối lượt nâng; chờ `dell` sửa (phiếu kênh #50). Org cũ để trống, không xoá.
+- 01/01/2027: nâng gói tháng 1: `workmanager` (#278) và 7 gói npm máy chủ (#279, thay #277) đã gộp. Còn #282 (cargo, thay #276), xử lý sau 04/01: `Cargo.lock` gốc lệch
+  `tsubak` v0.13.2, vài bản chưa qua hạn chờ 3 ngày, `flate2` 1.2.0 kéo bộ giải nén mới `sirocco` cần rà và ghi `cargo vet`.
 - 31/12: `may_chu_production` ĐẠT (#257, nghiệm thu 27/12; `kiem_dieu_kien.py` chỉ còn chặn `hop_dong_xu_ly_du_lieu` 👤 và `cong_bo_rieng_tu` lúc phát hành).
 - 31/12: 👤 duyệt hai lượt triển khai đang chờ ở Environment `production-may-chu`: API `52868680296`, Admin `52868680433` (#265). Không gấp: mã Worker
   không đổi so với `558887a` đang chạy, chỉ vá công cụ dựng `ws` (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr). Agent không có quyền duyệt môi trường này.
