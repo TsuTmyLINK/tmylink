@@ -18,7 +18,8 @@ Bản cho hệ UBND đã là dự án riêng (ADR-0032). Tmy LINK thuộc hệ T
 ## 3. Hệ quả
 
 - Đối chiếu sau khi dời: Environment, người duyệt, tên secret, biến, luật nhánh, Release còn đủ. Mất danh sách được vượt của luật thẻ
-  `release-tags-admin-only` (không ai tạo được thẻ `v*`) và quyền của team cũ. Cả hai chờ chủ dự án đặt lại, ghi ở `logs/STATE.md`.
+  `release-tags-admin-only` (không ai tạo được thẻ `v*`) và quyền của team cũ. Cả hai đã đặt lại
+  ngày 01/01/2027: vai trò Repository admin được vượt (`always`), team `maintainers` quyền Write.
 - Chứng thư Sigstore của bản mới mang tên org mới; khuôn kiểm ở `docs/vi/PHAT-HANH.md` nhận cả các tên cũ.
 - Chứng thực build (`gh attestation`) của bản cũ không dời theo repo: kiểm bằng `--owner TsuTmyLINK`.
 - Máy chủ bản kê đang ghim ID chủ cũ (`versionsRaiseOidc.ts` của `tsumind-org/tsumind`) nên CHƯA nhận repo ở org mới. Phải đổi và triển khai trước bản

@@ -18,8 +18,8 @@
 - Nhóm C còn mở (chi tiết ở mục dưới): O2 (khẩn), O4, O5, O6, O9. O10 XONG 03/12 (chủ dự án cài ffmpeg). O3 XONG (secret Cloudflare có trong
   Environment `production`, kiểm 03/12).
 
-- 01/01/2027 (vp): repo đã dời sang `tsumind-org/tmylink` (ADR-0034). 👤 Trước thẻ phát hành kế: thêm lại "Repository admin" vào danh sách được vượt của luật thẻ
-  `release-tags-admin-only` (mất khi dời, hiện không ai tạo được thẻ `v*`); cấp quyền Write cho team `maintainers` để CODEOWNERS có hiệu lực.
+- 01/01/2027 (vp): repo đã dời sang `tsumind-org/tmylink` (ADR-0034). Đã đặt lại hai cấu hình mất khi dời: "Repository admin" được vượt
+  luật thẻ `release-tags-admin-only`; team `maintainers` có quyền Write, CODEOWNERS không còn lỗi.
   CHẶN bản phát hành kế: máy chủ bản kê còn ghim ID org cũ, sẽ từ chối lượt nâng; chờ `dell` sửa (phiếu kênh #50). Org cũ để trống, không xoá.
 - 01/01/2027: nâng gói tháng 1: `workmanager` (#278) và 7 gói npm máy chủ (#279, thay #277) đã gộp. Còn #282 (cargo, thay #276), xử lý sau 04/01: `Cargo.lock` gốc lệch
   `tsubak` v0.13.2, vài bản chưa qua hạn chờ 3 ngày, `flate2` 1.2.0 kéo bộ giải nén mới `sirocco` cần rà và ghi `cargo vet`.
