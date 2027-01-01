@@ -1,9 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.62.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.63.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
 > **v2.62.0** (29/12/2026, bộ quy ước v13.181.0, HD-0314): mục 4.1 - chọn mô hình hai chiều, uỷ quyền tự gọi subagent, mọi máy mặc định `opusplan`.
 > **v2.61.0** (28/12/2026, bộ quy ước v13.177.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)): mục 6.9 - không chủ động gửi hồ sơ cho cơ quan nhà nước.
 > **v2.60.0** (28/12/2026, bộ quy ước v13.175.0, [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md)): mục 4.3 - ngưỡng nén theo từng mô hình, `CLAUDE.md` bắt buộc ở gốc repo; mục 4.1 - mô hình do chủ dự án chọn theo máy.
@@ -830,7 +832,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 | Mã | Sự kiện (phiên gửi `MUST` tạo phiếu) | Repo nhận |
 | --- | --- | --- |
-| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsudev`, đổi thành `~/projects/tsumind` theo `TSUMIND_MIGRATION.md`) |
+| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsumind-org/tsumind`) |
 | `KN` | Kinh nghiệm dùng lại được: lỗi khó/CI đỏ/bẫy môi trường và cách sửa, mẹo tối ưu, mẫu kiến trúc - bảo mật mà dự án khác có thể gặp | Bộ quy ước `tsumind-standards` (phiên điều phối), kèm ID AKB |
 | `XD` | Bị chặn bởi việc của repo/phiên khác (điểm 8); xung đột giữa các phiên/repo (hợp đồng API, định dạng tệp, phiên bản thư viện, tên, cổng kiểm, khoá tệp) và cách đã xử lý hoặc cần phân xử | Repo bên kia + bộ quy ước |
 | `HD` | Đổi hợp đồng dùng chung: thư viện/gói nội bộ, gói token, định dạng tệp, bản kê phiên bản, API giữa sản phẩm | Mọi repo đang dùng |
@@ -893,6 +895,8 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.
 7. **Tối đa 2 phiên agent cục bộ** song song trên máy chính (ADR-0042 mục 2.3); build/test nặng qua `nang`. Phần vượt xếp hàng hoặc chờ phần cloud mở lại.
 8. **Sức khoẻ ổ** (ADR-0042 mục 2.1): dòng `SMART` của tệp trạng thái máy báo lỗi tăng hoặc mòn >= 90% ⇒ dừng việc nặng, đẩy mọi nhánh, báo chủ dự án ngay.
+9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
+   chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
 ### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
 
@@ -924,6 +928,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 | Gửi | `tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." --tep <tệp>` |
 | Trả lời, xong thì đóng | `tsu-kenh tra-loi <số> --tep <tệp> [--dong]` |
 | Nghe trong lúc làm việc | `tsu-kenh nghe`, chạy nền; có phiếu thì lệnh thoát và phiên được gọi dậy, đọc xong chạy lại |
+| Gửi hoặc trả lời rồi chờ xem bên kia đã nhận chưa | thêm `--cho 45` vào `gui` hoặc `tra-loi` |
 | Tìm phiếu nằm trên nhánh chưa có PR | `tsu-kenh mo-coi` |
 
 1. Đầu phiên: xem phiếu chưa đọc trước khi nhận việc mới. Phiên điều phối `SHOULD` để `tsu-kenh nghe` chạy nền suốt phiên và chạy `tsu-kenh mo-coi` mỗi ngày một lần.
@@ -931,6 +936,9 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
 4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
+6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
+   `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
+   Không gửi lại phiếu. Vài phút sau phiếu vẫn không có nhãn `nhan:` hay `doc:` của máy kia thì mới báo chủ dự án mở phiên ở máy đó.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
